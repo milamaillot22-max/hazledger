@@ -11,6 +11,8 @@
   /* One family, one file: Inter for display and text (closest to SF Pro). */
   --font-heading: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  /* Secondary text tuned to pass WCAG AA (4.5:1) on white and on the #f5f5f7 bands. */
+  --color-slate-500: #5b6b82;
   --color-primary-hover: var(--primary-hover);
   --color-brand-soft: var(--brand-soft);
   --color-brand-tint: var(--brand-tint);
@@ -67,8 +69,8 @@
   --card-foreground: #0f172a;
   --popover: #ffffff;
   --popover-foreground: #0f172a;
-  --primary: #0284c7; /* sky-600 — actions, links, key icons */
-  --primary-hover: #0369a1; /* sky-700 */
+  --primary: #0270b8; /* medical blue, 5.2:1 on white (WCAG AA for all text sizes) */
+  --primary-hover: #025a94;
   --primary-foreground: #ffffff;
   --brand-soft: #f0f9ff; /* sky-50 — tinted surfaces */
   --brand-tint: #e0f2fe; /* sky-100 — icon tiles */
@@ -85,7 +87,7 @@
   --warning: #d97706;
   --border: #e2e8f0; /* slate-200 */
   --input: #e2e8f0;
-  --ring: #0284c7;
+  --ring: #0270b8;
   --chart-1: #0284c7;
   --chart-2: #059669;
   --chart-3: #38bdf8;

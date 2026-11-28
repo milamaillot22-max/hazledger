@@ -106,7 +106,7 @@ export function ProductPreview() {
             <span className="size-2.5 rounded-full bg-slate-200" />
             <span className="size-2.5 rounded-full bg-slate-200" />
           </div>
-          <div className="rounded-md bg-white px-3 py-0.5 text-[11px] text-slate-400 ring-1 ring-slate-200">
+          <div className="rounded-md bg-white px-3 py-0.5 text-[11px] text-slate-500 ring-1 ring-slate-200">
             gethazledger.com/dashboard/sds
           </div>
           <div className="w-10" />
@@ -128,7 +128,7 @@ export function ProductPreview() {
                 </p>
               </div>
               <div className="flex items-center gap-2">
-                <div className="hidden items-center gap-2 rounded-md border border-border px-2.5 py-1.5 text-xs text-slate-400 sm:flex">
+                <div className="hidden items-center gap-2 rounded-md border border-border px-2.5 py-1.5 text-xs text-slate-500 sm:flex">
                   <Search className="size-3.5" />
                   Search product, CAS…
                 </div>
@@ -176,7 +176,7 @@ export function ProductPreview() {
                                 <GhsDiamond key={p} code={p} />
                               ))
                             ) : (
-                              <span className="text-xs text-slate-400">—</span>
+                              <span className="text-xs text-slate-500">—</span>
                             )}
                           </div>
                         </td>

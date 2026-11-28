@@ -16,7 +16,9 @@ import { homeStructuredData, jsonLd } from "@/lib/seo";
 // Open Graph (incl. the share image from app/opengraph-image.tsx) is inherited
 // from the root layout; redefining `openGraph` here would drop that image.
 export const metadata: Metadata = {
-  title: { absolute: `SDS Management Software for Medical, Vet & Dental Practices | ${siteConfig.name}` },
+  title: { absolute: `SDS Software for Medical, Vet & Dental Practices | ${siteConfig.name}` },
+  description:
+    "SDS management software for US medical, veterinary and dental practices. Scan labels, confirm AI-extracted SDSs and give staff QR access. Built for OSHA HazCom.",
   alternates: { canonical: "/" },
 };
 

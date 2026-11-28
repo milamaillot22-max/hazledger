@@ -17,6 +17,8 @@ const FEATURE_LIST = [
   "Human review with CAS-number validation before records go live",
   "Login-free staff access by team QR poster",
   "Emergency-first staff view: first aid, spills, PPE",
+  "Written hazard communication program drafted from the SDS library",
+  "Printable workplace labels for secondary containers",
 ];
 
 /**

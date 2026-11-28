@@ -8,12 +8,7 @@ import { RiskCalculator } from "@/components/marketing/risk-calculator";
 import { SectorMockup } from "@/components/product/sector-mockup";
 import { Eyebrow } from "@/components/marketing/section-heading";
 import { TrialForm } from "@/components/marketing/trial-form";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
+import { FaqList } from "@/components/marketing/faq-list";
 import { routes, siteConfig } from "@/config/site";
 import { POSTS } from "@/features/blog/posts";
 import { getSolution, SOLUTIONS } from "@/features/solutions/data";
@@ -186,7 +181,7 @@ export default async function SolutionPage({ params }: PageProps<"/solutions/[sl
                   href={routes.blogPost(g.slug)}
                   className="lift flex h-full flex-col rounded-3xl bg-white p-6 ring-1 ring-slate-200/70"
                 >
-                  <span className="text-xs font-semibold text-slate-400">{g.category}</span>
+                  <span className="text-xs font-semibold text-slate-500">{g.category}</span>
                   <span className="mt-2 text-[17px] leading-snug font-semibold text-slate-950">{g.title}</span>
                   <span className="mt-auto pt-4 text-sm font-medium text-primary">Read · {g.readingMinutes} min</span>
                 </Link>
@@ -201,14 +196,7 @@ export default async function SolutionPage({ params }: PageProps<"/solutions/[sl
       <section className="border-t border-slate-200/70 bg-white">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
           <h2 className="text-3xl leading-tight font-semibold text-slate-900 font-heading tracking-[-0.03em] sm:text-4xl">Questions from {s.name.toLowerCase()}</h2>
-          <Accordion type="single" collapsible className="border-t border-slate-200">
-            {s.faq.map((f, i) => (
-              <AccordionItem key={f.q} value={`q-${i}`} className="border-b border-slate-200">
-                <AccordionTrigger className="py-5 text-left text-base font-semibold text-slate-900 hover:no-underline">{f.q}</AccordionTrigger>
-                <AccordionContent className="pb-5 text-[15px] leading-relaxed text-slate-600">{f.a}</AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
+          <FaqList items={s.faq} />
         </div>
       </section>
 

@@ -12,6 +12,8 @@ export const routes = {
   sdsLibrary: "/dashboard/sds",
   sdsScan: "/dashboard/sds/scan",
   sdsReport: "/dashboard/sds/report",
+  sdsLabels: "/dashboard/sds/labels",
+  hazcomProgram: "/dashboard/sds/program",
   billing: "/dashboard/billing",
   teamAccess: "/dashboard/team-access",
   teamAccessPrint: "/dashboard/team-access/print",

@@ -22,16 +22,16 @@ export async function generateMetadata({ params }: PageProps<"/resources/blog/[s
   if (!post) return {};
   const path = routes.blogPost(post.slug);
   return {
-    title: { absolute: `${post.title} | ${siteConfig.name}` },
-    description: post.description,
+    title: { absolute: `${post.seoTitle ?? post.title} | ${siteConfig.name}` },
+    description: post.metaDescription ?? post.description,
     keywords: post.keywords,
     alternates: { canonical: path },
     openGraph: {
       type: "article",
       url: path,
       siteName: siteConfig.name,
-      title: post.title,
-      description: post.description,
+      title: post.seoTitle ?? post.title,
+      description: post.metaDescription ?? post.description,
       publishedTime: post.publishedAt,
       modifiedTime: post.updatedAt ?? post.publishedAt,
       images: [{ url: post.cover.src, width: post.cover.width, height: post.cover.height, alt: post.coverAlt }],

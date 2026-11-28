@@ -51,7 +51,7 @@ export function SectionHeading({
         {title}
       </h2>
       {description ? (
-        <p className="mt-5 text-lg leading-relaxed text-slate-500 sm:text-xl sm:leading-relaxed">
+        <p className="mt-5 text-lg leading-relaxed text-slate-600 sm:text-xl sm:leading-relaxed">
           {description}
         </p>
       ) : null}

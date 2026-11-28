@@ -1,9 +1,4 @@
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
+import { FaqList } from "@/components/marketing/faq-list";
 import { SectionHeading } from "@/components/marketing/section-heading";
 import { ANNUAL_DISCOUNT_PERCENT, getPlan, priceFor } from "@/config/pricing";
 import { TRIAL_MAX_SDS } from "@/features/billing/entitlement";
@@ -23,7 +18,7 @@ const FAQ = [
   },
   {
     q: "Will HazLedger make us OSHA compliant on its own?",
-    a: "No software can, and we won't pretend otherwise. HazLedger handles the SDS library and access on every shift, and gives you the chemical list your written program needs. Your written program, container labels and employee training remain your responsibility; our free guides and templates walk you through each one.",
+    a: "No software can, and we won't pretend otherwise. HazLedger keeps your SDS library current and accessible on every shift, drafts your written program from it and prints your workplace labels. Reviewing and signing the program, putting the labels on containers and training your employees remain your responsibility; our free guides walk you through each one.",
   },
   {
     q: "Do our assistants, techs and nurses need an account?",
@@ -80,18 +75,7 @@ export function Faq() {
             </>
           }
         />
-        <Accordion type="single" collapsible className="border-t border-border">
-          {FAQ.map((item, i) => (
-            <AccordionItem key={item.q} value={`item-${i}`} className="border-b border-border">
-              <AccordionTrigger className="py-5 text-left text-base font-semibold text-foreground hover:no-underline">
-                {item.q}
-              </AccordionTrigger>
-              <AccordionContent className="pb-5 text-[15px] leading-relaxed text-muted-foreground">
-                {item.a}
-              </AccordionContent>
-            </AccordionItem>
-          ))}
-        </Accordion>
+        <FaqList items={FAQ} />
       </div>
       </div>
     </section>

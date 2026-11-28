@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Check, CheckCircle2, ChevronRight, Printer, ScanLine } from "lucide-react";
+import { Check, CheckCircle2, ChevronRight, ClipboardList, FileText, Printer, ScanLine, Tags } from "lucide-react";
 
 import Link from "next/link";
 
@@ -162,6 +162,28 @@ async function DashboardContent() {
           ))}
         </section>
       )}
+
+      <section aria-labelledby="hazcom-kit" className="mt-6 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-lg shadow-slate-200/50">
+        <h2 id="hazcom-kit" className="text-base font-semibold text-foreground">Your HazCom paperwork</h2>
+        <p className="text-sm text-muted-foreground">Generated from your library and always up to date. Print what an inspector asks for.</p>
+        <ul className="mt-4 grid gap-3 sm:grid-cols-3">
+          {[
+            { href: routes.hazcomProgram, icon: FileText, title: "Written program", body: "1910.1200(e)(1) draft with your chemical list" },
+            { href: routes.sdsLabels, icon: Tags, title: "Workplace labels", body: "For spray bottles, trays and other containers" },
+            { href: routes.sdsReport, icon: ClipboardList, title: "Inspection report", body: "Dated SDS index with items to check" },
+          ].map(({ href, icon: Icon, title, body }) => (
+            <li key={href}>
+              <Link href={href} className="flex h-full gap-3 rounded-xl border border-slate-200/80 p-4 transition-colors hover:border-sky-200 hover:bg-sky-50/40">
+                <Icon className="mt-0.5 size-5 shrink-0 text-primary" />
+                <span>
+                  <span className="block text-sm font-semibold text-slate-900">{title}</span>
+                  <span className="mt-0.5 block text-xs text-slate-500">{body}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
     </>
   );
 }

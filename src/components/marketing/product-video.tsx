@@ -20,7 +20,7 @@ export function ProductVideo() {
           controls
           playsInline
           preload="none"
-          poster="/videos/hazledger-demo-poster.jpg"
+          poster="/videos/hazledger-demo-poster.webp"
           aria-label="HazLedger product tour: scan a label or PDF, review the extracted SDS, share it with your team through one QR poster, one plan with everything included."
         >
           <source src="/videos/hazledger-demo.mp4" type="video/mp4" />

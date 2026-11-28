@@ -38,6 +38,10 @@ const ROWS: { label: string; cells: [Cell, Cell, Cell, Cell] }[] = [
     cells: [{ kind: "yes", text: "At scan" }, { kind: "no" }, { kind: "partial", text: "Depends on the source" }, { kind: "yes", text: "Often" }],
   },
   {
+    label: "Written program and workplace labels",
+    cells: [{ kind: "yes", text: "Generated from your library" }, { kind: "no" }, { kind: "no" }, { kind: "partial", text: "Varies" }],
+  },
+  {
     label: "Emergency-first view for staff",
     cells: [{ kind: "yes", text: "First aid, spills, PPE first" }, { kind: "no" }, { kind: "no" }, { kind: "partial", text: "Varies" }],
   },
@@ -67,7 +71,7 @@ function CellContent({ cell, highlight }: { cell: Cell; highlight?: boolean }) {
         className={cn(
           "flex size-5 shrink-0 items-center justify-center rounded-full",
           cell.kind === "yes" && "bg-success text-white",
-          cell.kind === "no" && "bg-slate-100 text-slate-400",
+          cell.kind === "no" && "bg-slate-100 text-slate-500",
           cell.kind === "partial" && "bg-amber-50 text-warning"
         )}
       >

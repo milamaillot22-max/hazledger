@@ -130,7 +130,7 @@ function PlanCard({ plan, cycle }: { plan: Plan; cycle: BillingCycle }) {
     >
       <div className="flex flex-col">
         <div className="flex flex-wrap items-center gap-2">
-          <h3 className="text-xl font-semibold text-slate-900">{plan.name}</h3>
+          <p className="text-xl font-semibold text-slate-900">{plan.name}</p>
           <span className="inline-flex shrink-0 items-center rounded-full bg-success-soft px-2.5 py-1 text-[11px] font-semibold text-emerald-800">
             Everything included
           </span>

@@ -22,7 +22,11 @@ export type Block =
 export type Post = {
   slug: string;
   title: string;
+  /** Shorter <title> for search results (≤ 60 chars); falls back to title. */
+  seoTitle?: string;
   description: string;
+  /** Search snippet (≤ 160 chars); falls back to description. */
+  metaDescription?: string;
   category: "Guide" | "Regulation" | "Inspections" | "Penalties" | "Templates";
   /** Specialty pages this article supports (internal linking). */
   specialties: ("dental" | "veterinary" | "medical")[];
@@ -42,6 +46,8 @@ export type Post = {
 const ARTICLES: Post[] = [
   {
     slug: "hazcom-2024-compliance-deadlines",
+    seoTitle: "HazCom 2024 Deadlines for Healthcare Practices",
+    metaDescription: "OSHA's updated HazCom standard is phasing in. The employer deadline for substances was Nov 20, 2026. The full timeline and a checklist for clinics.",
     title: "HazCom 2024 deadlines: what dental, veterinary and medical practices must do — and when",
     description:
       "OSHA's updated Hazard Communication Standard is phasing in. The employer deadline for substances is November 20, 2026. Here is the full timeline and a practical checklist.",
@@ -114,6 +120,8 @@ const ARTICLES: Post[] = [
   },
   {
     slug: "osha-hazcom-inspection-checklist",
+    seoTitle: "OSHA HazCom Inspection Checklist for Clinics",
+    metaDescription: "Written program, labels, SDSs, access on every shift and training: the five things an OSHA inspector checks under 1910.1200, for healthcare practices.",
     title: "What an OSHA inspector checks in a HazCom review: a checklist for clinics",
     description:
       "Written program, labels, Safety Data Sheets, access on every shift and training — the five things an inspector looks at under 29 CFR 1910.1200, explained for healthcare practices.",
@@ -180,6 +188,8 @@ const ARTICLES: Post[] = [
   },
   {
     slug: "osha-penalties-2026-healthcare-practices",
+    seoTitle: "OSHA Penalties in 2026: What HazCom Costs a Practice",
+    metaDescription: "OSHA penalties did not rise in 2026. Current maximums, small-employer size reductions and a worked example of a HazCom citation at a practice.",
     title: "OSHA penalties in 2026: what a HazCom citation can cost a small practice",
     description:
       "Maximum OSHA penalties did not increase in 2026. Here are the current figures, how size reductions work for practices with fewer than 25 employees, and a worked example.",
@@ -233,6 +243,8 @@ const ARTICLES: Post[] = [
   },
   {
     slug: "high-level-disinfection-log-sheet",
+    seoTitle: "High-Level Disinfection Log Sheet (Free Template)",
+    metaDescription: "A printable high-level disinfection log for glutaraldehyde and OPA: what to record each cycle, how often to test the solution, and the SDS staff need.",
     title: "High-level disinfection log sheet: free template and what to record",
     description:
       "A printable high-level disinfection (HLD) log for glutaraldehyde and OPA soaks: the fields to record on every cycle, how often to test the solution, and the safety data your staff need nearby.",

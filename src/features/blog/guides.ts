@@ -22,6 +22,8 @@ export const PILLAR_SLUG = "osha-hazard-communication-guide-healthcare";
 export const GUIDES: Post[] = [
   {
     slug: PILLAR_SLUG,
+    seoTitle: "OSHA HazCom for Healthcare Practices: Complete Guide",
+    metaDescription: "What OSHA's Hazard Communication Standard requires of medical, veterinary and dental practices: the 5 core requirements, chemicals that count and a 30-day plan.",
     title: "OSHA Hazard Communication for healthcare practices: the complete guide",
     description:
       "What OSHA's HazCom standard (29 CFR 1910.1200) requires of dental, veterinary and medical practices, surgery centers and physician-office labs: the five core requirements, the chemicals that count, related standards and a 30-day action plan.",
@@ -134,7 +136,7 @@ export const GUIDES: Post[] = [
       {
         type: "callout",
         title: "Where HazLedger fits",
-        text: "HazLedger handles the parts that take the most time: it turns label photos and PDFs into a reviewed SDS library, flags old revisions, and gives every employee login-free access by QR code. Your written program, container labels and training remain your responsibility; HazLedger's inspection report gives you the chemical list to attach to the program.",
+        text: "HazLedger handles the parts that take the most time: it turns label photos and PDFs into a reviewed SDS library, flags old revisions, and gives every employee login-free access by QR code. It also drafts your written program from your library and prints workplace labels for secondary containers. Signing the program, labeling containers and training staff remain your responsibility.",
       },
     ],
     sources: [
@@ -150,6 +152,8 @@ export const GUIDES: Post[] = [
   },
   {
     slug: "digital-sds-binder-osha-electronic-access",
+    seoTitle: "Is a Digital SDS Binder OSHA Compliant?",
+    metaDescription: "OSHA allows electronic Safety Data Sheets instead of paper, under conditions. What 1910.1200(g)(8) requires, backups for outages, and a clinic checklist.",
     title: "Is a digital SDS binder OSHA compliant? Electronic access rules for clinics",
     description:
       "OSHA allows electronic Safety Data Sheets instead of a paper binder, under conditions. What 1910.1200(g)(8) requires, what OSHA has said about backups and outages, and a checklist for clinics.",
@@ -211,6 +215,8 @@ export const GUIDES: Post[] = [
   },
   {
     slug: "secondary-container-labeling-clinics",
+    seoTitle: "Secondary Container Labeling: OSHA Rules for Clinics",
+    metaDescription: "When a spray bottle, soaking tray or specimen jar needs a label under OSHA 1910.1200(f)(6), what the label must say, and the one narrow exemption.",
     title: "Secondary container labeling in clinics: what OSHA requires",
     description:
       "Spray bottles, soaking trays, ultrasonic cleaners and specimen jars: when a workplace container needs a label under 1910.1200(f)(6), what the label must say, and the one narrow exemption.",
@@ -260,13 +266,15 @@ export const GUIDES: Post[] = [
       {
         type: "callout",
         title: "Fast fix",
-        text: "Print one workplace label per product with its name, pictograms and the main hazard statement, laminate it, and keep the SDS one scan away for the details. That pairing is exactly what the second labeling option describes.",
+        text: "HazLedger prints a workplace label for every confirmed SDS: product identifier, signal word, hazard symbols and statements, with the full SDS one QR scan away. That pairing is exactly what the second labeling option describes.",
       },
     ],
     sources: [HCS, CPL, { label: "OSHA — 29 CFR 1910.1048 Formaldehyde", url: "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.1048" }],
   },
   {
     slug: "written-hazard-communication-program-clinic",
+    seoTitle: "Written HazCom Program for Clinics (Template)",
+    metaDescription: "The required elements of a written hazard communication program under 1910.1200(e)(1), with a template outline for medical, vet and dental practices.",
     title: "Written hazard communication program for clinics: what to include, with a template",
     description:
       "Every practice needs a written HazCom program under 1910.1200(e)(1). The required elements, an outline you can adapt for a medical, veterinary or dental practice, and how to keep the chemical list current.",
@@ -316,13 +324,15 @@ export const GUIDES: Post[] = [
       {
         type: "callout",
         title: "Where HazLedger fits",
-        text: "HazLedger's inspection report lists every product on file with its manufacturer, revision date and hazard flags. Print it and attach it to your written program as the chemical inventory; it updates as you scan new products.",
+        text: "HazLedger drafts this program for you, pre-filled with your practice, your current chemical list and how staff open SDSs. You complete a few blanks, sign it, and reprint it whenever the list changes.",
       },
     ],
     sources: [HCS, CPL, HAZCOM_HUB],
   },
   {
     slug: "waste-anesthetic-gases-veterinary-osha",
+    seoTitle: "Waste Anesthetic Gases in Vet Practices: OSHA Guide",
+    metaDescription: "There is no OSHA limit for isoflurane, but vet practices still owe hazard communication and exposure control. Guidelines, scavenging and leak checks.",
     title: "Waste anesthetic gases in veterinary practices: isoflurane, sevoflurane and OSHA",
     description:
       "There is no OSHA exposure limit for isoflurane, but vet practices are still responsible for hazard communication and for controlling exposure. Exposure guidelines, controls and what your SDS library needs.",
@@ -383,6 +393,8 @@ export const GUIDES: Post[] = [
   },
   {
     slug: "formaldehyde-formalin-clinics-osha",
+    seoTitle: "Formalin in Clinics: OSHA's Formaldehyde Standard",
+    metaDescription: "Biopsy jars bring 29 CFR 1910.1048 into your practice: exposure limits, monitoring, annual training, eyewash and labels, in plain language.",
     title: "Formalin in medical and veterinary clinics: OSHA's formaldehyde standard explained",
     description:
       "Biopsy jars and fixatives bring 29 CFR 1910.1048 into your practice. Exposure limits, when monitoring and annual training are required, eyewash rules and labeling, in plain language.",

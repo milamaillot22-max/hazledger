@@ -23,7 +23,7 @@ export function TrialForm({ source, className }: { source: string; className?: s
           autoComplete="email"
           inputMode="email"
           placeholder="you@yourclinic.com"
-          className="h-12 min-w-0 flex-1 rounded-xl bg-transparent px-4 text-[15px] text-slate-900 outline-none placeholder:text-slate-400"
+          className="h-12 min-w-0 flex-1 rounded-xl bg-transparent px-4 text-[15px] text-slate-900 outline-none placeholder:text-slate-500"
         />
         <button
           type="submit"

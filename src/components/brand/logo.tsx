@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { BadgeCheck } from "lucide-react";
 
-import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 
 /**
@@ -37,7 +36,6 @@ export function Logo({ className, badge = false }: { className?: string; badge?:
   return (
     <Link
       href="/"
-      aria-label={`${siteConfig.name} home`}
       className={cn(
         "group/logo inline-flex items-center gap-2.5 rounded-lg text-slate-900 outline-none focus-visible:ring-3 focus-visible:ring-sky-200",
         className
@@ -48,7 +46,7 @@ export function Logo({ className, badge = false }: { className?: string; badge?:
         <span className="font-heading text-[19px] font-semibold tracking-[-0.04em]">
           Haz<span className="text-sky-700">Ledger</span>
         </span>
-        <span className="mt-1 text-[9.5px] font-medium tracking-[0.16em] text-slate-400 uppercase">SDS Compliance</span>
+        <span className="mt-1 text-[9.5px] font-medium tracking-[0.16em] text-slate-500 uppercase">SDS Compliance</span>
       </span>
       {badge ? (
         <span

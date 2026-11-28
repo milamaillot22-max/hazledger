@@ -45,11 +45,11 @@ export function Footer() {
         </div>
         {COLUMNS.map((col) => (
           <nav key={col.title} aria-label={col.title}>
-            <p className="text-xs font-semibold tracking-wider text-slate-400 uppercase">{col.title}</p>
-            <ul className="mt-4 space-y-2.5">
+            <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase">{col.title}</p>
+            <ul className="mt-3 space-y-1">
               {col.links.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="text-sm text-slate-600 transition-colors hover:text-slate-900">
+                  <Link href={l.href} className="inline-block py-1 text-sm text-slate-600 transition-colors hover:text-slate-900">
                     {l.label}
                   </Link>
                 </li>

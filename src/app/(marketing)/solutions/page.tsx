@@ -9,7 +9,7 @@ import { jsonLd, solutionsHubStructuredData } from "@/lib/seo";
 
 const TITLE = "OSHA HazCom & SDS Software by Specialty";
 const DESCRIPTION =
-  "SDS management and OSHA Hazard Communication for dental practices, veterinary clinics, medical clinics and ambulatory surgery centers. See the chemicals each specialty must document.";
+  "SDS management and OSHA HazCom for medical clinics, surgery centers, veterinary and dental practices. See the chemicals each specialty must document.";
 
 export const metadata: Metadata = {
   title: TITLE,

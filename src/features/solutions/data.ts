@@ -43,7 +43,7 @@ export const SOLUTIONS: Solution[] = [
     audience: "Medical clinics, laboratories and ambulatory surgery centers",
     metaTitle: "Medical Clinic & ASC SDS Software for OSHA HazCom",
     metaDescription:
-      "Glutaraldehyde, OPA, formalin, lab reagents: one current SDS library per clinic or surgery center, and a QR poster in every room. Inspection-ready in an afternoon. 14-day free trial.",
+      "Glutaraldehyde, OPA, formalin, lab reagents: one current SDS library per clinic or surgery center and a QR poster in every room. 14-day free trial.",
     keywords: [
       "medical clinic OSHA compliance",
       "ambulatory surgery center OSHA",
@@ -111,7 +111,7 @@ export const SOLUTIONS: Solution[] = [
     audience: "Veterinary practices",
     metaTitle: "Veterinary SDS Software for OSHA HazCom Compliance",
     metaDescription:
-      "Isoflurane, formalin, kennel disinfectants: keep every vet clinic SDS current and one QR scan away for every tech, no login needed. Inspection-ready in an afternoon. 14-day free trial.",
+      "Isoflurane, formalin, kennel disinfectants: every vet clinic SDS current and one QR scan away for every tech, with no login. 14-day free trial.",
     keywords: [
       "veterinary OSHA compliance",
       "veterinary SDS management",
@@ -179,7 +179,7 @@ export const SOLUTIONS: Solution[] = [
     audience: "Dental practices",
     metaTitle: "Dental SDS Software for OSHA HazCom Compliance",
     metaDescription:
-      "Etchants, bonding resins, amalgam, sterilants: scan each label, confirm the AI-extracted SDS, post one QR code per operatory. Inspection-ready in an afternoon. 14-day free trial.",
+      "Etchants, bonding resins, amalgam, sterilants: scan each label, confirm the SDS, post one QR code per operatory. Inspection-ready. 14-day free trial.",
     keywords: [
       "dental OSHA compliance",
       "dental SDS management",

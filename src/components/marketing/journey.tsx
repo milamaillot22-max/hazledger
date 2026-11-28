@@ -44,7 +44,7 @@ export function Problem() {
             </div>
           ))}
         </div>
-        <p className="mt-10 text-xs text-slate-400">
+        <p className="mt-10 text-xs text-slate-500">
           Sources:{" "}
           <a href={OSHA_TOP10.sourceUrl} target="_blank" rel="noreferrer" className="underline-offset-2 hover:underline">
             OSHA Top 10 most cited standards
@@ -91,15 +91,15 @@ const REQUIREMENTS: { ref: string; title: string; owner: Owner; body: string; gu
   {
     ref: "1910.1200(e)(1)",
     title: "A written hazard communication program",
-    owner: "helps",
-    body: "Your inspection report is the chemical list the program must include, always in sync with what's on file. The program text is yours; our template gets you there in an hour.",
-    guide: { label: "Written program template", href: routes.blogPost("written-hazard-communication-program-clinic") },
+    owner: "handled",
+    body: "HazLedger drafts it for you: your practice, your current chemical list, how staff open SDSs and the backup, labels, training and non-routine tasks. You fill a few blanks, sign it, and reprint whenever the list changes.",
+    guide: { label: "What the program must include", href: routes.blogPost("written-hazard-communication-program-clinic") },
   },
   {
     ref: "1910.1200(f)(6)",
     title: "Labels on every container",
-    owner: "helps",
-    body: "Product identifier, pictograms and hazard statements for each product are at hand when you make secondary-container labels.",
+    owner: "handled",
+    body: "Print workplace labels for spray bottles, soaking trays and specimen jars: product identifier, signal word, hazard symbols and statements, generated from each confirmed SDS.",
     guide: { label: "Secondary container labeling", href: routes.blogPost("secondary-container-labeling-clinics") },
   },
   {
@@ -118,7 +118,7 @@ export function InspectorCoverage() {
         <SectionHeading
           id="coverage-title"
           eyebrow="What an inspector checks"
-          title="Five requirements. Here's who handles each one."
+          title="Five requirements. Four handled for you."
           description="We'd rather tell you exactly what software can and can't do than let you find out during an inspection."
         />
         <ol className="mt-14 grid gap-4 lg:grid-cols-2">
@@ -127,7 +127,7 @@ export function InspectorCoverage() {
             return (
               <li key={r.ref} className={cn("rounded-3xl bg-white p-7 ring-1 ring-slate-200/70", i === 0 && "lg:row-span-1")}>
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <span className="text-xs font-medium text-slate-400 tabular">{r.ref}</span>
+                  <span className="text-xs font-medium text-slate-500 tabular">{r.ref}</span>
                   <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1", o.cls)}>
                     <o.icon className="size-3.5" strokeWidth={2.5} />
                     {o.label}

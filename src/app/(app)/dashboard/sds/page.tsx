@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { CheckCircle2, ChevronRight, ClipboardList, FileSearch, ScanLine } from "lucide-react";
+import { CheckCircle2, ChevronRight, ClipboardList, FileSearch, FileText, ScanLine, Tags } from "lucide-react";
 
 import { GhsDiamond } from "@/components/marketing/ghs-pictogram";
 import { Button } from "@/components/ui/button";
@@ -22,6 +22,18 @@ export default function SdsLibraryPage({ searchParams }: PageProps<"/dashboard/s
           <p className="mt-1 text-[15px] text-slate-600">Every Safety Data Sheet on file for this location.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <Button asChild size="xl" variant="outline" className="border-slate-200 bg-white text-slate-800">
+            <Link href={routes.sdsLabels}>
+              <Tags data-icon="inline-start" />
+              Workplace labels
+            </Link>
+          </Button>
+          <Button asChild size="xl" variant="outline" className="border-slate-200 bg-white text-slate-800">
+            <Link href={routes.hazcomProgram}>
+              <FileText data-icon="inline-start" />
+              Written program
+            </Link>
+          </Button>
           <Button asChild size="xl" variant="outline" className="border-slate-200 bg-white text-slate-800">
             <Link href={routes.sdsReport}>
               <ClipboardList data-icon="inline-start" />

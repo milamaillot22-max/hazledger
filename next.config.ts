@@ -3,6 +3,9 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
+  // Most visitors are first-time (search, ads): inline Tailwind CSS to remove the
+  // render-blocking stylesheet request and speed up FCP/LCP on mobile.
+  experimental: { inlineCss: true },
   // One canonical host: send www traffic to the apex domain (Search Console
   // was reporting www URLs separately).
   async redirects() {

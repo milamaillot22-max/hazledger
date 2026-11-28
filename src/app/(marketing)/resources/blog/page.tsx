@@ -13,7 +13,7 @@ const DESCRIPTION =
   "Practical guidance on OSHA Hazard Communication for dental, veterinary and medical practices: HazCom 2024 deadlines, inspection checklists and 2026 penalties.";
 
 export const metadata: Metadata = {
-  title: "Blog — OSHA HazCom guidance for clinics",
+  title: "OSHA HazCom Guides for Healthcare Practices",
   description: DESCRIPTION,
   alternates: { canonical: routes.blog },
   openGraph: { url: routes.blog, title: `Blog | ${siteConfig.name}`, description: DESCRIPTION, siteName: siteConfig.name, type: "website" },

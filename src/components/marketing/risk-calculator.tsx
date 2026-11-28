@@ -95,7 +95,7 @@ export function RiskCalculator({ defaultSector = "medical" }: { defaultSector?: 
                         active ? "border-sky-300 bg-sky-50 text-sky-900" : "border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50"
                       )}
                     >
-                      <Icon className={cn("size-5", active ? "text-primary" : "text-slate-400")} />
+                      <Icon className={cn("size-5", active ? "text-primary" : "text-slate-500")} />
                       {SECTORS[key].label}
                     </button>
                   );
@@ -320,7 +320,7 @@ function RangeField({
       <div className="flex items-center justify-between gap-3">
         <label htmlFor={id} className="text-sm font-medium text-slate-700">
           {label}
-          {hint ? <span className="ml-1.5 text-xs font-normal text-slate-400">{hint}</span> : null}
+          {hint ? <span className="ml-1.5 text-xs font-normal text-slate-500">{hint}</span> : null}
         </label>
         <input
           type="number"
@@ -376,10 +376,10 @@ function NumberField({
     <div>
       <label htmlFor={id} className="flex items-baseline justify-between gap-2 text-xs font-medium text-slate-600">
         {label}
-        {suffix ? <span className="font-normal text-slate-400">{suffix}</span> : null}
+        {suffix ? <span className="font-normal text-slate-500">{suffix}</span> : null}
       </label>
       <div className="mt-1 flex items-center rounded-lg border border-slate-200 bg-white focus-within:border-primary focus-within:ring-4 focus-within:ring-sky-100">
-        {prefix ? <span className="pl-2.5 text-sm text-slate-400">{prefix}</span> : null}
+        {prefix ? <span className="pl-2.5 text-sm text-slate-500">{prefix}</span> : null}
         <input
           id={id}
           type="number"
@@ -394,7 +394,7 @@ function NumberField({
           className="h-9 w-full rounded-lg bg-transparent px-2.5 text-sm font-semibold text-slate-900 tabular outline-none"
         />
       </div>
-      {help ? <p className="mt-1 text-[11px] text-slate-400">{help}</p> : null}
+      {help ? <p className="mt-1 text-[11px] text-slate-500">{help}</p> : null}
     </div>
   );
 }

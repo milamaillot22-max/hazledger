@@ -26,7 +26,7 @@ export function ComplianceFlow({ className }: { className?: string }) {
               >
                 <Icon className="size-[18px]" />
               </span>
-              <span className="font-heading text-xs font-medium text-slate-400">{step}</span>
+              <span className="font-heading text-xs font-medium text-slate-500">{step}</span>
             </div>
             <p className="mt-4 font-heading text-[15px] font-semibold tracking-tight text-slate-900">{title}</p>
             <p className="mt-1 text-[13px] leading-relaxed text-slate-500">{detail}</p>

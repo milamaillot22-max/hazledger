@@ -34,7 +34,7 @@ export function AppMockup({ className }: { className?: string }) {
             <span className="size-2.5 rounded-full bg-slate-200" />
             <span className="size-2.5 rounded-full bg-slate-200" />
           </div>
-          <span className="rounded-md bg-white px-3 py-0.5 text-[11px] text-slate-400 ring-1 ring-slate-200/80">gethazledger.com/dashboard/sds</span>
+          <span className="rounded-md bg-white px-3 py-0.5 text-[11px] text-slate-500 ring-1 ring-slate-200/80">gethazledger.com/dashboard/sds</span>
           <span className="w-10" />
         </div>
 
@@ -64,7 +64,7 @@ export function AppMockup({ className }: { className?: string }) {
             ))}
             <div className="mt-auto rounded-lg bg-white p-2.5 ring-1 ring-slate-200/80">
               <p className="text-[11px] font-medium text-slate-800">Riverbend Family Clinic</p>
-              <p className="text-[10px] text-slate-400">Austin, TX</p>
+              <p className="text-[10px] text-slate-500">Austin, TX</p>
             </div>
           </aside>
 
@@ -72,11 +72,11 @@ export function AppMockup({ className }: { className?: string }) {
           <div className="min-w-0 bg-white p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="text-[11px] text-slate-400">Riverbend Family Clinic</p>
+                <p className="text-[11px] text-slate-500">Riverbend Family Clinic</p>
                 <p className="font-heading text-[17px] font-semibold tracking-tight text-slate-900">SDS library</p>
               </div>
               <div className="flex items-center gap-2">
-                <span className="hidden items-center gap-1.5 rounded-md bg-white px-2.5 py-1.5 text-[11px] text-slate-400 ring-1 ring-slate-200 sm:flex">
+                <span className="hidden items-center gap-1.5 rounded-md bg-white px-2.5 py-1.5 text-[11px] text-slate-500 ring-1 ring-slate-200 sm:flex">
                   <Search className="size-3" />
                   Search product, CAS…
                 </span>
@@ -123,7 +123,7 @@ export function AppMockup({ className }: { className?: string }) {
                   >
                     <div className="min-w-0">
                       <p className="truncate text-[12px] font-medium text-slate-800">{r.name}</p>
-                      <p className="truncate text-[10.5px] text-slate-400">{r.maker}</p>
+                      <p className="truncate text-[10.5px] text-slate-500">{r.maker}</p>
                     </div>
                     <span className="hidden text-[11px] text-slate-500 tabular sm:block">{r.cas}</span>
                     <span className="hidden items-center gap-0.5 sm:flex">
@@ -150,7 +150,7 @@ export function AppMockup({ className }: { className?: string }) {
             <Sparkles className="size-3.5" />
             Claude AI · extracting
           </p>
-          <span className="text-[10px] text-slate-400">≈30 s</span>
+          <span className="text-[10px] text-slate-500">≈30 s</span>
         </div>
         <p className="mt-2 truncate text-[12.5px] font-medium text-slate-900">Glutaraldehyde 2.5% — rev. 03/2026</p>
         <div className="relative mt-2 h-1 overflow-hidden rounded-full bg-slate-100">

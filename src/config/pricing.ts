@@ -42,6 +42,8 @@ export const PLANS: Plan[] = [
       { label: "Team QR poster & login-free staff view" },
       { label: "Emergency-first view: first aid, spills, PPE" },
       { label: "Inspection-ready SDS report — print or PDF" },
+      { label: "Written HazCom program, drafted from your library" },
+      { label: "Printable workplace labels for secondary containers" },
       { label: "Email support" },
     ],
   },
