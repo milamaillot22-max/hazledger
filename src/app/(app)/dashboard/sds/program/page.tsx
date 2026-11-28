@@ -171,7 +171,7 @@ async function Program() {
         <li>The location and availability of this written program.</li>
       </ul>
       <p className="mt-3">
-        Training is delivered by <Blank /> and recorded (name, date, topics, trainer) in <Blank w="w-48" />.
+        Training is delivered by <Blank /> and recorded (name, date, topics, trainer) in the HazLedger training log.
       </p>
 
       <H n={6}>Non-routine tasks</H>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Check, CheckCircle2, ChevronRight, ClipboardList, FileText, Printer, ScanLine, Tags } from "lucide-react";
+import { Check, CheckCircle2, ChevronRight, ClipboardList, FileText, GraduationCap, Printer, ScanLine, Tags } from "lucide-react";
 
 import Link from "next/link";
 
@@ -9,6 +9,7 @@ import { routes } from "@/config/site";
 import { TRIAL_MAX_SDS } from "@/features/billing/entitlement";
 import { requirePlan } from "@/features/billing/server";
 import { listSdsDocuments } from "@/features/sds/queries";
+import { hasTrainingOnRecord } from "@/features/training/queries";
 import {
   practiceTypeLabel,
   stateName,
@@ -28,7 +29,7 @@ export default function DashboardPage() {
 
 async function DashboardContent() {
   const { clinic, billing } = await requirePlan();
-  const docs = await listSdsDocuments(clinic.id);
+  const [docs, trained] = await Promise.all([listSdsDocuments(clinic.id), hasTrainingOnRecord(clinic.id)]);
   const e = billing.entitlement;
   const current = docs.filter((d) => d.status === "current").length;
   const toReview = docs.filter((d) => d.status === "needs_review").length;
@@ -48,6 +49,13 @@ async function DashboardContent() {
       icon: CheckCircle2,
       done: current > 0,
       href: toReview > 0 ? routes.sdsLibrary : routes.sdsScan,
+    },
+    {
+      title: "Record your team's training",
+      body: "Who was trained on HazCom, and when.",
+      icon: GraduationCap,
+      done: trained,
+      href: routes.training,
     },
   ];
   const done = SETUP_STEPS.filter((s) => s.done).length;
@@ -98,7 +106,7 @@ async function DashboardContent() {
             />
           </div>
         </div>
-        <ol className="grid divide-y divide-border sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+        <ol className="grid divide-y divide-border sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-5 lg:divide-x">
           {SETUP_STEPS.map(({ title, body, icon: Icon, done: isDone, href }) => (
             <li key={title} className="group relative flex gap-3 p-5 transition-colors has-[a]:hover:bg-slate-50/80">
               <span

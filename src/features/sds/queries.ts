@@ -23,10 +23,40 @@ export async function listSdsDocuments(clinicId: string) {
     .from("sds_documents")
     .select(LIST_COLUMNS)
     .eq("clinic_id", clinicId)
+    .neq("status", "archived")
     .order("created_at", { ascending: false })
     .limit(500);
   if (error) throw new Error(`Failed to load SDS library: ${error.message}`);
   return data;
+}
+
+/** Retired SDSs, kept for the 30-year record (29 CFR 1910.1020). Newest first. */
+export async function listArchivedSds(clinicId: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("sds_documents")
+    .select(
+      "id, product_name, manufacturer, cas_numbers, revision_date, pictograms, signal_word, reviewed_at, archived_at, archive_reason, archive_note, last_used_on"
+    )
+    .eq("clinic_id", clinicId)
+    .eq("status", "archived")
+    .order("archived_at", { ascending: false })
+    .limit(2000);
+  if (error) throw new Error(`Failed to load SDS archive: ${error.message}`);
+  return data;
+}
+
+export type ArchivedSds = Awaited<ReturnType<typeof listArchivedSds>>[number];
+
+/** Number of archived SDSs, for the library header. */
+export async function countArchivedSds(clinicId: string) {
+  const supabase = await createClient();
+  const { count } = await supabase
+    .from("sds_documents")
+    .select("id", { count: "exact", head: true })
+    .eq("clinic_id", clinicId)
+    .eq("status", "archived");
+  return count ?? 0;
 }
 
 /** Confirmed SDSs with what a workplace (secondary-container) label needs. */

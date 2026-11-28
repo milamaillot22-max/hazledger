@@ -5,7 +5,9 @@ import { ArrowLeft } from "lucide-react";
 
 import { LogoMark } from "@/components/brand/logo";
 import { routes, siteConfig } from "@/config/site";
-import { listSdsDocuments } from "@/features/sds/queries";
+import { listArchivedSds, listSdsDocuments } from "@/features/sds/queries";
+import { getTrainingOverview } from "@/features/training/queries";
+import { summarizeTraining } from "@/features/training/status";
 import { buildInspectionReport, FLAG_LABELS } from "@/features/sds/report";
 import { PrintButton } from "@/features/team-access/components/print-button";
 import { requirePlan } from "@/features/billing/server";
@@ -60,8 +62,15 @@ async function Report() {
       </div>
     );
   }
-  const docs = await listSdsDocuments(clinic.id);
+  const [docs, archived, training] = await Promise.all([
+    listSdsDocuments(clinic.id),
+    listArchivedSds(clinic.id),
+    getTrainingOverview(clinic.id),
+  ]);
   const { rows, totals } = buildInspectionReport(docs);
+  const today = new Date().toISOString().slice(0, 10);
+  const trainingTotals = summarizeTraining(training.staff, training.records, training.productsAddedOn, today).totals;
+  const lastSession = training.records[0]?.trained_on ?? null;
   const generated = new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 
   return (
@@ -128,6 +137,26 @@ async function Report() {
           </table>
         </div>
       )}
+
+      <section className="mt-10 grid gap-4 sm:grid-cols-2 print:break-inside-avoid">
+        <div className="rounded-xl border border-slate-200/80 px-4 py-3 text-[13px] text-slate-700">
+          <p className="font-semibold text-slate-900">Employee training · 1910.1200(h)</p>
+          <p className="mt-1">
+            {trainingTotals.active === 0
+              ? "No staff recorded in HazLedger yet."
+              : `${trainingTotals.active - trainingTotals.needsInitial} of ${trainingTotals.active} active staff have initial HazCom training on record.`}
+            {lastSession ? ` Last session: ${usDate(lastSession)}.` : ""}
+          </p>
+        </div>
+        <div className="rounded-xl border border-slate-200/80 px-4 py-3 text-[13px] text-slate-700">
+          <p className="font-semibold text-slate-900">Products no longer used · 1910.1020</p>
+          <p className="mt-1">
+            {archived.length === 0
+              ? "None archived."
+              : `${archived.length} archived ${archived.length === 1 ? "product is" : "products are"} kept on record for 30 years, with dates of use.`}
+          </p>
+        </div>
+      </section>
 
       <footer className="mt-10 grid gap-8 border-t border-slate-200 pt-6 text-xs text-slate-600 sm:grid-cols-2 print:break-inside-avoid">
         <div className="space-y-2 leading-relaxed">

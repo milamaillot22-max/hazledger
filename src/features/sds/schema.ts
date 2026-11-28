@@ -113,5 +113,16 @@ export type AcceptedMimeType = (typeof ACCEPTED_MIME_TYPES)[number];
 /** Matches the `sds-files` bucket limit (20 MB). */
 export const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
 
-export const SDS_STATUSES = ["processing", "needs_review", "current", "failed"] as const;
+export const SDS_STATUSES = ["processing", "needs_review", "current", "failed", "archived"] as const;
+
+/** Why a confirmed SDS left the active library (it is archived, never deleted). */
+export const ARCHIVE_REASONS = {
+  discontinued: "No longer used",
+  replaced: "Replaced by another product",
+  other: "Other reason",
+} as const;
+export type ArchiveReason = keyof typeof ARCHIVE_REASONS;
+
+/** 29 CFR 1910.1020(d)(1)(ii)(B): chemical identity, where and when used, kept 30 years. */
+export const RETENTION_YEARS = 30;
 export type SdsDocumentStatus = (typeof SDS_STATUSES)[number];

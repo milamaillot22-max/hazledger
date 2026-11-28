@@ -44,6 +44,8 @@ export const PLANS: Plan[] = [
       { label: "Inspection-ready SDS report — print or PDF" },
       { label: "Written HazCom program, drafted from your library" },
       { label: "Printable workplace labels for secondary containers" },
+      { label: "Staff HazCom training log, flagged when new products arrive" },
+      { label: "30-year SDS archive: retired products are kept, never deleted" },
       { label: "Email support" },
     ],
   },

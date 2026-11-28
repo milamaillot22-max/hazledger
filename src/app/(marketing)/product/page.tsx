@@ -36,7 +36,6 @@ const SECURITY: { icon: LucideIcon; title: string; body: string }[] = [
 
 const ROADMAP = [
   "Supplier revision alerts",
-  "GHS secondary label printing",
   "Per-room product mapping",
   "Multi-location dashboard",
 ];

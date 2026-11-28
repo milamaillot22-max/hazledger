@@ -136,7 +136,7 @@ export const GUIDES: Post[] = [
       {
         type: "callout",
         title: "Where HazLedger fits",
-        text: "HazLedger handles the parts that take the most time: it turns label photos and PDFs into a reviewed SDS library, flags old revisions, and gives every employee login-free access by QR code. It also drafts your written program from your library and prints workplace labels for secondary containers. Signing the program, labeling containers and training staff remain your responsibility.",
+        text: "HazLedger handles the parts that take the most time: it turns label photos and PDFs into a reviewed SDS library, flags old revisions, and gives every employee login-free access by QR code. It also drafts your written program from your library, prints workplace labels for secondary containers, keeps a dated HazCom training log for each employee, and archives retired products for 30 years instead of deleting them. Signing the program, labeling containers and delivering the training remain your responsibility.",
       },
     ],
     sources: [

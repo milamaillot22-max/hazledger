@@ -19,6 +19,8 @@ const FEATURE_LIST = [
   "Emergency-first staff view: first aid, spills, PPE",
   "Written hazard communication program drafted from the SDS library",
   "Printable workplace labels for secondary containers",
+  "HazCom training log for staff (29 CFR 1910.1200(h))",
+  "30-year archive of retired SDSs (29 CFR 1910.1020)",
 ];
 
 /**

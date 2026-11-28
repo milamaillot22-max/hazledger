@@ -1,4 +1,4 @@
-import { AlertTriangle, CheckCircle2, Clock3, Loader2, XCircle } from "lucide-react";
+import { AlertTriangle, Archive, CheckCircle2, Clock3, Loader2, XCircle } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -7,6 +7,7 @@ const STYLES = {
   needs_review: { label: "Needs review", icon: Clock3, className: "bg-amber-50 text-amber-700 ring-amber-100" },
   processing: { label: "Scanning…", icon: Loader2, className: "bg-brand-soft text-sky-700 ring-sky-100" },
   failed: { label: "Scan failed", icon: XCircle, className: "bg-red-50 text-red-700 ring-red-100" },
+  archived: { label: "Archived", icon: Archive, className: "bg-slate-100 text-slate-600 ring-slate-200" },
 } as const;
 
 export function SdsStatusBadge({ status, className }: { status: string; className?: string }) {

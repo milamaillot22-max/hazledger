@@ -13,6 +13,8 @@ export const routes = {
   sdsScan: "/dashboard/sds/scan",
   sdsReport: "/dashboard/sds/report",
   sdsLabels: "/dashboard/sds/labels",
+  sdsArchive: "/dashboard/sds/archive",
+  training: "/dashboard/training",
   hazcomProgram: "/dashboard/sds/program",
   billing: "/dashboard/billing",
   teamAccess: "/dashboard/team-access",

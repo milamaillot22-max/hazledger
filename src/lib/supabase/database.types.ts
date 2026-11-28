@@ -146,6 +146,11 @@ export type Database = {
       }
       sds_documents: {
         Row: {
+          archive_note: string | null
+          archive_reason: string | null
+          archived_at: string | null
+          archived_by: string | null
+          last_used_on: string | null
           cas_numbers: string[]
           clinic_id: string
           confidence: Json
@@ -179,6 +184,11 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          archive_note?: string | null
+          archive_reason?: string | null
+          archived_at?: string | null
+          archived_by?: string | null
+          last_used_on?: string | null
           cas_numbers?: string[]
           clinic_id: string
           confidence?: Json
@@ -212,6 +222,11 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          archive_note?: string | null
+          archive_reason?: string | null
+          archived_at?: string | null
+          archived_by?: string | null
+          last_used_on?: string | null
           cas_numbers?: string[]
           clinic_id?: string
           confidence?: Json
@@ -251,6 +266,104 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "clinics"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      staff_members: {
+        Row: {
+          clinic_id: string
+          created_at: string
+          created_by: string
+          full_name: string
+          id: string
+          job_title: string | null
+          left_on: string | null
+          started_on: string | null
+          updated_at: string
+        }
+        Insert: {
+          clinic_id: string
+          created_at?: string
+          created_by?: string
+          full_name: string
+          id?: string
+          job_title?: string | null
+          left_on?: string | null
+          started_on?: string | null
+          updated_at?: string
+        }
+        Update: {
+          clinic_id?: string
+          created_at?: string
+          created_by?: string
+          full_name?: string
+          id?: string
+          job_title?: string | null
+          left_on?: string | null
+          started_on?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_members_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: false
+            referencedRelation: "clinics"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      training_records: {
+        Row: {
+          clinic_id: string
+          created_at: string
+          created_by: string
+          id: string
+          notes: string | null
+          staff_member_id: string
+          topic: string
+          trained_on: string
+          trainer: string | null
+          updated_at: string
+        }
+        Insert: {
+          clinic_id: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          notes?: string | null
+          staff_member_id: string
+          topic: string
+          trained_on: string
+          trainer?: string | null
+          updated_at?: string
+        }
+        Update: {
+          clinic_id?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          notes?: string | null
+          staff_member_id?: string
+          topic?: string
+          trained_on?: string
+          trainer?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "training_records_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: false
+            referencedRelation: "clinics"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "training_staff_same_clinic"
+            columns: ["staff_member_id", "clinic_id"]
+            isOneToOne: false
+            referencedRelation: "staff_members"
+            referencedColumns: ["id", "clinic_id"]
           },
         ]
       }

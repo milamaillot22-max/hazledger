@@ -36,10 +36,11 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
             <Suspense fallback={null}>
               <UserEmail />
             </Suspense>
-            <Button asChild size="lg" className="ml-2 hidden rounded-lg px-3 sm:inline-flex">
+            <Button asChild size="lg" className="ml-2 rounded-lg px-3">
               <Link href={routes.sdsScan}>
                 <ScanLine data-icon="inline-start" />
-                Scan SDS
+                <span className="sm:hidden">Scan</span>
+                <span className="hidden sm:inline">Scan SDS</span>
               </Link>
             </Button>
             <SignOutButton />
