@@ -128,6 +128,7 @@ void main(){
  float k=1.5;col=(1.-exp(-col*k))/(1.-exp(-k));
  col=mix(col,vec3(1.),smoothstep(.3,.5,abs(uv.x*Z-.02))+smoothstep(-.3,-.48,uv.y*Z));
  col+=(fract(sin(dot(gl_FragCoord.xy+fract(T)*91.,vec2(12.9898,78.233)))*43758.5453)-.5)*.008;
+ col.b=max(col.b,max(col.r,col.g));
  gl_FragColor=vec4(clamp(col,0.,1.),1.);}`;
 
 export const WATER_VERT = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";

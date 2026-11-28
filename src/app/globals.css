@@ -408,3 +408,15 @@ h3 {
   background: #0b1f3a;
   color: #fff;
 }
+
+/*
+ * Home hero wash: a light water-blue that fades to white before the next
+ * section, plus a faint glow behind the water cluster. The cluster renders on
+ * white and uses mix-blend-mode: multiply, so its white falls away into this
+ * wash with no visible edge. Body text stays above 7:1 contrast on it.
+ */
+.hero-wash {
+  background:
+    radial-gradient(55% 65% at 76% 46%, rgb(214 230 250 / 0.55) 0%, rgb(214 230 250 / 0) 72%),
+    linear-gradient(180deg, #edf4fd 0%, #f3f8fe 52%, #ffffff 100%);
+}

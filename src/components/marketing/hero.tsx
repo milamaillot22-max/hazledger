@@ -13,7 +13,7 @@ import { PILLAR_SLUG } from "@/features/blog/guides";
  */
 export function Hero() {
   return (
-    <section className="relative">
+    <section className="hero-wash relative">
       <div className="mx-auto grid max-w-6xl items-center px-4 sm:px-6 lg:min-h-[min(760px,calc(100svh-68px))] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="relative z-10 max-w-[640px] pt-4 pb-16 lg:py-16">
           <Link

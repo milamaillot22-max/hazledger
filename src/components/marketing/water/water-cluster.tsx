@@ -153,12 +153,12 @@ export function WaterCluster({ className }: { className?: string }) {
         fill
         sizes="(min-width: 960px) 50vw, 100vw"
         priority
-        className={cn("object-contain transition-opacity duration-700", live && "opacity-0")}
+        className={cn("object-contain mix-blend-multiply transition-opacity duration-700", live && "opacity-0")}
       />
       <canvas
         ref={canvasRef}
         aria-hidden="true"
-        className={cn("absolute inset-0 size-full opacity-0 transition-opacity duration-700", live && "opacity-100")}
+        className={cn("absolute inset-0 size-full opacity-0 mix-blend-multiply transition-opacity duration-700", live && "opacity-100")}
       />
       <button
         type="button"
