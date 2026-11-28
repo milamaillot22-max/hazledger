@@ -46,7 +46,7 @@ export default function AboutPage() {
             Compliance that fits a clinic&apos;s day.
           </h1>
           <p className="mt-6 text-xl leading-relaxed text-slate-500">
-            Small practices carry the same OSHA hazard communication duties as large employers, without a safety department.
+            Small practices carry the same OSHA hazard communication duties as large employers, without a safety department.{" "}
             {siteConfig.name} exists to make the most time-consuming part, a current and accessible SDS library, take an
             afternoon instead of a season.
           </p>

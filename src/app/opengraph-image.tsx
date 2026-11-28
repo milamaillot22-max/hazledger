@@ -30,7 +30,7 @@ export default function Image() {
               width: 56,
               height: 56,
               borderRadius: 14,
-              background: "#0284c7",
+              background: "#1557b0",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -47,7 +47,7 @@ export default function Image() {
           <div style={{ fontSize: 66, fontWeight: 700, lineHeight: 1.08, letterSpacing: -1.5 }}>
             OSHA Compliance Isn&apos;t Optional.
           </div>
-          <div style={{ fontSize: 66, fontWeight: 700, lineHeight: 1.08, letterSpacing: -1.5, color: "#0284c7" }}>
+          <div style={{ fontSize: 66, fontWeight: 700, lineHeight: 1.08, letterSpacing: -1.5, color: "#1557b0" }}>
             Stay Inspection-Ready, Every Day.
           </div>
         </div>

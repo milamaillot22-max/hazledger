@@ -13,7 +13,7 @@ export function Eyebrow({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 text-sm font-semibold tracking-[-0.005em]",
+        "inline-flex items-center text-[15px] font-semibold",
         tone === "primary" ? "text-sky-700" : "text-emerald-700",
         className
       )}
@@ -47,7 +47,7 @@ export function SectionHeading({
       )}
     >
       <Eyebrow>{eyebrow}</Eyebrow>
-      <h2 id={id} className="mt-3 text-[2rem] leading-[1.08] font-semibold tracking-[-0.03em] text-slate-950 sm:text-5xl">
+      <h2 id={id} className="mt-3 text-[2.1rem] leading-[1.08] font-bold tracking-[-0.025em] text-slate-950 sm:text-[2.9rem]">
         {title}
       </h2>
       {description ? (

@@ -74,7 +74,7 @@ async function UploaderGate() {
         <p className="mt-1.5 text-sm leading-relaxed text-amber-900/80">{check.message}</p>
         <Link
           href={routes.billing}
-          className="mt-5 inline-flex h-10 items-center rounded-xl bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-hover"
+          className="mt-5 inline-flex h-10 items-center rounded-md btn-glow bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-hover"
         >
           See plans
         </Link>

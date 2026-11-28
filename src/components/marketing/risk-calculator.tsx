@@ -23,7 +23,7 @@ import { cn } from "@/lib/utils";
 
 /** Bar colors validated for a white surface (dataviz validator): emphasis vs de-emphasis.
  *  The gray is below 3:1 contrast, relieved by direct value labels and the table view. */
-const BAR_HAZLEDGER = "#0284c7";
+const BAR_HAZLEDGER = "#1557b0";
 const BAR_BINDER = "#a3adbd";
 
 const usd = (n: number) =>
@@ -247,7 +247,7 @@ export function RiskCalculator({ defaultSector = "medical" }: { defaultSector?: 
               <Magnetic className="mt-6 w-full">
                 <Link
                   href={`${siteConfig.links.startTrial}?plan=${plan.id}&source=calculator`}
-                  className="group inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-6 text-[15px] font-semibold text-white shadow-[0_8px_24px_-8px_rgb(2_132_199/0.45)] transition-all duration-200 hover:bg-primary-hover hover:shadow-[0_0_0_4px_rgb(2_132_199/0.12)]"
+                  className="group inline-flex h-12 w-full items-center justify-center gap-2 rounded-md btn-glow bg-primary px-6 text-[15px] font-semibold text-white shadow-[0_8px_24px_-8px_rgb(21_87_176/0.45)] transition-all duration-200 hover:bg-primary-hover hover:shadow-[0_0_0_4px_rgb(21_87_176/0.12)]"
                 >
                   Start your {siteConfig.trialDays}-day free trial
                   <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
@@ -344,7 +344,7 @@ function RangeField({
         onInput={(e) => onChange(Number((e.target as HTMLInputElement).value))}
         onChange={(e) => onChange(Number(e.target.value))}
         className="mt-3 h-1.5 w-full cursor-pointer appearance-none rounded-full outline-none focus-visible:ring-4 focus-visible:ring-sky-100 [&::-moz-range-thumb]:size-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-white [&::-moz-range-thumb]:bg-primary [&::-webkit-slider-thumb]:size-5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:bg-primary [&::-webkit-slider-thumb]:shadow-[0_2px_8px_rgba(2,132,199,0.4)] [&::-webkit-slider-thumb]:transition-transform [&::-webkit-slider-thumb]:duration-100 active:[&::-webkit-slider-thumb]:scale-110"
-        style={{ background: `linear-gradient(to right, #0284c7 ${fill}%, #e2e8f0 ${fill}%)` }}
+        style={{ background: `linear-gradient(to right, #1557b0 ${fill}%, #e2e8f0 ${fill}%)` }}
       />
     </div>
   );

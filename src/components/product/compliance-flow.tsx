@@ -36,7 +36,7 @@ export function ComplianceFlow({ className }: { className?: string }) {
               <line x1="0" y1="4" x2="20" y2="4" stroke="url(#flow-grad)" strokeWidth="1.5" strokeDasharray="3 3" className="motion-safe:animate-[dash-flow_1.2s_linear_infinite]" />
               <defs>
                 <linearGradient id="flow-grad" x1="0" x2="1">
-                  <stop offset="0" stopColor="#0284c7" />
+                  <stop offset="0" stopColor="#1557b0" />
                   <stop offset="1" stopColor="#059669" />
                 </linearGradient>
               </defs>

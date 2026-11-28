@@ -128,7 +128,7 @@ export const GUIDES: Post[] = [
         type: "ul",
         items: [
           "Week 1: walk every room, including the lab, sterilization area, kennel, closets and the break room, and list every product with a hazard label.",
-          "Week 2: get the current SDS for each product from the manufacturer or distributor. Flag any SDS with a revision date older than five years and ask the supplier for the current version.",
+          "Week 2: get the current SDS for each product from the manufacturer or distributor. OSHA sets no expiration date for an SDS, but the manufacturer must revise it within three months of learning significant new hazard information, so treat any SDS with a revision date older than five years as a prompt to ask the supplier whether a newer version exists.",
           "Week 3: label every secondary container, put SDS access in each work area, and write or update your written program, including the chemical list.",
           "Week 4: train every employee, document who was trained and when, and run the [inspection checklist](/resources/blog/osha-hazcom-inspection-checklist) as a self-audit.",
         ],

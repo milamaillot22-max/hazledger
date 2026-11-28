@@ -154,7 +154,7 @@ export function AppMockup({ className }: { className?: string }) {
         </div>
         <p className="mt-2 truncate text-[12.5px] font-medium text-slate-900">Glutaraldehyde 2.5% — rev. 03/2026</p>
         <div className="relative mt-2 h-1 overflow-hidden rounded-full bg-slate-100">
-          <div className="absolute inset-y-0 left-0 w-[72%] rounded-full bg-gradient-to-r from-sky-500 to-emerald-500" />
+          <div className="absolute inset-y-0 left-0 w-[72%] rounded-full bg-gradient-to-r from-sky-500 to-sky-700" />
           <div className="absolute inset-0 w-1/3 bg-gradient-to-r from-transparent via-white/70 to-transparent motion-safe:animate-[shimmer_1.8s_ease-in-out_infinite]" />
         </div>
         <ul className="mt-3 space-y-1.5 text-[11px]">

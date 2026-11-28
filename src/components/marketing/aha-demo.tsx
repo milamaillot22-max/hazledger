@@ -119,7 +119,7 @@ export function AhaDemo() {
                     ) : null}
                   </span>
 
-                  <div className="relative h-56 overflow-hidden bg-gradient-to-br from-sky-50 via-white to-emerald-50/60">
+                  <div className="relative h-56 overflow-hidden bg-gradient-to-br from-sky-50 via-white to-sky-100/50">
                     {i === 0 ? <ScanVisual active={isActive} cycle={cycle} /> : null}
                     {i === 1 ? <AnalysisVisual active={isActive} cycle={cycle} /> : null}
                     {i === 2 ? <ComplianceVisual active={isActive} cycle={cycle} /> : null}
@@ -275,7 +275,7 @@ function ComplianceVisual({ active, cycle }: { active: boolean; cycle: number })
             cy="50"
             r={r}
             fill="none"
-            stroke={done ? "#059669" : "#0284c7"}
+            stroke={done ? "#059669" : "#1557b0"}
             strokeWidth="9"
             strokeLinecap="round"
             strokeDasharray={circumference}

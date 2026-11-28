@@ -120,7 +120,7 @@ async function BillingContent({ searchParams }: { searchParams: PageProps<"/dash
                   <form action={startCheckout}>
                     <input type="hidden" name="plan" value={plan.id} />
                     <input type="hidden" name="billing" value="monthly" />
-                    <button className="h-11 w-full rounded-xl bg-primary text-sm font-semibold text-white hover:bg-primary-hover">
+                    <button className="h-11 w-full rounded-md btn-glow bg-primary text-sm font-semibold text-white hover:bg-primary-hover">
                       {firstTime ? `Start free trial — then $${plan.monthly}/month` : `Restart — $${plan.monthly}/month`}
                     </button>
                   </form>
