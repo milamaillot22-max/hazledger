@@ -11,7 +11,7 @@ import { SOLUTIONS } from "@/features/solutions/data";
 export const SECTOR_ICON = { dental: Tooth, veterinary: PawPrint, medical: Stethoscope } as const;
 
 const linkClass =
-  "rounded-md px-3 py-2 text-[13.5px] font-medium text-slate-600 transition-colors outline-none hover:text-slate-950 focus-visible:ring-2 focus-visible:ring-sky-300";
+  "rounded-md px-3 py-2 text-[14.5px] font-medium text-slate-600 transition-colors outline-none hover:text-slate-950 focus-visible:ring-2 focus-visible:ring-sky-300";
 
 /**
  * Dropdown with no JavaScript: the trigger is a real link (crawlable, works
@@ -34,10 +34,10 @@ function Dropdown({ label, href, children }: { label: string; href: string; chil
 export function Navbar() {
   const guides = POSTS.slice(0, 5);
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-200/70 bg-white/80 backdrop-blur-xl backdrop-saturate-150">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-4 sm:px-6">
+    <header className="sticky top-0 z-50 border-b border-slate-200/70 bg-white/90 backdrop-blur-xl backdrop-saturate-150">
+      <div className="mx-auto flex h-[68px] max-w-6xl items-center justify-between gap-6 px-4 sm:px-6">
         <div className="flex items-center gap-6">
-          <Logo badge />
+          <Logo />
           <nav aria-label="Main" className="hidden md:block">
             <ul className="flex items-center gap-0.5">
               <li>
@@ -110,7 +110,7 @@ export function Navbar() {
           </Link>
           <Link
             href={siteConfig.links.startTrial}
-            className="group hidden items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-[13.5px] font-medium text-white transition-colors hover:bg-primary-hover sm:inline-flex"
+            className="group btn-mint hidden h-10 items-center gap-1.5 rounded-md px-4 text-[14px] font-semibold transition-colors sm:inline-flex"
           >
             Start free trial
             <ArrowRight className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />

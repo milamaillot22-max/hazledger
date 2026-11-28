@@ -49,7 +49,7 @@ export function MobileMenu() {
         {open ? <X className="size-5" /> : <Menu className="size-5" />}
       </button>
       {open ? (
-        <div id="mobile-menu" className="fixed inset-x-0 top-16 bottom-0 z-50 overflow-y-auto border-t border-slate-200/70 bg-white px-4 pt-6 pb-10">
+        <div id="mobile-menu" className="fixed inset-x-0 top-[68px] bottom-0 z-50 overflow-y-auto border-t border-slate-200/70 bg-white px-4 pt-6 pb-10">
           <nav aria-label="Mobile" className="space-y-7">
             {SECTIONS.map((section) => (
               <div key={section.title}>
@@ -69,7 +69,7 @@ export function MobileMenu() {
           <div className="mt-8 grid gap-3">
             <Link
               href={siteConfig.links.startTrial}
-              className="flex h-12 items-center justify-center gap-2 rounded-xl bg-primary font-semibold text-white"
+              className="flex h-12 items-center justify-center gap-2 rounded-md btn-glow bg-primary font-semibold text-white"
             >
               Start {siteConfig.trialDays}-day trial
               <ArrowRight className="size-4" />

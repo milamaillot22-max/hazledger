@@ -36,10 +36,9 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
 
       {/* Product panel */}
       <aside className="band-pearl relative hidden overflow-hidden border-l border-slate-200/70 lg:flex lg:flex-col lg:justify-center">
-        <div aria-hidden="true" className="bg-aurora pointer-events-none absolute inset-0" />
+        
         <div className="relative mx-auto w-full max-w-lg px-12 py-14">
-          <p className="inline-flex items-center gap-2 rounded-full bg-success-soft px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-100">
-            <ShieldCheck className="size-3.5" />
+          <p className="inline-flex items-center gap-2 border-b-[1.5px] border-current pb-0.5 text-[15px] font-semibold text-primary">
             OSHA HazCom · 29 CFR 1910.1200
           </p>
           <h2 className="mt-5 font-heading text-[2.4rem] leading-[1.08] font-semibold tracking-[-0.035em] text-slate-900">

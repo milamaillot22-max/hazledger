@@ -53,7 +53,7 @@ async function Report() {
         </p>
         <Link
           href={routes.billing}
-          className="mt-6 inline-flex h-11 items-center rounded-xl bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover"
+          className="mt-6 inline-flex h-11 items-center rounded-md btn-glow bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover"
         >
           {e.kind === "ended" ? "Choose a plan" : "Upgrade your plan"}
         </Link>

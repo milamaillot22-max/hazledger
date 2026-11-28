@@ -275,7 +275,7 @@ function ComplianceVisual({ active, cycle }: { active: boolean; cycle: number })
             cy="50"
             r={r}
             fill="none"
-            stroke={done ? "#059669" : "#0284c7"}
+            stroke={done ? "#059669" : "#1557b0"}
             strokeWidth="9"
             strokeLinecap="round"
             strokeDasharray={circumference}

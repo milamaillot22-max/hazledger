@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 export function PageBackdrop({ className }: { className?: string; arch?: boolean }) {
   return (
     <div aria-hidden="true" className={cn("pointer-events-none absolute inset-0 overflow-hidden", className)}>
-      <div className="absolute inset-0 bg-gradient-to-b from-[#f5f5f7] to-white" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[#f5f8fc] to-white" />
     </div>
   );
 }

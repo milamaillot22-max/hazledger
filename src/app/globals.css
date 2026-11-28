@@ -7,12 +7,32 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-public-sans), ui-sans-serif, system-ui, sans-serif;
   /* One family, one file: Inter for display and text (closest to SF Pro). */
-  --font-heading: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-public-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-  /* Secondary text tuned to pass WCAG AA (4.5:1) on white and on the #f5f5f7 bands. */
-  --color-slate-500: #5b6b82;
+  /* Secondary text tuned to pass WCAG AA (4.5:1) on white and on the #f5f8fc bands. */
+  /* Water blue: the whole sky scale is remapped to the brand blue; slate darks lean to navy ink. */
+  --color-sky-50: #eef5fd;
+  --color-sky-100: #dbe8fa;
+  --color-sky-200: #bcd4f5;
+  --color-sky-300: #8db6ec;
+  --color-sky-400: #5b92e0;
+  --color-sky-500: #2f72d2;
+  --color-sky-600: #1d62c2;
+  --color-sky-700: #1557b0;
+  --color-sky-800: #13458a;
+  --color-sky-900: #123a6e;
+  --color-sky-950: #0b2244;
+  --color-slate-500: #56677f;
+  --color-slate-600: #3d4f68;
+  --color-slate-700: #2c3f5c;
+  --color-slate-800: #1b3050;
+  --color-slate-900: #122746;
+  --color-slate-950: #0b1f3a;
+  --color-deep: #0b1f3a;
+  --color-deep-2: #142c4f;
+  --color-mint: #8db6ec;
   --color-primary-hover: var(--primary-hover);
   --color-brand-soft: var(--brand-soft);
   --color-brand-tint: var(--brand-tint);
@@ -63,17 +83,17 @@
    Page #F8FAFC · surfaces #FFFFFF · medical blue #0284C7 · health emerald #059669
    ───────────────────────────────────────────────────────────── */
 :root {
-  --background: #ffffff; /* white page; #f5f5f7 bands separate sections */
-  --foreground: #0f172a; /* slate-900 */
+  --background: #ffffff; /* white page; #f5f8fc bands separate sections */
+  --foreground: #0b1f3a; /* slate-900 */
   --card: #ffffff;
-  --card-foreground: #0f172a;
+  --card-foreground: #0b1f3a;
   --popover: #ffffff;
-  --popover-foreground: #0f172a;
-  --primary: #0270b8; /* medical blue, 5.2:1 on white (WCAG AA for all text sizes) */
-  --primary-hover: #025a94;
+  --popover-foreground: #0b1f3a;
+  --primary: #1557b0; /* water blue, 6.6:1 on white (WCAG AA) */
+  --primary-hover: #0f4590;
   --primary-foreground: #ffffff;
-  --brand-soft: #f0f9ff; /* sky-50 — tinted surfaces */
-  --brand-tint: #e0f2fe; /* sky-100 — icon tiles */
+  --brand-soft: #eef5fd;
+  --brand-tint: #dbe8fa;
   --success: #059669; /* emerald-600 — OSHA compliance, success */
   --success-soft: #ecfdf5; /* emerald-50 */
   --success-foreground: #ffffff;
@@ -81,27 +101,27 @@
   --secondary-foreground: #0f172a;
   --muted: #f1f5f9;
   --muted-foreground: #475569; /* slate-600 */
-  --accent: #f0f9ff;
-  --accent-foreground: #0c4a6e;
+  --accent: #eef5fd;
+  --accent-foreground: #123a6e;
   --destructive: #dc2626;
   --warning: #d97706;
-  --border: #e2e8f0; /* slate-200 */
-  --input: #e2e8f0;
-  --ring: #0270b8;
-  --chart-1: #0284c7;
+  --border: #dfe6f0;
+  --input: #d5deea;
+  --ring: #1557b0;
+  --chart-1: #1557b0;
   --chart-2: #059669;
-  --chart-3: #38bdf8;
+  --chart-3: #8db6ec;
   --chart-4: #34d399;
   --chart-5: #94a3b8;
-  --radius: 0.75rem;
+  --radius: 0.5rem;
   --sidebar: #ffffff;
-  --sidebar-foreground: #0f172a;
-  --sidebar-primary: #0284c7;
+  --sidebar-foreground: #0b1f3a;
+  --sidebar-primary: #1557b0;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f0f9ff;
-  --sidebar-accent-foreground: #0c4a6e;
+  --sidebar-accent: #eef5fd;
+  --sidebar-accent-foreground: #123a6e;
   --sidebar-border: #e2e8f0;
-  --sidebar-ring: #0284c7;
+  --sidebar-ring: #1557b0;
 }
 
 /* Dark tokens are kept for the future app shell; the marketing site is light-only. */
@@ -215,7 +235,7 @@
   /* Deep, barely-there light fields behind key sections. */
   .bg-aurora {
     background:
-      radial-gradient(60% 50% at 15% 0%, rgb(2 132 199 / 0.09), transparent 70%),
+      radial-gradient(60% 50% at 15% 0%, rgb(21 87 176 / 0.09), transparent 70%),
       radial-gradient(45% 40% at 90% 10%, rgb(5 150 105 / 0.07), transparent 70%),
       radial-gradient(50% 50% at 50% 100%, rgb(15 23 42 / 0.04), transparent 70%);
   }
@@ -233,8 +253,8 @@
   .spotlight-card {
     --spot-x: 50%;
     --spot-y: 0%;
-    --spot-color: rgb(2 132 199 / 0.55);
-    --spot-sheen: rgb(2 132 199 / 0.06);
+    --spot-color: rgb(21 87 176 / 0.55);
+    --spot-sheen: rgb(21 87 176 / 0.06);
   }
   .spotlight-card[data-glow="emerald"] {
     --spot-color: rgb(5 150 105 / 0.55);
@@ -284,10 +304,11 @@
 
 /* Crisper type: Inter alternates (single-storey a off, disambiguated l/1). */
 html {
-  font-feature-settings: "cv11", "ss03", "cv05";
+  font-feature-settings: "kern";
 }
 h1, h2 {
-  letter-spacing: -0.03em;
+  letter-spacing: -0.025em;
+  font-weight: 700;
 }
 h3 {
   letter-spacing: -0.015em;
@@ -307,17 +328,15 @@ h3 {
   }
   /* Pearl band to separate sections without color. */
   .band-pearl {
-    background: #f5f5f7;
+    background: #f5f8fc;
   }
   /* Apple-style quiet band. */
   .band-mist {
-    background: #f5f5f7;
+    background: #f5f8fc;
   }
+  /* Headlines stay one colour: no accent words. Kept as a no-op for existing markup. */
   .text-gradient-brand {
-    background: linear-gradient(90deg, #0284c7 0%, #0284c7 35%, #059669 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: inherit;
   }
 }
 
@@ -367,7 +386,25 @@ h3 {
 
 /* Fine dot lattice used as a geometric accent. */
 .bg-dots {
-  background-image: radial-gradient(rgb(2 132 199 / 0.28) 1.1px, transparent 1.2px);
+  background-image: radial-gradient(rgb(21 87 176 / 0.28) 1.1px, transparent 1.2px);
   background-size: 14px 14px;
   mask-image: radial-gradient(closest-side, #000 55%, transparent);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Water blue: solid, rectangular actions. No gradients, no glow.
+   ───────────────────────────────────────────────────────────── */
+.btn-glow {
+  background: #1557b0;
+  color: #fff;
+}
+.btn-glow:hover { background: #0f4590; }
+.btn-mint {
+  background: #0b1f3a;
+  color: #fff;
+}
+.btn-mint:hover { background: #1557b0; }
+.card-deep {
+  background: #0b1f3a;
+  color: #fff;
 }

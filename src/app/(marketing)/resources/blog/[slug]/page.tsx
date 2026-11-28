@@ -202,7 +202,7 @@ export default async function BlogPostPage({ params }: PageProps<"/resources/blo
 
         <div className="mx-auto max-w-3xl space-y-6 px-4 py-14 sm:px-6">
           {toc.length >= 4 ? (
-            <nav aria-labelledby="toc" className="rounded-2xl bg-[#f5f5f7] p-6">
+            <nav aria-labelledby="toc" className="rounded-2xl bg-[#f5f8fc] p-6">
               <p id="toc" className="text-sm font-semibold text-slate-900">
                 In this guide
               </p>
@@ -229,7 +229,7 @@ export default async function BlogPostPage({ params }: PageProps<"/resources/blo
                   <li key={sl.slug}>
                     <Link
                       href={routes.solution(sl.slug)}
-                      className="inline-flex rounded-full bg-[#f5f5f7] px-4 py-2 text-sm font-medium text-slate-700 hover:bg-sky-50 hover:text-primary"
+                      className="inline-flex rounded-full bg-[#f5f8fc] px-4 py-2 text-sm font-medium text-slate-700 hover:bg-sky-50 hover:text-primary"
                     >
                       {sl.name}
                     </Link>

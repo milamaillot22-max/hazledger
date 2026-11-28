@@ -33,7 +33,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-          <div style={{ width: 56, height: 56, borderRadius: 14, background: "#0284c7", display: "flex", alignItems: "center", justifyContent: "center", color: "white", fontSize: 30, fontWeight: 700 }}>
+          <div style={{ width: 56, height: 56, borderRadius: 14, background: "#1557b0", display: "flex", alignItems: "center", justifyContent: "center", color: "white", fontSize: 30, fontWeight: 700 }}>
             H
           </div>
           <div style={{ fontSize: 34, fontWeight: 700 }}>{siteConfig.name}</div>

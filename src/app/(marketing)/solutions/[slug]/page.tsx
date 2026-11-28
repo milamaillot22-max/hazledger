@@ -74,8 +74,7 @@ export default async function SolutionPage({ params }: PageProps<"/solutions/[sl
               <ChevronRight className="size-3" />
               <span className="text-slate-600">{s.name}</span>
             </nav>
-            <p className="mt-6 inline-flex items-center gap-2 rounded-full bg-success-soft px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-100">
-              <ShieldCheck className="size-3.5" />
+            <p className="mt-6 inline-flex items-center gap-2 border-b-[1.5px] border-current pb-0.5 text-[15px] font-semibold text-primary">
               {s.eyebrow}
             </p>
             <h1 className="mt-5 font-heading text-[2.3rem] leading-[1.06] font-semibold tracking-[-0.035em] text-slate-900 sm:text-[3.3rem]">
