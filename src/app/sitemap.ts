@@ -18,10 +18,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly" as const,
       priority: 0.9,
     })),
-    { url: absoluteUrl(routes.blog), changeFrequency: "weekly", priority: 0.7 },
+    { url: absoluteUrl(routes.blog), changeFrequency: "weekly", priority: 0.8 },
+    { url: absoluteUrl(routes.about), changeFrequency: "yearly", priority: 0.4 },
     ...POSTS.map((p) => ({
       url: absoluteUrl(routes.blogPost(p.slug)),
-      lastModified: p.publishedAt,
+      lastModified: p.updatedAt ?? p.publishedAt,
       changeFrequency: "monthly" as const,
       priority: 0.7,
     })),

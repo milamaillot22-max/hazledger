@@ -25,7 +25,7 @@ const STATUS = {
 
 export function AppMockup({ className }: { className?: string }) {
   return (
-    <div className={cn("relative", className)} role="img" aria-label="HazLedger dashboard: SDS library with 97.7% audit readiness and an SDS scan in progress">
+    <div className={cn("relative", className)} role="img" aria-label="HazLedger dashboard: SDS library with 97.7% audit readiness and an SDS scan in progress (example clinic)">
       <div className="card-soft overflow-hidden rounded-2xl shadow-[0_1px_2px_rgb(15_23_42/0.04),0_30px_80px_-30px_rgb(15_23_42/0.18)]">
         {/* chrome */}
         <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/70 px-4 py-2.5">
@@ -63,8 +63,8 @@ export function AppMockup({ className }: { className?: string }) {
               </span>
             ))}
             <div className="mt-auto rounded-lg bg-white p-2.5 ring-1 ring-slate-200/80">
-              <p className="text-[11px] font-medium text-slate-800">Sunset Family Dental</p>
-              <p className="text-[10px] text-slate-400">San Diego, CA</p>
+              <p className="text-[11px] font-medium text-slate-800">Riverbend Family Clinic</p>
+              <p className="text-[10px] text-slate-400">Austin, TX</p>
             </div>
           </aside>
 
@@ -72,7 +72,7 @@ export function AppMockup({ className }: { className?: string }) {
           <div className="min-w-0 bg-white p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="text-[11px] text-slate-400">Sunset Family Dental</p>
+                <p className="text-[11px] text-slate-400">Riverbend Family Clinic</p>
                 <p className="font-heading text-[17px] font-semibold tracking-tight text-slate-900">SDS library</p>
               </div>
               <div className="flex items-center gap-2">
@@ -144,7 +144,7 @@ export function AppMockup({ className }: { className?: string }) {
       </div>
 
       {/* floating scan card */}
-      <div className="absolute -right-3 -bottom-8 hidden w-64 rounded-2xl border border-slate-200/80 bg-white/90 p-4 text-left shadow-[0_20px_50px_-20px_rgb(15_23_42/0.25)] backdrop-blur-xl sm:block lg:-right-10 motion-safe:animate-[float-y_6s_ease-in-out_infinite]">
+      <div className="absolute -right-3 -bottom-8 hidden w-64 rounded-2xl border border-slate-200/80 bg-white/90 p-4 text-left shadow-[0_20px_50px_-20px_rgb(15_23_42/0.25)] backdrop-blur-xl sm:block lg:-right-10">
         <div className="flex items-center justify-between">
           <p className="flex items-center gap-1.5 text-[11px] font-semibold text-sky-700">
             <Sparkles className="size-3.5" />

@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 
 import { AhaDemo } from "@/components/marketing/aha-demo";
+import { Comparison } from "@/components/marketing/comparison";
 import { Faq } from "@/components/marketing/faq";
 import { FinalCta } from "@/components/marketing/final-cta";
 import { Hero } from "@/components/marketing/hero";
+import { InspectorCoverage, Problem, Trust } from "@/components/marketing/journey";
 import { Pricing } from "@/components/marketing/pricing";
 import { ProductVideo } from "@/components/marketing/product-video";
 import { RiskCalculator } from "@/components/marketing/risk-calculator";
@@ -14,11 +16,16 @@ import { homeStructuredData, jsonLd } from "@/lib/seo";
 // Open Graph (incl. the share image from app/opengraph-image.tsx) is inherited
 // from the root layout; redefining `openGraph` here would drop that image.
 export const metadata: Metadata = {
-  title: { absolute: `SDS Management Software for Dental, Vet & Medical Practices | ${siteConfig.name}` },
+  title: { absolute: `SDS Management Software for Medical, Vet & Dental Practices | ${siteConfig.name}` },
   alternates: { canonical: "/" },
 };
 
-/** Home: one path — understand, quantify the risk, pick a plan, start. */
+/**
+ * Home, in the order a practice manager decides:
+ * what is it → why I need it → how it works → does it cover everything →
+ * is it for my specialty → why not the alternatives → is it worth it →
+ * what does it cost → can I trust it → my remaining doubts → start.
+ */
 export default function LandingPage() {
   return (
     <>
@@ -26,11 +33,15 @@ export default function LandingPage() {
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={jsonLd(d)} />
       ))}
       <Hero />
+      <Problem />
       <AhaDemo />
+      <InspectorCoverage />
       <ProductVideo />
-      <RiskCalculator />
       <Specialties />
+      <Comparison />
+      <RiskCalculator />
       <Pricing showDetailsLink />
+      <Trust />
       <Faq />
       <FinalCta />
     </>

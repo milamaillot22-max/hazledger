@@ -55,3 +55,10 @@ export function formatUsDate(iso: string) {
     timeZone: "UTC",
   });
 }
+
+/** OSHA's most-cited standards list (preliminary, current fiscal year). */
+export const OSHA_TOP10 = {
+  fiscalYear: 2026,
+  hazcomRank: 2,
+  sourceUrl: "https://www.osha.gov/top10citedstandards",
+} as const;

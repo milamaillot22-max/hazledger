@@ -36,7 +36,7 @@ const SECTOR_ICONS: Record<Sector, React.ComponentType<{ className?: string }>> 
   medical: Stethoscope,
 };
 
-export function RiskCalculator({ defaultSector = "dental" }: { defaultSector?: Sector }) {
+export function RiskCalculator({ defaultSector = "medical" }: { defaultSector?: Sector }) {
   const [sector, setSector] = useState<Sector>(defaultSector);
   const [employees, setEmployees] = useState(12);
   const [rooms, setRooms] = useState(4);
@@ -57,7 +57,6 @@ export function RiskCalculator({ defaultSector = "dental" }: { defaultSector?: S
 
   return (
     <section id="calculator" aria-labelledby="calc-title" className="relative scroll-mt-20 overflow-hidden">
-      <div aria-hidden="true" className="bg-aurora pointer-events-none absolute inset-0" />
       <div className="relative mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
         <div className="mx-auto max-w-2xl text-center">
           <Eyebrow>

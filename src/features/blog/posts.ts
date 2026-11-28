@@ -5,6 +5,8 @@
 
 import type { StaticImageData } from "next/image";
 
+import { GUIDES } from "./guides";
+
 import operatoryPhoto from "@/assets/images/clinic-dental-operatory.webp";
 import hygienePhoto from "@/assets/images/fullbleed-reception.webp";
 import supplyRoomPhoto from "@/assets/images/clinic-supply-room.webp";
@@ -21,7 +23,13 @@ export type Post = {
   slug: string;
   title: string;
   description: string;
-  category: "Regulation" | "Inspections" | "Penalties" | "Templates";
+  category: "Guide" | "Regulation" | "Inspections" | "Penalties" | "Templates";
+  /** Specialty pages this article supports (internal linking). */
+  specialties: ("dental" | "veterinary" | "medical")[];
+  /** Hand-picked next reads, by slug. */
+  related?: string[];
+  /** Last substantive review against the sources. */
+  updatedAt?: string;
   publishedAt: string;
   readingMinutes: number;
   cover: StaticImageData;
@@ -31,7 +39,7 @@ export type Post = {
   sources: { label: string; url: string }[];
 };
 
-export const POSTS: Post[] = [
+const ARTICLES: Post[] = [
   {
     slug: "hazcom-2024-compliance-deadlines",
     title: "HazCom 2024 deadlines: what dental, veterinary and medical practices must do — and when",
@@ -39,6 +47,9 @@ export const POSTS: Post[] = [
       "OSHA's updated Hazard Communication Standard is phasing in. The employer deadline for substances is November 20, 2026. Here is the full timeline and a practical checklist.",
     category: "Regulation",
     publishedAt: "2026-11-11",
+    updatedAt: "2026-11-28",
+    specialties: ["dental", "veterinary", "medical"],
+    related: ["osha-hazard-communication-guide-healthcare", "written-hazard-communication-program-clinic", "osha-hazcom-inspection-checklist"],
     readingMinutes: 6,
     cover: supplyRoomPhoto,
     coverAlt: "Organized clinic supply room with labeled chemical storage",
@@ -51,7 +62,7 @@ export const POSTS: Post[] = [
       {
         type: "callout",
         title: "The date that matters now",
-        text: "In January 2026 OSHA extended every HCS 2024 compliance date by four months (91 FR 1695). For substances, employers must update workplace labeling, their written hazard communication program and employee training for newly identified hazards by November 20, 2026.",
+        text: "In January 2026 OSHA extended every HCS 2024 compliance date by four months (91 FR 1695). For substances, employers had to update workplace labeling, their written hazard communication program and employee training for newly identified hazards by November 20, 2026. If your practice has not done this yet, it is now overdue: start with the chemical list and the SDSs suppliers have reissued.",
       },
       { type: "h2", text: "The full timeline (after the January 2026 extension)" },
       {
@@ -108,6 +119,9 @@ export const POSTS: Post[] = [
       "Written program, labels, Safety Data Sheets, access on every shift and training — the five things an inspector looks at under 29 CFR 1910.1200, explained for healthcare practices.",
     category: "Inspections",
     publishedAt: "2026-11-11",
+    updatedAt: "2026-11-28",
+    specialties: ["dental", "veterinary", "medical"],
+    related: ["osha-hazard-communication-guide-healthcare", "digital-sds-binder-osha-electronic-access", "secondary-container-labeling-clinics"],
     readingMinutes: 7,
     cover: hygienePhoto,
     coverAlt: "Bright dental practice reception with light wood floors",
@@ -171,6 +185,8 @@ export const POSTS: Post[] = [
       "Maximum OSHA penalties did not increase in 2026. Here are the current figures, how size reductions work for practices with fewer than 25 employees, and a worked example.",
     category: "Penalties",
     publishedAt: "2026-11-11",
+    specialties: ["dental", "veterinary", "medical"],
+    related: ["osha-hazard-communication-guide-healthcare", "osha-hazcom-inspection-checklist", "hazcom-2024-compliance-deadlines"],
     readingMinutes: 5,
     cover: waitingRoomPhoto,
     coverAlt: "Modern clinic waiting room",
@@ -222,6 +238,8 @@ export const POSTS: Post[] = [
       "A printable high-level disinfection (HLD) log for glutaraldehyde and OPA soaks: the fields to record on every cycle, how often to test the solution, and the safety data your staff need nearby.",
     category: "Templates",
     publishedAt: "2026-11-28",
+    specialties: ["medical", "veterinary", "dental"],
+    related: ["osha-hazard-communication-guide-healthcare", "formaldehyde-formalin-clinics-osha", "secondary-container-labeling-clinics"],
     readingMinutes: 6,
     cover: operatoryPhoto,
     coverAlt: "Clean, modern dental operatory with instruments ready for reprocessing",
@@ -286,7 +304,7 @@ export const POSTS: Post[] = [
       { type: "h2", text: "Don't forget the hazard communication side" },
       {
         type: "p",
-        text: "High-level disinfectants are hazardous chemicals under OSHA's Hazard Communication Standard (29 CFR 1910.1200). Each product on your log needs a current Safety Data Sheet that staff can reach in the work area on every shift, and staff must be trained on its hazards. Glutaraldehyde is a respiratory and skin sensitizer: OSHA has no PEL for it, but NIOSH recommends a 0.2 ppm limit and ACGIH a 0.05 ppm ceiling. OSHA's guidance points to closed containers, good room ventilation or local exhaust, nitrile or butyl gloves, splash goggles, and an eyewash station where the solution is handled.",
+        text: "High-level disinfectants are hazardous chemicals under OSHA's Hazard Communication Standard (29 CFR 1910.1200); our [complete HazCom guide for healthcare practices](/resources/blog/osha-hazard-communication-guide-healthcare) covers the full set of requirements. Each product on your log needs a current Safety Data Sheet that staff can reach in the work area on every shift, and staff must be trained on its hazards. Glutaraldehyde is a respiratory and skin sensitizer: OSHA has no PEL for it, but NIOSH recommends a 0.2 ppm limit and ACGIH a 0.05 ppm ceiling. OSHA's guidance points to closed containers, good room ventilation or local exhaust, nitrile or butyl gloves, splash goggles, and an eyewash station where the solution is handled.",
       },
       {
         type: "callout",
@@ -302,6 +320,11 @@ export const POSTS: Post[] = [
     ],
   },
 ];
+
+const [PILLAR, ...CLUSTER] = GUIDES;
+
+/** Pillar guide first (featured on the blog index), then the cluster and older articles. */
+export const POSTS: Post[] = [PILLAR, ...CLUSTER, ...ARTICLES];
 
 export function getPost(slug: string) {
   return POSTS.find((p) => p.slug === slug);

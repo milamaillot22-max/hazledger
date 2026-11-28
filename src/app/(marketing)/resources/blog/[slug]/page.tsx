@@ -8,6 +8,7 @@ import { FinalCta } from "@/components/marketing/final-cta";
 import { TrialForm } from "@/components/marketing/trial-form";
 import { routes, siteConfig } from "@/config/site";
 import { getPost, POSTS, type Block } from "@/features/blog/posts";
+import { SOLUTIONS } from "@/features/solutions/data";
 import { articleStructuredData, jsonLd } from "@/lib/seo";
 import { PageBackdrop } from "@/components/marketing/page-backdrop";
 
@@ -32,6 +33,7 @@ export async function generateMetadata({ params }: PageProps<"/resources/blog/[s
       title: post.title,
       description: post.description,
       publishedTime: post.publishedAt,
+      modifiedTime: post.updatedAt ?? post.publishedAt,
       images: [{ url: post.cover.src, width: post.cover.width, height: post.cover.height, alt: post.coverAlt }],
     },
   };
@@ -41,17 +43,47 @@ function formatDate(iso: string) {
   return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 }
 
+const slugify = (t: string) =>
+  t
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
+
+/** Renders `[label](/path)` inside article text as internal (or external) links. */
+function Inline({ text }: { text: string }) {
+  const parts = text.split(/(\[[^\]]+\]\([^)]+\))/g);
+  return (
+    <>
+      {parts.map((part, i) => {
+        const m = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+        if (!m) return part;
+        const [, label, href] = m;
+        const cls = "font-medium text-primary underline decoration-sky-200 underline-offset-4 hover:decoration-primary";
+        return href.startsWith("/") ? (
+          <Link key={i} href={href} className={cls}>
+            {label}
+          </Link>
+        ) : (
+          <a key={i} href={href} target="_blank" rel="noreferrer" className={cls}>
+            {label}
+          </a>
+        );
+      })}
+    </>
+  );
+}
+
 function renderBlock(block: Block, i: number) {
   switch (block.type) {
     case "p":
       return (
         <p key={i} className="text-[17px] leading-[1.75] text-slate-700">
-          {block.text}
+          <Inline text={block.text} />
         </p>
       );
     case "h2":
       return (
-        <h2 key={i} className="pt-4 font-heading text-2xl font-semibold tracking-[-0.02em] text-slate-900">
+        <h2 key={i} id={slugify(block.text)} className="scroll-mt-24 pt-6 font-heading text-[1.65rem] leading-tight font-semibold tracking-[-0.025em] text-slate-950">
           {block.text}
         </h2>
       );
@@ -61,7 +93,9 @@ function renderBlock(block: Block, i: number) {
           {block.items.map((item) => (
             <li key={item} className="flex gap-3 text-[16px] leading-relaxed text-slate-700">
               <span aria-hidden="true" className="mt-2.5 size-1.5 shrink-0 rounded-full bg-primary" />
-              {item}
+              <span>
+                <Inline text={item} />
+              </span>
             </li>
           ))}
         </ul>
@@ -73,7 +107,9 @@ function renderBlock(block: Block, i: number) {
             <Info className="size-4" />
             {block.title}
           </p>
-          <p className="mt-1.5 text-[15px] leading-relaxed text-sky-950/80">{block.text}</p>
+          <p className="mt-1.5 text-[15px] leading-relaxed text-sky-950/80">
+            <Inline text={block.text} />
+          </p>
         </aside>
       );
     case "table":
@@ -93,7 +129,7 @@ function renderBlock(block: Block, i: number) {
               {block.rows.map((row, r) => (
                 <tr key={`${r}-${row.join("|")}`} className="border-t border-slate-100">
                   {row.map((cell, c) => (
-                    <td key={c} className={c === 0 ? "px-4 py-3 font-medium whitespace-nowrap text-slate-900 tabular" : "px-4 py-3 text-slate-600"}>
+                    <td key={c} className={c === 0 ? "px-4 py-3 align-top font-medium text-slate-900" : "px-4 py-3 align-top text-slate-600"}>
                       {cell}
                     </td>
                   ))}
@@ -110,7 +146,10 @@ export default async function BlogPostPage({ params }: PageProps<"/resources/blo
   const { slug } = await params;
   const post = getPost(slug);
   if (!post) notFound();
-  const related = POSTS.filter((p) => p.slug !== post.slug);
+  const picked = (post.related ?? []).map(getPost).filter((p): p is NonNullable<typeof p> => Boolean(p));
+  const related = [...picked, ...POSTS.filter((p) => p.slug !== post.slug && !picked.includes(p))].slice(0, 4);
+  const toc = post.blocks.filter((b): b is Extract<Block, { type: "h2" }> => b.type === "h2");
+  const specialtyLinks = SOLUTIONS.filter((s) => post.specialties.includes(s.sector));
 
   return (
     <>
@@ -122,17 +161,36 @@ export default async function BlogPostPage({ params }: PageProps<"/resources/blo
         <header className="relative overflow-hidden bg-white">
           <PageBackdrop />
           <div className="relative mx-auto max-w-3xl px-4 pt-12 pb-14 sm:px-6 sm:pt-16">
-            <Link href={routes.blog} className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-900">
-              <ArrowLeft className="size-4" />
-              Blog
-            </Link>
+            <nav aria-label="Breadcrumb" className="text-sm text-slate-500">
+              <ol className="flex flex-wrap items-center gap-1.5">
+                <li>
+                  <Link href="/" className="hover:text-slate-900">Home</Link>
+                </li>
+                <li aria-hidden="true">/</li>
+                <li>
+                  <Link href={routes.blog} className="inline-flex items-center gap-1 hover:text-slate-900">
+                    <ArrowLeft className="size-3.5" />
+                    Resources
+                  </Link>
+                </li>
+              </ol>
+            </nav>
             <p className="mt-6 text-xs font-semibold tracking-wider text-emerald-700 uppercase">{post.category}</p>
             <h1 className="mt-3 font-heading text-3xl leading-tight font-semibold tracking-[-0.03em] text-slate-900 sm:text-[2.6rem]">
               {post.title}
             </h1>
             <p className="mt-4 text-lg leading-relaxed text-slate-500">{post.description}</p>
             <p className="mt-6 text-sm text-slate-500">
-              {siteConfig.name} Editorial · {formatDate(post.publishedAt)} · {post.readingMinutes} min read
+              By{" "}
+              <Link href={`${routes.about}#editorial-policy`} className="font-medium text-slate-700 hover:text-primary">
+                {siteConfig.name} Editorial
+              </Link>{" "}
+              · Published {formatDate(post.publishedAt)}
+              {post.updatedAt && post.updatedAt !== post.publishedAt ? <> · Updated {formatDate(post.updatedAt)}</> : null} ·{" "}
+              {post.readingMinutes} min read
+            </p>
+            <p className="mt-2 text-sm text-slate-500">
+              Checked against {post.sources.length} primary {post.sources.length === 1 ? "source" : "sources"}, cited below.
             </p>
           </div>
           <div className="relative mx-auto max-w-5xl px-4 sm:px-6">
@@ -143,7 +201,43 @@ export default async function BlogPostPage({ params }: PageProps<"/resources/blo
         </header>
 
         <div className="mx-auto max-w-3xl space-y-6 px-4 py-14 sm:px-6">
+          {toc.length >= 4 ? (
+            <nav aria-labelledby="toc" className="rounded-2xl bg-[#f5f5f7] p-6">
+              <p id="toc" className="text-sm font-semibold text-slate-900">
+                In this guide
+              </p>
+              <ol className="mt-3 space-y-1.5 text-[15px]">
+                {toc.map((h) => (
+                  <li key={h.text}>
+                    <a href={`#${slugify(h.text)}`} className="text-slate-600 hover:text-primary">
+                      {h.text}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          ) : null}
           {post.blocks.map(renderBlock)}
+
+          {specialtyLinks.length ? (
+            <section aria-labelledby="by-specialty" className="mt-10 border-t border-slate-200 pt-8">
+              <h2 id="by-specialty" className="text-sm font-semibold text-slate-900">
+                By specialty
+              </h2>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {specialtyLinks.map((sl) => (
+                  <li key={sl.slug}>
+                    <Link
+                      href={routes.solution(sl.slug)}
+                      className="inline-flex rounded-full bg-[#f5f5f7] px-4 py-2 text-sm font-medium text-slate-700 hover:bg-sky-50 hover:text-primary"
+                    >
+                      {sl.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
 
           <section aria-labelledby="sources" className="card-soft mt-10 rounded-3xl p-7">
             <h2 id="sources" className="text-sm font-semibold text-slate-900">
@@ -174,7 +268,7 @@ export default async function BlogPostPage({ params }: PageProps<"/resources/blo
       </article>
 
       <nav aria-label="More articles" className="mx-auto max-w-3xl px-4 pb-6 sm:px-6">
-        <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase">Keep reading</p>
+        <p className="text-sm font-semibold text-slate-900">Keep reading</p>
         <ul className="mt-3 grid gap-3 sm:grid-cols-2">
           {related.map((p) => (
             <li key={p.slug}>

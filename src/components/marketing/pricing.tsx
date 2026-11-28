@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, Building2, Check, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, Building2, Check, ShieldCheck } from "lucide-react";
 
 import { Magnetic } from "@/components/fx/magnetic";
 import { SpotlightCard } from "@/components/fx/spotlight-card";
@@ -17,8 +17,8 @@ import {
   type Plan,
 } from "@/config/pricing";
 import { routes, siteConfig } from "@/config/site";
+import { TRIAL_MAX_SDS } from "@/features/billing/entitlement";
 import { cn } from "@/lib/utils";
-import { PageBackdrop } from "@/components/marketing/page-backdrop";
 
 const usd = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
 
@@ -35,16 +35,15 @@ export function Pricing({
   const [cycle, setCycle] = useState<BillingCycle>("monthly");
 
   return (
-    <section id="pricing" aria-labelledby="pricing-title" className="relative scroll-mt-20 overflow-hidden border-t border-slate-200/70 bg-white">
-      <PageBackdrop arch={false} />
+    <section id="pricing" aria-labelledby="pricing-title" className="band-mist relative scroll-mt-20 overflow-hidden">
       <div className="relative mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
         <div className="mx-auto max-w-2xl text-center">
           <Eyebrow>Pricing</Eyebrow>
           <Heading id="pricing-title" className="mt-4 font-heading text-3xl leading-tight font-semibold tracking-[-0.03em] text-slate-900 sm:text-5xl">
-            Simple pricing. Serious protection.
+            One plan. Everything included.
           </Heading>
           <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg">
-            One plan, everything included. Per location, no setup fees, no long contracts.
+            Per location. No setup fees, no per-seat charges, no long contracts.
           </p>
         </div>
 
@@ -56,10 +55,10 @@ export function Pricing({
           ))}
         </div>
 
-        <div className="mx-auto mt-10 flex max-w-4xl flex-col items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white/70 px-6 py-5 backdrop-blur sm:flex-row">
+        <div className="mx-auto mt-6 flex max-w-4xl flex-col items-center justify-between gap-4 px-2 py-2 sm:flex-row">
           <p className="flex items-center gap-2 text-sm text-slate-600">
             <ShieldCheck className="size-4 shrink-0 text-success" />
-            {siteConfig.trialDays}-day free trial · $0 today · Cancel anytime · Hosted in the US, encrypted
+            {siteConfig.trialDays}-day free trial for up to {TRIAL_MAX_SDS} SDSs · Card required, $0 today · Cancel anytime
           </p>
           <a
             href={`mailto:${siteConfig.contactEmail}?subject=Multi-location%20pricing`}
@@ -127,13 +126,12 @@ function PlanCard({ plan, cycle }: { plan: Plan; cycle: BillingCycle }) {
   const card = (
     <SpotlightCard
       glow="emerald"
-      className="lift grid h-full gap-8 rounded-3xl bg-white/85 p-7 shadow-2xl shadow-sky-900/10 backdrop-blur-xl sm:p-9 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-10"
+      className="grid h-full gap-8 rounded-3xl bg-white p-7 ring-1 ring-slate-200/70 sm:p-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-12"
     >
       <div className="flex flex-col">
         <div className="flex flex-wrap items-center gap-2">
           <h3 className="text-xl font-semibold text-slate-900">{plan.name}</h3>
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-gradient-to-r from-sky-600 to-emerald-600 px-2.5 py-1 text-[11px] font-semibold text-white shadow-sm">
-            <Sparkles className="size-3" />
+          <span className="inline-flex shrink-0 items-center rounded-full bg-success-soft px-2.5 py-1 text-[11px] font-semibold text-emerald-800">
             Everything included
           </span>
         </div>
@@ -168,7 +166,7 @@ function PlanCard({ plan, cycle }: { plan: Plan; cycle: BillingCycle }) {
             </Link>
           </Button>
         </Magnetic>
-        <p className="mt-2.5 text-center text-xs text-slate-500">$0 today · Cancel anytime before the trial ends</p>
+        <p className="mt-2.5 text-center text-xs text-slate-500">$0 today · Charged only if you keep it after {siteConfig.trialDays} days</p>
       </div>
 
       <div className="border-t border-slate-100 pt-7 md:border-t-0 md:border-l md:pt-0 md:pl-10">
@@ -193,12 +191,6 @@ function PlanCard({ plan, cycle }: { plan: Plan; cycle: BillingCycle }) {
     </SpotlightCard>
   );
 
-  if (!featured) return card;
-  // Featured: hairline gradient border + soft halo (glass effect).
-  return (
-    <div className="relative rounded-3xl bg-gradient-to-b from-sky-400/70 via-sky-200/50 to-emerald-400/60 p-px">
-      <div aria-hidden="true" className="absolute -inset-6 -z-10 rounded-[2.5rem] bg-gradient-to-b from-sky-200/40 to-emerald-200/30 blur-2xl" />
-      <div className="h-full rounded-[calc(1.5rem-1px)] bg-gradient-to-b from-sky-50/60 to-white">{card}</div>
-    </div>
-  );
+  void featured;
+  return card;
 }

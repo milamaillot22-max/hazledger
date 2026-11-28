@@ -15,6 +15,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { routes, siteConfig } from "@/config/site";
+import { POSTS } from "@/features/blog/posts";
 import { getSolution, SOLUTIONS } from "@/features/solutions/data";
 import { jsonLd, solutionStructuredData } from "@/lib/seo";
 import { PageBackdrop } from "@/components/marketing/page-backdrop";
@@ -56,6 +57,11 @@ export default async function SolutionPage({ params }: PageProps<"/solutions/[sl
   const s = getSolution(slug);
   if (!s) notFound();
   const others = SOLUTIONS.filter((o) => o.slug !== s.slug);
+  // Specialty-specific guides first, then the general ones.
+  const guides = [
+    ...POSTS.filter((p) => p.specialties.length === 1 && p.specialties[0] === s.sector),
+    ...POSTS.filter((p) => p.specialties.includes(s.sector) && p.specialties.length > 1),
+  ].slice(0, 6);
 
   return (
     <>
@@ -166,6 +172,30 @@ export default async function SolutionPage({ params }: PageProps<"/solutions/[sl
       </section>
 
       <RiskCalculator defaultSector={s.sector} />
+
+      <section aria-labelledby="guides-title" className="band-mist">
+        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-24">
+          <p className="text-sm font-semibold text-sky-700">Guides</p>
+          <h2 id="guides-title" className="mt-3 text-3xl leading-tight font-semibold tracking-[-0.03em] text-slate-950 sm:text-4xl">
+            OSHA guidance for {s.name.toLowerCase()}
+          </h2>
+          <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {guides.map((g) => (
+              <li key={g.slug}>
+                <Link
+                  href={routes.blogPost(g.slug)}
+                  className="lift flex h-full flex-col rounded-3xl bg-white p-6 ring-1 ring-slate-200/70"
+                >
+                  <span className="text-xs font-semibold text-slate-400">{g.category}</span>
+                  <span className="mt-2 text-[17px] leading-snug font-semibold text-slate-950">{g.title}</span>
+                  <span className="mt-auto pt-4 text-sm font-medium text-primary">Read · {g.readingMinutes} min</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
 
       {/* FAQ */}
       <section className="border-t border-slate-200/70 bg-white">

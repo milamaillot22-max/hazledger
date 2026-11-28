@@ -118,7 +118,7 @@ export function ProductPreview() {
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
               <div>
                 <p className="text-[11px] font-medium tracking-wide text-slate-500 uppercase">
-                  Sunset Family Dental · San Diego, CA
+                  Riverbend Family Clinic · Austin, TX
                 </p>
                 <p className="font-heading text-[15px] font-semibold text-foreground">
                   SDS Library

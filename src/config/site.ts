@@ -21,6 +21,7 @@ export const routes = {
   pricing: "/pricing",
   blog: "/resources/blog",
   blogPost: (slug: string) => `/resources/blog/${slug}`,
+  about: "/about",
   terms: "/legal/terms",
   privacy: "/legal/privacy",
 } as const;
