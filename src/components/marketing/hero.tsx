@@ -1,140 +1,77 @@
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Landmark, LockKeyhole, ScanLine, ShieldCheck } from "lucide-react";
+import { ArrowRight, ChevronRight } from "lucide-react";
 
-import heroPhoto from "@/assets/images/fullbleed-clinic.webp";
-import { Magnetic } from "@/components/fx/magnetic";
-import { OSHA_PENALTIES } from "@/config/compliance";
+import { AppMockup } from "@/components/product/app-mockup";
 import { routes, siteConfig } from "@/config/site";
+import { PILLAR_SLUG } from "@/features/blog/guides";
 
-const REASSURANCE = ["$0 for 14 days", "Set up in minutes", "Cancel anytime"];
-
-/** Every badge must stay literally true — see README "Claims policy". */
-const BADGES = [
-  { icon: ShieldCheck, label: "Built for OSHA HazCom", detail: "29 CFR 1910.1200" },
-  { icon: LockKeyhole, label: "256-bit encryption", detail: "AES-256 at rest · TLS in transit" },
-  { icon: Landmark, label: "US data hosting", detail: "Built for US healthcare" },
+/** Every proof point must stay literally true — see README "Claims policy". */
+const PROOF = [
+  "Built for OSHA 29 CFR 1910.1200 and HazCom 2024",
+  "US-hosted · AES-256 encrypted",
+  "No login for your staff",
 ];
 
+/**
+ * Home hero: one idea, said plainly, then the product itself.
+ * Light, centered, no decorative motion: the app screenshot is the visual.
+ */
 export function Hero() {
   return (
-    <section className="relative isolate overflow-hidden bg-slate-950">
-      <Image
-        src={heroPhoto}
-        alt=""
-        fill
-        priority
-        placeholder="blur"
-        sizes="100vw"
-        className="-z-20 object-cover object-[70%_50%]"
-      />
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-slate-950/90 via-slate-950/75 to-slate-950/60 lg:via-slate-950/60 lg:to-slate-950/15" />
-      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-t from-slate-950/50 to-transparent" />
+    <section className="relative overflow-hidden bg-gradient-to-b from-[#f5f5f7] via-white to-white">
+      <div className="mx-auto max-w-5xl px-4 pt-14 text-center sm:px-6 sm:pt-20 lg:pt-24">
+        <Link
+          href={routes.blogPost(PILLAR_SLUG)}
+          className="group inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+        >
+          New: the complete OSHA HazCom guide for healthcare practices
+          <ChevronRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+        </Link>
 
-      <div className="mx-auto grid min-h-[620px] max-w-6xl items-center gap-12 px-4 py-20 sm:px-6 sm:py-24 lg:min-h-[680px] lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
-        <div>
+        <h1 className="mx-auto mt-6 max-w-4xl text-[2.6rem] leading-[1.04] font-semibold tracking-[-0.04em] text-balance text-slate-950 sm:text-6xl lg:text-[4.5rem]">
+          Every Safety Data Sheet. Current, checked, one scan away.
+        </h1>
+
+        <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-pretty text-slate-500 sm:text-xl">
+          {siteConfig.name} is SDS management software for medical clinics, surgery centers, veterinary and dental
+          practices. Snap a label, confirm what AI extracts, and every employee can open it from a QR poster. Ready on the
+          day OSHA walks in.
+        </p>
+
+        <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Link
-            href={routes.blogPost("hazcom-2024-compliance-deadlines")}
-            className="group inline-flex items-center gap-2 rounded-full bg-white/10 py-1 pr-3 pl-1 text-xs text-white/85 ring-1 ring-white/20 backdrop-blur transition-colors hover:bg-white/15"
+            href={siteConfig.links.startTrial}
+            className="group inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-7 text-[16px] font-medium text-white transition-colors hover:bg-primary-hover sm:w-auto"
           >
-            <span className="rounded-full bg-emerald-400/20 px-2 py-0.5 font-semibold text-emerald-200">New</span>
-            For US dental, veterinary &amp; medical practices
-            <ArrowRight className="size-3 text-white/60 transition-transform group-hover:translate-x-0.5" />
+            Start your {siteConfig.trialDays}-day free trial
+            <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" />
           </Link>
-
-          <h1 className="mt-7 font-heading text-[2.6rem] leading-[1.03] font-semibold tracking-[-0.04em] text-white sm:text-[4rem]">
-            OSHA Compliance Isn&apos;t Optional.{" "}
-            <span className="bg-gradient-to-r from-sky-300 via-sky-200 to-emerald-300 bg-clip-text text-transparent">
-              Stay Inspection-Ready, Every Day.
-            </span>
-          </h1>
-
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/80">
-            A single serious HazCom citation can reach ${OSHA_PENALTIES.seriousMax.toLocaleString("en-US")}.{" "}
-            {siteConfig.name} keeps every Safety Data Sheet in your practice current, reviewed and one QR scan away for
-            your team — so you have the answer the day OSHA walks in.
-          </p>
-
-          <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-            <Magnetic className="w-full sm:w-auto">
-              <Link
-                href={siteConfig.links.startTrial}
-                className="group inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-6 text-[15px] font-semibold text-white shadow-[0_10px_30px_-8px_rgb(2_132_199/0.7)] transition-all duration-200 hover:bg-primary-hover sm:w-auto"
-              >
-                Start {siteConfig.trialDays}-Day Clinic Trial — Instant Access
-                <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-              </Link>
-            </Magnetic>
-            <Link
-              href={routes.pricing}
-              className="inline-flex h-12 w-full items-center justify-center rounded-xl bg-white/10 px-6 text-[15px] font-medium text-white ring-1 ring-white/30 backdrop-blur transition-colors hover:bg-white/20 sm:w-auto"
-            >
-              See pricing
-            </Link>
-          </div>
-
-          <ul className="mt-5 flex flex-col gap-x-6 gap-y-2 text-sm text-white/80 sm:flex-row sm:flex-wrap">
-            {REASSURANCE.map((item) => (
-              <li key={item} className="flex items-center gap-1.5">
-                <CheckCircle2 className="size-4 text-emerald-300" />
-                {item}
-              </li>
-            ))}
-          </ul>
-
-          <ul aria-label="Compliance and security" className="mt-10 grid gap-2.5 border-t border-white/15 pt-6 sm:grid-cols-3">
-            {BADGES.map(({ icon: Icon, label, detail }) => (
-              <li key={label} className="lift flex items-center gap-2.5 rounded-xl bg-white/10 px-3 py-2.5 ring-1 ring-white/15 backdrop-blur">
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-emerald-400/20 text-emerald-200">
-                  <Icon className="size-4" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-xs font-semibold text-white">{label}</span>
-                  <span className="block text-[11px] leading-snug text-white/65">{detail}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
+          <Link
+            href="#demo-steps"
+            className="inline-flex h-12 w-full items-center justify-center gap-1 rounded-full px-6 text-[16px] font-medium text-primary hover:underline sm:w-auto"
+          >
+            See how it works
+            <ChevronRight className="size-4" />
+          </Link>
         </div>
-
-        <HeroCards />
+        <p className="mt-4 text-sm text-slate-500">$0 today · Set up in an afternoon · Cancel anytime</p>
       </div>
+
+      <div className="mx-auto mt-14 max-w-6xl px-4 sm:mt-16 sm:px-6">
+        <AppMockup className="mx-auto max-w-5xl" />
+      </div>
+
+      <ul
+        aria-label="Compliance and security"
+        className="mx-auto mt-16 flex max-w-5xl flex-col items-center justify-center gap-x-8 gap-y-2 px-4 pb-16 text-sm text-slate-500 sm:mt-20 sm:flex-row sm:px-6"
+      >
+        {PROOF.map((p) => (
+          <li key={p} className="flex items-center gap-2">
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-success" />
+            {p}
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
-
-/** Product proof floating over the photo (illustrative example clinic). */
-function HeroCards() {
-  return (
-    <div className="relative hidden h-full min-h-[360px] lg:block">
-      <div className="lift absolute top-[12%] right-0 flex items-center gap-3 rounded-2xl bg-white/95 px-4 py-3 shadow-2xl ring-1 shadow-slate-950/30 ring-white/60 backdrop-blur motion-safe:animate-[float-y_7s_ease-in-out_infinite]">
-        <span className="flex size-9 items-center justify-center rounded-xl bg-brand-soft text-primary">
-          <ScanLine className="size-[18px]" />
-        </span>
-        <div>
-          <p className="text-xs font-semibold text-slate-900">Label scanned</p>
-          <p className="text-[11px] text-slate-500">Glutaraldehyde 2.5% · 16/16 sections</p>
-        </div>
-      </div>
-
-      <div className="lift absolute right-6 bottom-[8%] w-[17rem] rounded-2xl bg-white p-4 shadow-2xl ring-1 shadow-slate-950/30 ring-white/60">
-        <div className="flex items-center justify-between">
-          <p className="text-sm font-semibold text-slate-900">Sunset Family Dental</p>
-          <CheckCircle2 className="size-4 text-success" />
-        </div>
-        <p className="text-xs text-slate-500">Example clinic · San Diego, CA</p>
-        <div className="mt-3 flex items-end justify-between">
-          <span className="font-heading text-2xl font-semibold text-emerald-700 tabular">100%</span>
-          <span className="rounded-full bg-success-soft px-2 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-100">
-            Inspection-ready
-          </span>
-        </div>
-        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100">
-          <div className="h-full w-full rounded-full bg-success" />
-        </div>
-        <p className="mt-2 text-[11px] text-slate-500">86 SDSs current · 6 rooms with QR access</p>
-      </div>
-    </div>
-  );
-}
-

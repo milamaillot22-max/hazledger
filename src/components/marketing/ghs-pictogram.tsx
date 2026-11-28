@@ -19,7 +19,7 @@ const ICONS: Partial<Record<GhsPictogram, typeof Flame>> = {
   GHS09: Fish,
 };
 
-const LABELS: Record<GhsPictogram, string> = {
+export const GHS_LABELS: Record<GhsPictogram, string> = {
   GHS01: "Explosive",
   GHS02: "Flammable",
   GHS03: "Oxidizer",
@@ -42,12 +42,12 @@ export function GhsDiamond({
   const Icon = ICONS[code] ?? TriangleAlert;
   return (
     <span
-      title={`${code} · ${LABELS[code]}`}
+      title={`${code} · ${GHS_LABELS[code]}`}
       className={cn("relative inline-flex size-5 items-center justify-center", className)}
     >
       <span className="absolute inset-[2px] rotate-45 rounded-[2px] border-[1.5px] border-[#c8102e] bg-white" />
       <Icon className="relative size-2.5 text-slate-900" strokeWidth={2.5} />
-      <span className="sr-only">{LABELS[code]}</span>
+      <span className="sr-only">{GHS_LABELS[code]}</span>
     </span>
   );
 }

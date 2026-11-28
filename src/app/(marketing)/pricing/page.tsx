@@ -3,12 +3,7 @@ import type { Metadata } from "next";
 import { FinalCta } from "@/components/marketing/final-cta";
 import { Pricing } from "@/components/marketing/pricing";
 import { RiskCalculator } from "@/components/marketing/risk-calculator";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
+import { FaqList } from "@/components/marketing/faq-list";
 import { ANNUAL_DISCOUNT_PERCENT, ANNUAL_FREE_MONTHS, getPlan, priceFor } from "@/config/pricing";
 import { routes, siteConfig } from "@/config/site";
 import { jsonLd, pricingStructuredData } from "@/lib/seo";
@@ -66,14 +61,7 @@ export default function PricingPage() {
           <h2 id="pricing-faq" className="font-heading text-3xl leading-tight font-semibold tracking-[-0.03em] text-slate-900">
             Pricing questions
           </h2>
-          <Accordion type="single" collapsible className="border-t border-slate-200">
-            {FAQ.map((f, i) => (
-              <AccordionItem key={f.q} value={`p-${i}`} className="border-b border-slate-200">
-                <AccordionTrigger className="py-5 text-left text-base font-semibold text-slate-900 hover:no-underline">{f.q}</AccordionTrigger>
-                <AccordionContent className="pb-5 text-[15px] leading-relaxed text-slate-600">{f.a}</AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
+          <FaqList items={FAQ} />
         </div>
       </section>
 

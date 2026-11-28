@@ -5,6 +5,9 @@
 
 import type { StaticImageData } from "next/image";
 
+import { GUIDES } from "./guides";
+
+import operatoryPhoto from "@/assets/images/clinic-dental-operatory.webp";
 import hygienePhoto from "@/assets/images/fullbleed-reception.webp";
 import supplyRoomPhoto from "@/assets/images/clinic-supply-room.webp";
 import waitingRoomPhoto from "@/assets/images/clinic-waiting-room.webp";
@@ -19,8 +22,18 @@ export type Block =
 export type Post = {
   slug: string;
   title: string;
+  /** Shorter <title> for search results (≤ 60 chars); falls back to title. */
+  seoTitle?: string;
   description: string;
-  category: "Regulation" | "Inspections" | "Penalties";
+  /** Search snippet (≤ 160 chars); falls back to description. */
+  metaDescription?: string;
+  category: "Guide" | "Regulation" | "Inspections" | "Penalties" | "Templates";
+  /** Specialty pages this article supports (internal linking). */
+  specialties: ("dental" | "veterinary" | "medical")[];
+  /** Hand-picked next reads, by slug. */
+  related?: string[];
+  /** Last substantive review against the sources. */
+  updatedAt?: string;
   publishedAt: string;
   readingMinutes: number;
   cover: StaticImageData;
@@ -30,14 +43,19 @@ export type Post = {
   sources: { label: string; url: string }[];
 };
 
-export const POSTS: Post[] = [
+const ARTICLES: Post[] = [
   {
     slug: "hazcom-2024-compliance-deadlines",
+    seoTitle: "HazCom 2024 Deadlines for Healthcare Practices",
+    metaDescription: "OSHA's updated HazCom standard is phasing in. The employer deadline for substances was Nov 20, 2026. The full timeline and a checklist for clinics.",
     title: "HazCom 2024 deadlines: what dental, veterinary and medical practices must do — and when",
     description:
       "OSHA's updated Hazard Communication Standard is phasing in. The employer deadline for substances is November 20, 2026. Here is the full timeline and a practical checklist.",
     category: "Regulation",
     publishedAt: "2026-11-11",
+    updatedAt: "2026-11-28",
+    specialties: ["dental", "veterinary", "medical"],
+    related: ["osha-hazard-communication-guide-healthcare", "written-hazard-communication-program-clinic", "osha-hazcom-inspection-checklist"],
     readingMinutes: 6,
     cover: supplyRoomPhoto,
     coverAlt: "Organized clinic supply room with labeled chemical storage",
@@ -50,7 +68,7 @@ export const POSTS: Post[] = [
       {
         type: "callout",
         title: "The date that matters now",
-        text: "In January 2026 OSHA extended every HCS 2024 compliance date by four months (91 FR 1695). For substances, employers must update workplace labeling, their written hazard communication program and employee training for newly identified hazards by November 20, 2026.",
+        text: "In January 2026 OSHA extended every HCS 2024 compliance date by four months (91 FR 1695). For substances, employers had to update workplace labeling, their written hazard communication program and employee training for newly identified hazards by November 20, 2026. If your practice has not done this yet, it is now overdue: start with the chemical list and the SDSs suppliers have reissued.",
       },
       { type: "h2", text: "The full timeline (after the January 2026 extension)" },
       {
@@ -102,11 +120,16 @@ export const POSTS: Post[] = [
   },
   {
     slug: "osha-hazcom-inspection-checklist",
+    seoTitle: "OSHA HazCom Inspection Checklist for Clinics",
+    metaDescription: "Written program, labels, SDSs, access on every shift and training: the five things an OSHA inspector checks under 1910.1200, for healthcare practices.",
     title: "What an OSHA inspector checks in a HazCom review: a checklist for clinics",
     description:
       "Written program, labels, Safety Data Sheets, access on every shift and training — the five things an inspector looks at under 29 CFR 1910.1200, explained for healthcare practices.",
     category: "Inspections",
     publishedAt: "2026-11-11",
+    updatedAt: "2026-11-28",
+    specialties: ["dental", "veterinary", "medical"],
+    related: ["osha-hazard-communication-guide-healthcare", "digital-sds-binder-osha-electronic-access", "secondary-container-labeling-clinics"],
     readingMinutes: 7,
     cover: hygienePhoto,
     coverAlt: "Bright dental practice reception with light wood floors",
@@ -165,11 +188,15 @@ export const POSTS: Post[] = [
   },
   {
     slug: "osha-penalties-2026-healthcare-practices",
+    seoTitle: "OSHA Penalties in 2026: What HazCom Costs a Practice",
+    metaDescription: "OSHA penalties did not rise in 2026. Current maximums, small-employer size reductions and a worked example of a HazCom citation at a practice.",
     title: "OSHA penalties in 2026: what a HazCom citation can cost a small practice",
     description:
       "Maximum OSHA penalties did not increase in 2026. Here are the current figures, how size reductions work for practices with fewer than 25 employees, and a worked example.",
     category: "Penalties",
     publishedAt: "2026-11-11",
+    specialties: ["dental", "veterinary", "medical"],
+    related: ["osha-hazard-communication-guide-healthcare", "osha-hazcom-inspection-checklist", "hazcom-2024-compliance-deadlines"],
     readingMinutes: 5,
     cover: waitingRoomPhoto,
     coverAlt: "Modern clinic waiting room",
@@ -214,7 +241,102 @@ export const POSTS: Post[] = [
       { label: "US Department of Labor — OSHA penalty reductions for small businesses (July 14, 2025)", url: "https://www.dol.gov/newsroom/releases/osha/osha20250714" },
     ],
   },
+  {
+    slug: "high-level-disinfection-log-sheet",
+    seoTitle: "High-Level Disinfection Log Sheet (Free Template)",
+    metaDescription: "A printable high-level disinfection log for glutaraldehyde and OPA: what to record each cycle, how often to test the solution, and the SDS staff need.",
+    title: "High-level disinfection log sheet: free template and what to record",
+    description:
+      "A printable high-level disinfection (HLD) log for glutaraldehyde and OPA soaks: the fields to record on every cycle, how often to test the solution, and the safety data your staff need nearby.",
+    category: "Templates",
+    publishedAt: "2026-11-28",
+    specialties: ["medical", "veterinary", "dental"],
+    related: ["osha-hazard-communication-guide-healthcare", "formaldehyde-formalin-clinics-osha", "secondary-container-labeling-clinics"],
+    readingMinutes: 6,
+    cover: operatoryPhoto,
+    coverAlt: "Clean, modern dental operatory with instruments ready for reprocessing",
+    keywords: [
+      "high level disinfection log sheet",
+      "HLD log template",
+      "glutaraldehyde log sheet",
+      "OPA test strip log",
+      "minimum effective concentration log",
+    ],
+    blocks: [
+      {
+        type: "p",
+        text: "If your practice soaks semi-critical instruments in a liquid high-level disinfectant such as glutaraldehyde or ortho-phthalaldehyde (OPA), an inspector, a surveyor or your own infection-control lead will eventually ask the same question: show me the log. The CDC's disinfection guideline asks facilities to test the solution routinely, record the result and keep a log for each reprocessed device. Below is what that log should capture, followed by a template you can print today.",
+      },
+      {
+        type: "callout",
+        title: "The short version",
+        text: "Test the solution with the manufacturer's test strip at least daily (or before each use if the label says so), record every result, discard the solution when it fails or when its reuse life ends, and follow the FDA-cleared label for time and temperature. Write it down every time: an untested cycle cannot be proven after the fact.",
+      },
+      { type: "h2", text: "What the CDC guideline asks for" },
+      {
+        type: "ul",
+        items: [
+          "Routinely test the liquid high-level disinfectant to make sure it is above its minimum effective concentration (MEC). Check it at least daily with the appropriate chemical indicator and record the results.",
+          "Discard the solution if the indicator shows it is below the MEC, and never use it past the reuse life the manufacturer gives, even if it still passes.",
+          "Use the exposure time and temperature on the FDA-cleared label. Do not shorten them; extend them only cautiously, because long soaks can damage delicate instruments.",
+          "For endoscopes, keep a log for each procedure: patient, medical record number if available, procedure, date, endoscopist, the reprocessing system used and the scope's serial number or other identifier.",
+        ],
+      },
+      { type: "h2", text: "The fields to put on your log" },
+      {
+        type: "table",
+        head: ["Field", "Why it matters"],
+        rows: [
+          ["Date and time", "Proves the solution was tested on the day it was used."],
+          ["Product name and lot number", "Ties the cycle to a specific bottle and its Safety Data Sheet."],
+          ["Date opened / activated and discard date", "Tracks the reuse life printed on the label."],
+          ["Test strip lot and expiry", "A strip past its expiry date is not a valid test."],
+          ["MEC result (pass / fail)", "The core record. A fail means the solution is discarded, not reused."],
+          ["Solution temperature", "Contact time on the label is only valid at the stated temperature."],
+          ["Immersion start and end time", "Shows the full contact time was met."],
+          ["Device or scope ID", "Traceability if a patient issue is later linked to a device."],
+          ["Patient or procedure reference", "Required for endoscopes; useful for any semi-critical device."],
+          ["Staff initials", "Who tested, who reprocessed."],
+        ],
+      },
+      { type: "h2", text: "Printable template" },
+      {
+        type: "p",
+        text: "Copy this layout into your word processor or spreadsheet, print it landscape, and keep it on a clipboard beside the soaking station. One row per test or cycle.",
+      },
+      {
+        type: "table",
+        head: ["Date / time", "Product & lot", "Opened / discard by", "Strip lot", "MEC", "Temp", "Soak start–end", "Device ID", "Patient / procedure", "Initials"],
+        rows: [
+          ["", "", "", "", "Pass / Fail", "", "", "", "", ""],
+          ["", "", "", "", "Pass / Fail", "", "", "", "", ""],
+          ["", "", "", "", "Pass / Fail", "", "", "", "", ""],
+        ],
+      },
+      { type: "h2", text: "Don't forget the hazard communication side" },
+      {
+        type: "p",
+        text: "High-level disinfectants are hazardous chemicals under OSHA's Hazard Communication Standard (29 CFR 1910.1200); our [complete HazCom guide for healthcare practices](/resources/blog/osha-hazard-communication-guide-healthcare) covers the full set of requirements. Each product on your log needs a current Safety Data Sheet that staff can reach in the work area on every shift, and staff must be trained on its hazards. Glutaraldehyde is a respiratory and skin sensitizer: OSHA has no PEL for it, but NIOSH recommends a 0.2 ppm limit and ACGIH a 0.05 ppm ceiling. OSHA's guidance points to closed containers, good room ventilation or local exhaust, nitrile or butyl gloves, splash goggles, and an eyewash station where the solution is handled.",
+      },
+      {
+        type: "callout",
+        title: "Where HazLedger fits",
+        text: "HazLedger does not replace your HLD log. It keeps the Safety Data Sheet for every disinfectant on that log current and one QR scan away from the soaking station, so the first-aid and spill steps are there the moment someone gets splashed.",
+      },
+    ],
+    sources: [
+      { label: "CDC — Summary of recommendations, Guideline for Disinfection and Sterilization in Healthcare Facilities", url: "https://www.cdc.gov/infection-control/hcp/disinfection-sterilization/summary-recommendations.html" },
+      { label: "CDC — Comparison of chemicals used as high-level disinfectants or chemical sterilants", url: "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/comparison-chemicals.html" },
+      { label: "OSHA — Hospitals eTool: Glutaraldehyde", url: "https://www.osha.gov/etools/hospitals/hospital-wide-hazards/glutaraldehyde" },
+      { label: "OSHA — 29 CFR 1910.1200 Hazard Communication", url: "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.1200" },
+    ],
+  },
 ];
+
+const [PILLAR, ...CLUSTER] = GUIDES;
+
+/** Pillar guide first (featured on the blog index), then the cluster and older articles. */
+export const POSTS: Post[] = [PILLAR, ...CLUSTER, ...ARTICLES];
 
 export function getPost(slug: string) {
   return POSTS.find((p) => p.slug === slug);

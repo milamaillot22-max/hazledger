@@ -24,7 +24,7 @@ export function ScanPhoneMockup({ className }: { className?: string }) {
           <div className="flex items-center justify-between px-4 pb-2">
             <ChevronLeft className="size-4 text-slate-500" />
             <span className="text-xs font-semibold text-slate-900">Scan label</span>
-            <Zap className="size-4 text-slate-400" />
+            <Zap className="size-4 text-slate-500" />
           </div>
 
           {/* viewfinder */}

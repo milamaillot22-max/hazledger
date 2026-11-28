@@ -2,9 +2,11 @@ import {
   BadgeCheck,
   ClipboardList,
   FileSearch,
+  FileText,
   LockKeyhole,
   QrCode,
   Siren,
+  Tags,
   type LucideIcon,
 } from "lucide-react";
 
@@ -43,6 +45,16 @@ const FEATURES: { icon: LucideIcon; title: string; body: string; soon?: boolean 
     title: "Inspection-ready report",
     body: "Print or save as PDF a dated SDS index — CAS numbers, revisions and items to check — for the day an inspector asks.",
   },
+  {
+    icon: FileText,
+    title: "Written program, drafted",
+    body: "A 1910.1200(e)(1) written program pre-filled with your practice and current chemical list. Fill a few blanks, sign, done.",
+  },
+  {
+    icon: Tags,
+    title: "Workplace labels",
+    body: "Print secondary-container labels from each confirmed SDS: identifier, signal word, hazard symbols and statements.",
+  },
 ];
 
 export function Features() {
@@ -53,7 +65,7 @@ export function Features() {
         title="Everything HazCom asks of you. Nothing it doesn't."
         description="One focused tool for your SDS library and staff access — built for busy practices, not for factories or EHS departments."
       />
-      <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {FEATURES.map(({ icon: Icon, title, body, soon }) => (
           <SpotlightCard
             key={title}

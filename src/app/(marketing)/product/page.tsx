@@ -20,7 +20,7 @@ const DESCRIPTION =
   "How HazLedger works: AI extraction of Safety Data Sheets, human review with CAS validation, a login-free team QR poster, and US-hosted, encrypted storage.";
 
 export const metadata: Metadata = {
-  title: "Product — AI SDS management for clinics",
+  title: "AI SDS Management Software for Clinics",
   description: DESCRIPTION,
   alternates: { canonical: routes.product },
   openGraph: { url: routes.product, title: `Product | ${siteConfig.name}`, description: DESCRIPTION, siteName: siteConfig.name, type: "website" },
@@ -66,7 +66,7 @@ export default function ProductPage() {
                   href={siteConfig.links.startTrial}
                   className="group inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-6 text-[15px] font-semibold text-white shadow-[0_8px_24px_-8px_rgb(2_132_199/0.45)] transition-all duration-200 hover:bg-primary-hover hover:shadow-[0_0_0_4px_rgb(2_132_199/0.12)] sm:w-auto"
                 >
-                  Start {siteConfig.trialDays}-Day Clinic Trial
+                  Start your {siteConfig.trialDays}-day free trial
                   <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
                 </Link>
               </Magnetic>

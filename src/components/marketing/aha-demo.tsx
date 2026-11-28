@@ -210,7 +210,7 @@ const EXTRACTED: { label: string; value: React.ReactNode }[] = [
       <span className="flex items-center gap-1">
         <GhsDiamond code="GHS02" className="size-4" />
         <GhsDiamond code="GHS07" className="size-4" />
-        <span className="font-bold text-amber-600">WARNING</span>
+        <span className="font-bold text-amber-700">WARNING</span>
       </span>
     ),
   },

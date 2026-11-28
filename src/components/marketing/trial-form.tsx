@@ -23,13 +23,13 @@ export function TrialForm({ source, className }: { source: string; className?: s
           autoComplete="email"
           inputMode="email"
           placeholder="you@yourclinic.com"
-          className="h-12 min-w-0 flex-1 rounded-xl bg-transparent px-4 text-[15px] text-slate-900 outline-none placeholder:text-slate-400"
+          className="h-12 min-w-0 flex-1 rounded-xl bg-transparent px-4 text-[15px] text-slate-900 outline-none placeholder:text-slate-500"
         />
         <button
           type="submit"
           className="group inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-[15px] font-semibold text-white shadow-sm shadow-sky-600/20 transition-all duration-200 hover:bg-primary-hover focus-visible:ring-4 focus-visible:ring-sky-200 focus-visible:outline-none"
         >
-          Start {siteConfig.trialDays}-Day Clinic Trial
+          Start your {siteConfig.trialDays}-day free trial
           <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" />
         </button>
       </div>

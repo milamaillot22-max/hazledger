@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { AlertTriangle, ArrowLeft, ExternalLink, Phone, ScanLine, Trash2, XCircle } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ExternalLink, Phone, ScanLine, XCircle } from "lucide-react";
 
 import { GhsDiamond } from "@/components/marketing/ghs-pictogram";
 import {
@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { routes } from "@/config/site";
-import { deleteSdsDocument } from "@/features/sds/actions";
+import { DeleteSdsButton } from "@/features/sds/components/delete-button";
 import { SdsReviewForm } from "@/features/sds/components/review-form";
 import { SdsStatusBadge } from "@/features/sds/components/status-badge";
 import { getSdsDocument, getSourceUrl, type SdsDetail } from "@/features/sds/queries";
@@ -64,13 +64,7 @@ async function Detail({ params }: { params: PageProps<"/dashboard/sds/[id]">["pa
           </p>
         </div>
         {canEdit ? (
-          <form action={deleteSdsDocument}>
-            <input type="hidden" name="id" value={doc.id} />
-            <Button type="submit" variant="ghost" size="lg" className="text-slate-500 hover:bg-red-50 hover:text-red-700">
-              <Trash2 data-icon="inline-start" />
-              Delete
-            </Button>
-          </form>
+          <DeleteSdsButton id={doc.id} productName={doc.product_name} />
         ) : null}
       </div>
 

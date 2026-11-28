@@ -61,7 +61,7 @@ export function PublicLibrary({
                       <span
                         className={cn(
                           "ml-1 text-xs font-bold uppercase",
-                          doc.signal_word === "Danger" ? "text-red-600" : "text-amber-600"
+                          doc.signal_word === "Danger" ? "text-red-700" : "text-amber-700"
                         )}
                       >
                         {doc.signal_word}

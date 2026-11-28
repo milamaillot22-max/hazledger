@@ -17,6 +17,8 @@ const FEATURE_LIST = [
   "Human review with CAS-number validation before records go live",
   "Login-free staff access by team QR poster",
   "Emergency-first staff view: first aid, spills, PPE",
+  "Written hazard communication program drafted from the SDS library",
+  "Printable workplace labels for secondary containers",
 ];
 
 /**
@@ -92,6 +94,43 @@ export function solutionStructuredData(s: Solution) {
   ];
 }
 
+/** Home: who we are, the site, and the product. */
+export function homeStructuredData() {
+  const org = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": absoluteUrl("/#organization"),
+    name: siteConfig.name,
+    url: absoluteUrl("/"),
+    logo: absoluteUrl("/icon.svg"),
+    email: siteConfig.contactEmail,
+    description: siteConfig.description,
+    areaServed: { "@type": "Country", name: "United States" },
+  };
+  const website = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": absoluteUrl("/#website"),
+    name: siteConfig.name,
+    url: absoluteUrl("/"),
+    inLanguage: "en-US",
+    publisher: { "@id": absoluteUrl("/#organization") },
+  };
+  return [org, website, softwareApplication({ path: "/", description: siteConfig.description })];
+}
+
+/** /solutions hub: the three specialty pages as an ItemList. */
+export function solutionsHubStructuredData(items: { name: string; path: string }[]) {
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      itemListElement: items.map((it, i) => ({ "@type": "ListItem", position: i + 1, name: it.name, url: absoluteUrl(it.path) })),
+    },
+    breadcrumbs([{ name: "Solutions", path: "/solutions" }]),
+  ];
+}
+
 export function productStructuredData(description: string) {
   return [softwareApplication({ path: routes.product, description }), breadcrumbs([{ name: "Product", path: routes.product }])];
 }
@@ -113,13 +152,14 @@ export function articleStructuredData(post: Post) {
       headline: post.title,
       description: post.description,
       datePublished: post.publishedAt,
-      dateModified: post.publishedAt,
+      dateModified: post.updatedAt ?? post.publishedAt,
       inLanguage: "en-US",
       keywords: post.keywords.join(", "),
       mainEntityOfPage: absoluteUrl(path),
       image: absoluteUrl(post.cover.src),
-      author: { "@type": "Organization", name: `${siteConfig.name} Editorial`, url: absoluteUrl("/") },
-      publisher: { "@type": "Organization", name: siteConfig.name, url: absoluteUrl("/") },
+      author: { "@type": "Organization", name: `${siteConfig.name} Editorial`, url: absoluteUrl(`${routes.about}#editorial-policy`) },
+      publisher: { "@id": absoluteUrl("/#organization"), "@type": "Organization", name: siteConfig.name, url: absoluteUrl("/"), logo: { "@type": "ImageObject", url: absoluteUrl("/icon.svg") } },
+      about: post.specialties.map((s) => ({ "@type": "Thing", name: `${s} practices` })),
       citation: post.sources.map((s) => s.url),
     },
     breadcrumbs([

@@ -12,10 +12,10 @@ import {
 } from "../../config/compliance.ts";
 
 export const SECTORS = {
-  dental: {
-    label: "Dental clinic",
-    roomsLabel: "Operatories",
-    baseProducts: 25,
+  medical: {
+    label: "Medical clinic / surgicenter",
+    roomsLabel: "Exam & procedure rooms",
+    baseProducts: 30,
     productsPerRoom: 6,
   },
   veterinary: {
@@ -24,10 +24,10 @@ export const SECTORS = {
     baseProducts: 40,
     productsPerRoom: 5,
   },
-  medical: {
-    label: "Medical clinic / surgicenter",
-    roomsLabel: "Exam & procedure rooms",
-    baseProducts: 30,
+  dental: {
+    label: "Dental clinic",
+    roomsLabel: "Operatories",
+    baseProducts: 25,
     productsPerRoom: 6,
   },
 } as const;

@@ -8,40 +8,50 @@ import { cn } from "@/lib/utils";
 
 type Cell = { kind: "yes" | "no" | "partial"; text?: string } | string;
 
-const COLUMNS = [siteConfig.name, "Paper binders", "Legacy EHS suites"] as const;
+const COLUMNS = [siteConfig.name, "Paper binder", "Free SDS lookup sites", "Enterprise EHS suites"] as const;
 
-const ROWS: { label: string; cells: [Cell, Cell, Cell] }[] = [
+/** Generic, defensible comparisons only: no named competitors, no unverifiable numbers. */
+const ROWS: { label: string; cells: [Cell, Cell, Cell, Cell] }[] = [
   {
     label: "Time to go live",
-    cells: ["Same day", "Hours of manual filing", "6–12 week implementation"],
+    cells: ["An afternoon", "Days of printing and filing", "Search one product at a time", "Typically weeks of setup"],
+  },
+  {
+    label: "Your clinic's own chemical list",
+    cells: [{ kind: "yes", text: "Always in sync" }, { kind: "partial", text: "If someone keeps it current" }, { kind: "no", text: "A public database" }, { kind: "yes" }],
   },
   {
     label: "SDS access on every shift",
     cells: [
-      { kind: "yes", text: "QR scan, any phone" },
-      { kind: "partial", text: "If the binder is there" },
-      { kind: "partial", text: "Desktop login" },
+      { kind: "yes", text: "QR scan, any phone, no login" },
+      { kind: "partial", text: "If the binder is in the room" },
+      { kind: "partial", text: "Find the exact product first" },
+      { kind: "partial", text: "Usually a user login" },
     ],
   },
   {
-    label: "AI extraction of all 16 sections",
-    cells: [{ kind: "yes" }, { kind: "no" }, { kind: "partial", text: "Manual entry" }],
+    label: "AI extraction from labels and PDFs",
+    cells: [{ kind: "yes" }, { kind: "no" }, { kind: "no" }, { kind: "partial", text: "Varies" }],
   },
   {
-    label: "Outdated-revision detection",
-    cells: [{ kind: "yes", text: "Flagged at scan" }, { kind: "no" }, { kind: "partial", text: "Paid add-on" }],
+    label: "Old revisions flagged",
+    cells: [{ kind: "yes", text: "At scan" }, { kind: "no" }, { kind: "partial", text: "Depends on the source" }, { kind: "yes", text: "Often" }],
   },
   {
-    label: "Human review before records go live",
-    cells: [{ kind: "yes" }, { kind: "no" }, { kind: "partial", text: "Varies" }],
+    label: "Written program and workplace labels",
+    cells: [{ kind: "yes", text: "Generated from your library" }, { kind: "no" }, { kind: "no" }, { kind: "partial", text: "Varies" }],
   },
   {
     label: "Emergency-first view for staff",
-    cells: [{ kind: "yes", text: "First aid first" }, { kind: "no" }, { kind: "partial", text: "Full SDS only" }],
+    cells: [{ kind: "yes", text: "First aid, spills, PPE first" }, { kind: "no" }, { kind: "no" }, { kind: "partial", text: "Varies" }],
   },
   {
-    label: "Pricing",
-    cells: ["Flat, per location", "Free — until the fine", "Per-seat, annual contract"],
+    label: "Built for a small practice",
+    cells: [{ kind: "yes" }, { kind: "yes" }, { kind: "partial" }, { kind: "no", text: "Built for factories and campuses" }],
+  },
+  {
+    label: "Price",
+    cells: ["Flat, per location", "Free; staff time isn't", "Free", "Per seat or by quote, annual contracts"],
   },
 ];
 
@@ -61,7 +71,7 @@ function CellContent({ cell, highlight }: { cell: Cell; highlight?: boolean }) {
         className={cn(
           "flex size-5 shrink-0 items-center justify-center rounded-full",
           cell.kind === "yes" && "bg-success text-white",
-          cell.kind === "no" && "bg-slate-100 text-slate-400",
+          cell.kind === "no" && "bg-slate-100 text-slate-500",
           cell.kind === "partial" && "bg-amber-50 text-warning"
         )}
       >
@@ -76,23 +86,23 @@ function CellContent({ cell, highlight }: { cell: Cell; highlight?: boolean }) {
 
 export function Comparison() {
   return (
-    <section id="compare" className="scroll-mt-20 border-y border-slate-200/70 bg-white">
+    <section id="compare" className="band-mist scroll-mt-20">
       <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
         <SectionHeading
           align="center"
           eyebrow="Compare"
-          title="Built to replace the binder — and the bloated suite."
-          description="Most practices come to us from one of two places. Here's what changes."
+          title="Why not a binder, a free SDS site, or an enterprise suite?"
+          description="Each solves part of the problem. Only one is built around a small practice's day."
         />
 
         <div className="relative mt-14 overflow-x-auto">
-          <table className="w-full min-w-[720px] border-separate border-spacing-0 text-left">
+          <table className="w-full min-w-[860px] border-separate border-spacing-0 text-left">
             <caption className="sr-only">
-              {siteConfig.name} compared with paper binders and legacy EHS suites
+              {siteConfig.name} compared with paper binders, free SDS lookup sites and enterprise EHS suites
             </caption>
             <thead>
               <tr>
-                <th scope="col" className="w-[28%] pb-4" />
+                <th scope="col" className="w-[22%] pb-4" />
                 {COLUMNS.map((col, i) => (
                   <th
                     key={col}
@@ -100,7 +110,7 @@ export function Comparison() {
                     className={cn(
                       "px-5 pt-5 pb-4 align-bottom text-sm font-semibold",
                       i === 0
-                        ? "rounded-t-xl border-x border-t border-primary/30 bg-brand-soft/60 text-primary"
+                        ? "rounded-t-xl border-x border-t border-primary/30 bg-white text-primary"
                         : "text-foreground"
                     )}
                   >
@@ -130,7 +140,7 @@ export function Comparison() {
                         key={i}
                         className={cn(
                           "border-t border-border px-5 py-4",
-                          i === 0 && "border-x border-x-primary/30 bg-brand-soft/60",
+                          i === 0 && "border-x border-x-primary/30 bg-white",
                           i === 0 && last && "rounded-b-xl border-b border-b-primary/30"
                         )}
                       >
@@ -149,7 +159,7 @@ export function Comparison() {
             <Link href={siteConfig.links.startTrial}>Switch in one afternoon</Link>
           </Button>
           <p className="text-sm text-muted-foreground">
-            We migrate your existing SDS files at no cost.
+            Already have PDFs from suppliers? Upload them as they are.
           </p>
         </div>
       </div>

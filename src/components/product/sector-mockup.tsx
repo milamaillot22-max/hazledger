@@ -34,7 +34,7 @@ export function SectorMockup({
               <li key={c.name} className={cn("flex items-center gap-3 px-4 py-2.5", i > 0 && "border-t border-slate-100")}>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[12.5px] font-medium text-slate-800">{c.name}</p>
-                  <p className="truncate text-[10.5px] text-slate-400">{c.note}</p>
+                  <p className="truncate text-[10.5px] text-slate-500">{c.note}</p>
                 </div>
                 <span
                   className={cn(
