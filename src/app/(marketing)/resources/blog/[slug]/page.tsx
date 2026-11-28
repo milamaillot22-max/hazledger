@@ -90,8 +90,8 @@ function renderBlock(block: Block, i: number) {
               </tr>
             </thead>
             <tbody>
-              {block.rows.map((row) => (
-                <tr key={row.join("|")} className="border-t border-slate-100">
+              {block.rows.map((row, r) => (
+                <tr key={`${r}-${row.join("|")}`} className="border-t border-slate-100">
                   {row.map((cell, c) => (
                     <td key={c} className={c === 0 ? "px-4 py-3 font-medium whitespace-nowrap text-slate-900 tabular" : "px-4 py-3 text-slate-600"}>
                       {cell}

@@ -61,8 +61,11 @@ function AccordionContent({
 }: React.ComponentProps<typeof AccordionPrimitive.Content>) {
   return (
     <AccordionPrimitive.Content
+      // Always render answers into the HTML (hidden while closed) so search
+      // engines index them and they match the FAQPage structured data.
+      forceMount
       data-slot="accordion-content"
-      className="overflow-hidden text-sm data-open:animate-accordion-down data-closed:animate-accordion-up"
+      className="overflow-hidden text-sm data-open:animate-accordion-down data-[state=closed]:hidden"
       {...props}
     >
       <div

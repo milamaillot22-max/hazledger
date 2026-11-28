@@ -15,6 +15,7 @@ export const routes = {
   billing: "/dashboard/billing",
   teamAccess: "/dashboard/team-access",
   teamAccessPrint: "/dashboard/team-access/print",
+  solutions: "/solutions",
   solution: (slug: string) => `/solutions/${slug}`,
   product: "/product",
   pricing: "/pricing",

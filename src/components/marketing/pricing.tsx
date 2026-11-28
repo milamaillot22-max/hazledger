@@ -163,7 +163,7 @@ function PlanCard({ plan, cycle }: { plan: Plan; cycle: BillingCycle }) {
         <Magnetic className="mt-7 w-full">
           <Button asChild size="xl" className="w-full">
             <Link href={href}>
-              Start {siteConfig.trialDays}-Day Free Trial
+              Start your {siteConfig.trialDays}-day free trial
               <ArrowRight data-icon="inline-end" />
             </Link>
           </Button>

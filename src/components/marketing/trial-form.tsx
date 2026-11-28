@@ -29,7 +29,7 @@ export function TrialForm({ source, className }: { source: string; className?: s
           type="submit"
           className="group inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-[15px] font-semibold text-white shadow-sm shadow-sky-600/20 transition-all duration-200 hover:bg-primary-hover focus-visible:ring-4 focus-visible:ring-sky-200 focus-visible:outline-none"
         >
-          Start {siteConfig.trialDays}-Day Clinic Trial
+          Start your {siteConfig.trialDays}-day free trial
           <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" />
         </button>
       </div>

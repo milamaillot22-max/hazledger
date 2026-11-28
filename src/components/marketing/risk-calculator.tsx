@@ -8,7 +8,7 @@ import { Magnetic } from "@/components/fx/magnetic";
 import { Tooth } from "@/components/icons/tooth";
 import { Eyebrow } from "@/components/marketing/section-heading";
 import { CORE_HAZCOM_REQUIREMENTS, OSHA_PENALTIES } from "@/config/compliance";
-import { getPlan } from "@/config/pricing";
+import { getPlan, priceFor } from "@/config/pricing";
 import { siteConfig } from "@/config/site";
 import {
   calculate,
@@ -43,14 +43,17 @@ export function RiskCalculator({ defaultSector = "dental" }: { defaultSector?: S
   const [productsOverride, setProductsOverride] = useState<number | undefined>(undefined);
   const [assumptions, setAssumptions] = useState<Assumptions>(DEFAULT_ASSUMPTIONS);
   const plan = getPlan();
+  // Compare against the lowest price a practice can pay (annual billing).
+  const annual = priceFor(plan, "annual");
 
   // Pure and cheap: recomputed synchronously on every input event — no lag, no tween.
   const r = useMemo(
-    () => calculate({ sector, employees, rooms, products: productsOverride, assumptions, monthlyPrice: plan.monthly }),
-    [sector, employees, rooms, productsOverride, assumptions, plan.monthly]
+    () => calculate({ sector, employees, rooms, products: productsOverride, assumptions, monthlyPrice: annual.billedAmount / 12 }),
+    [sector, employees, rooms, productsOverride, assumptions, annual.billedAmount]
   );
   const reductionPct = Math.round(r.risk.sizeReduction * 100);
   const maxHours = Math.max(r.time.manualHours, r.time.hazledgerHours, 1);
+  const netCost = r.subscriptionAnnual - r.time.valueSaved;
 
   return (
     <section id="calculator" aria-labelledby="calc-title" className="relative scroll-mt-20 overflow-hidden">
@@ -59,13 +62,13 @@ export function RiskCalculator({ defaultSector = "dental" }: { defaultSector?: S
         <div className="mx-auto max-w-2xl text-center">
           <Eyebrow>
             <Scale className="size-3.5" />
-            OSHA risk &amp; ROI calculator
+            OSHA risk calculator
           </Eyebrow>
           <h2 id="calc-title" className="mt-4 font-heading text-3xl leading-tight font-semibold tracking-[-0.03em] text-slate-900 sm:text-5xl">
             What is a paper SDS binder really costing you?
           </h2>
           <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg">
-            Published {OSHA_PENALTIES.effectiveYear} OSHA maximums, your headcount, and time assumptions you control.
+            OSHA&apos;s current maximum penalties, adjusted for your headcount, next to the staff time a paper binder quietly eats.
           </p>
         </div>
 
@@ -190,30 +193,34 @@ export function RiskCalculator({ defaultSector = "dental" }: { defaultSector?: S
 
               {/* KPI tiles */}
               <div className="mt-8 flex items-center justify-between gap-3">
-                <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase">Return</p>
+                <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase">What it costs you</p>
                 <span className="rounded-lg bg-slate-200/60 px-2.5 py-1 text-xs font-semibold text-slate-700">
-                  {plan.name} · ${plan.monthly}/month
+                  {plan.name} · {usd(annual.billedAmount)}/year
                 </span>
               </div>
               <dl className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 <Kpi label="Hours saved" value={hrs(r.time.hoursSaved)} />
                 <Kpi label="Staff time saved" value={usd(r.time.valueSaved)} />
                 <Kpi label={`${plan.name} / year`} value={usd(r.subscriptionAnnual)} />
-                <Kpi
-                  label="ROI on staff time"
-                  value={r.roiPercent === null ? "—" : `${r.roiPercent >= 0 ? "+" : ""}${r.roiPercent}%`}
-                  tone={r.roiPercent !== null && r.roiPercent >= 0 ? "good" : "neutral"}
-                />
+                {netCost > 0 ? (
+                  <Kpi label="Net cost after time saved" value={`${usd(Math.round(netCost / 12))}/mo`} />
+                ) : (
+                  <Kpi label="Net gain on staff time" value={usd(-netCost)} tone="good" />
+                )}
               </dl>
 
               <p className="mt-5 rounded-xl bg-success-soft px-4 py-3 text-sm leading-relaxed text-emerald-900 ring-1 ring-emerald-100">
                 {r.yearsCoveredByOneCitation !== null ? (
                   <>
-                    One serious citation at your size ({usd(r.risk.seriousAfterSizeReduction)}) equals{" "}
+                    {netCost > 0 ? (
+                      <>Staff time already pays for {Math.round((r.time.valueSaved / r.subscriptionAnnual) * 100)}% of the plan. </>
+                    ) : (
+                      <>Staff time alone pays for the plan. </>
+                    )}
+                    A single serious citation at your size ({usd(r.risk.seriousAfterSizeReduction)}) would cover{" "}
                     <span className="font-semibold text-emerald-950">{r.yearsCoveredByOneCitation} years</span> of {siteConfig.name}.
                   </>
                 ) : null}
-                {r.roiPercent !== null && r.roiPercent < 0 ? " Time savings alone don't cover the plan at this size — the case is compliance risk." : null}
               </p>
 
               <details className="mt-4 text-xs text-slate-500">
@@ -227,7 +234,7 @@ export function RiskCalculator({ defaultSector = "dental" }: { defaultSector?: S
                       ["Hours saved", hrs(r.time.hoursSaved)],
                       ["Staff time saved", usd(r.time.valueSaved)],
                       [`${plan.name} subscription / year`, usd(r.subscriptionAnnual)],
-                      ["Payback", r.paybackDays === null ? "—" : `${r.paybackDays} days`],
+                      ["Net cost after time saved / year", netCost > 0 ? usd(netCost) : `${usd(0)} (net gain ${usd(-netCost)})`],
                     ].map(([k, v]) => (
                       <tr key={k} className="border-t border-slate-200/70">
                         <th scope="row" className="py-1.5 pr-3 font-normal">{k}</th>
@@ -243,7 +250,7 @@ export function RiskCalculator({ defaultSector = "dental" }: { defaultSector?: S
                   href={`${siteConfig.links.startTrial}?plan=${plan.id}&source=calculator`}
                   className="group inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-6 text-[15px] font-semibold text-white shadow-[0_8px_24px_-8px_rgb(2_132_199/0.45)] transition-all duration-200 hover:bg-primary-hover hover:shadow-[0_0_0_4px_rgb(2_132_199/0.12)]"
                 >
-                  Start {siteConfig.trialDays}-Day Free Trial
+                  Start your {siteConfig.trialDays}-day free trial
                   <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
                 </Link>
               </Magnetic>
@@ -252,12 +259,12 @@ export function RiskCalculator({ defaultSector = "dental" }: { defaultSector?: S
         </div>
 
         <p className="mx-auto mt-5 max-w-4xl text-center text-xs leading-relaxed text-slate-500">
-          Penalties: statutory maximums for {OSHA_PENALTIES.effectiveYear} ({OSHA_PENALTIES.source}{" "}
+          Penalties: current statutory maximums ({OSHA_PENALTIES.source}{" "}
           <a href={OSHA_PENALTIES.sourceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 font-medium text-primary hover:underline">
             Source <ExternalLink className="size-3" />
           </a>
           ). Size reduction per OSHA&apos;s Field Operations Manual, Ch. 6 (July 2025). Actual penalties depend on gravity, history and
-          good faith. Core requirements: {CORE_HAZCOM_REQUIREMENTS.map((c) => c.ref).join(", ")}. Time figures are estimates from the
+          good faith. Subscription priced at annual billing. Core requirements: {CORE_HAZCOM_REQUIREMENTS.map((c) => c.ref).join(", ")}. Time figures are estimates from the
           assumptions above, not a guarantee.
         </p>
       </div>

@@ -41,9 +41,9 @@ export const SOLUTIONS: Solution[] = [
     sector: "dental",
     name: "Dental practices",
     audience: "Dental practices",
-    metaTitle: "Dental OSHA Compliance Software — SDS Management for Dental Practices",
+    metaTitle: "Dental SDS Software for OSHA HazCom Compliance",
     metaDescription:
-      "Keep every dental SDS current and accessible in each operatory. Scan etchants, bonding resins, amalgam and disinfectants, post one QR code, stay inspection-ready.",
+      "Etchants, bonding resins, amalgam, sterilants: scan each label, confirm the AI-extracted SDS, post one QR code per operatory. Inspection-ready in an afternoon. 14-day free trial.",
     keywords: [
       "dental OSHA compliance",
       "dental SDS management",
@@ -114,9 +114,9 @@ export const SOLUTIONS: Solution[] = [
     sector: "veterinary",
     name: "Veterinary practices",
     audience: "Veterinary practices",
-    metaTitle: "Veterinary OSHA Compliance Software — SDS & Chemical Safety for Vet Clinics",
+    metaTitle: "Veterinary SDS Software for OSHA HazCom Compliance",
     metaDescription:
-      "SDS management built for veterinary clinics: anesthetic gases, formalin, radiology chemicals and kennel disinfectants, reviewed and one QR scan away for every tech.",
+      "Isoflurane, formalin, kennel disinfectants: keep every vet clinic SDS current and one QR scan away for every tech, no login needed. Inspection-ready in an afternoon. 14-day free trial.",
     keywords: [
       "veterinary OSHA compliance",
       "veterinary SDS management",
@@ -182,9 +182,9 @@ export const SOLUTIONS: Solution[] = [
     sector: "medical",
     name: "Medical clinics & ASCs",
     audience: "Medical clinics, laboratories and ambulatory surgery centers",
-    metaTitle: "OSHA HazCom Software for Medical Clinics, Labs & Ambulatory Surgery Centers",
+    metaTitle: "Medical Clinic & ASC SDS Software for OSHA HazCom",
     metaDescription:
-      "SDS management for medical clinics, physician-office labs and ambulatory surgery centers. Keep sterilants, fixatives, lab reagents and cryogens documented and inspection-ready.",
+      "Glutaraldehyde, OPA, formalin, lab reagents: one current SDS library per clinic or surgery center, and a QR poster in every room. Inspection-ready in an afternoon. 14-day free trial.",
     keywords: [
       "medical clinic OSHA compliance",
       "ambulatory surgery center OSHA",

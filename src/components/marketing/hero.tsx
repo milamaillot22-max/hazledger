@@ -42,17 +42,17 @@ export function Hero() {
             <ArrowRight className="size-3 text-white/60 transition-transform group-hover:translate-x-0.5" />
           </Link>
 
-          <h1 className="mt-7 font-heading text-[2.6rem] leading-[1.03] font-semibold tracking-[-0.04em] text-white sm:text-[4rem]">
-            OSHA Compliance Isn&apos;t Optional.{" "}
-            <span className="bg-gradient-to-r from-sky-300 via-sky-200 to-emerald-300 bg-clip-text text-transparent">
-              Stay Inspection-Ready, Every Day.
+          <h1 className="mt-7 font-heading text-[2.5rem] leading-[1.04] font-semibold tracking-[-0.035em] text-balance text-white sm:text-[3.5rem] lg:text-[3.75rem]">
+            Every Safety Data Sheet.{" "}
+            <span className="bg-gradient-to-r from-sky-200 to-emerald-200 bg-clip-text text-transparent">
+              Current, checked, one scan away.
             </span>
           </h1>
 
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/80">
-            A single serious HazCom citation can reach ${OSHA_PENALTIES.seriousMax.toLocaleString("en-US")}.{" "}
-            {siteConfig.name} keeps every Safety Data Sheet in your practice current, reviewed and one QR scan away for
-            your team — so you have the answer the day OSHA walks in.
+            {siteConfig.name} is SDS management software for dental, veterinary and medical practices. Snap a label, let AI
+            read it, confirm it, and your whole team can open it from a QR poster. Ready the day OSHA walks in, when a
+            single serious HazCom citation can reach ${OSHA_PENALTIES.seriousMax.toLocaleString("en-US")}.
           </p>
 
           <div className="mt-9 flex flex-col gap-3 sm:flex-row">
@@ -61,7 +61,7 @@ export function Hero() {
                 href={siteConfig.links.startTrial}
                 className="group inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-6 text-[15px] font-semibold text-white shadow-[0_10px_30px_-8px_rgb(2_132_199/0.7)] transition-all duration-200 hover:bg-primary-hover sm:w-auto"
               >
-                Start {siteConfig.trialDays}-Day Clinic Trial — Instant Access
+                Start your {siteConfig.trialDays}-day free trial
                 <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" />
               </Link>
             </Magnetic>

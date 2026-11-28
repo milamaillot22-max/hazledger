@@ -92,6 +92,43 @@ export function solutionStructuredData(s: Solution) {
   ];
 }
 
+/** Home: who we are, the site, and the product. */
+export function homeStructuredData() {
+  const org = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": absoluteUrl("/#organization"),
+    name: siteConfig.name,
+    url: absoluteUrl("/"),
+    logo: absoluteUrl("/icon.svg"),
+    email: siteConfig.contactEmail,
+    description: siteConfig.description,
+    areaServed: { "@type": "Country", name: "United States" },
+  };
+  const website = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": absoluteUrl("/#website"),
+    name: siteConfig.name,
+    url: absoluteUrl("/"),
+    inLanguage: "en-US",
+    publisher: { "@id": absoluteUrl("/#organization") },
+  };
+  return [org, website, softwareApplication({ path: "/", description: siteConfig.description })];
+}
+
+/** /solutions hub: the three specialty pages as an ItemList. */
+export function solutionsHubStructuredData(items: { name: string; path: string }[]) {
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      itemListElement: items.map((it, i) => ({ "@type": "ListItem", position: i + 1, name: it.name, url: absoluteUrl(it.path) })),
+    },
+    breadcrumbs([{ name: "Solutions", path: "/solutions" }]),
+  ];
+}
+
 export function productStructuredData(description: string) {
   return [softwareApplication({ path: routes.product, description }), breadcrumbs([{ name: "Product", path: routes.product }])];
 }

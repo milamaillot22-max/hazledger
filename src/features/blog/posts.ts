@@ -5,6 +5,7 @@
 
 import type { StaticImageData } from "next/image";
 
+import operatoryPhoto from "@/assets/images/clinic-dental-operatory.webp";
 import hygienePhoto from "@/assets/images/fullbleed-reception.webp";
 import supplyRoomPhoto from "@/assets/images/clinic-supply-room.webp";
 import waitingRoomPhoto from "@/assets/images/clinic-waiting-room.webp";
@@ -20,7 +21,7 @@ export type Post = {
   slug: string;
   title: string;
   description: string;
-  category: "Regulation" | "Inspections" | "Penalties";
+  category: "Regulation" | "Inspections" | "Penalties" | "Templates";
   publishedAt: string;
   readingMinutes: number;
   cover: StaticImageData;
@@ -212,6 +213,92 @@ export const POSTS: Post[] = [
     sources: [
       { label: "OSHA — 2026 annual adjustments to OSHA civil penalties (memo, May 21, 2026)", url: "https://www.osha.gov/memos/2026-05-21/2026-annual-adjustments-osha-civil-penalties" },
       { label: "US Department of Labor — OSHA penalty reductions for small businesses (July 14, 2025)", url: "https://www.dol.gov/newsroom/releases/osha/osha20250714" },
+    ],
+  },
+  {
+    slug: "high-level-disinfection-log-sheet",
+    title: "High-level disinfection log sheet: free template and what to record",
+    description:
+      "A printable high-level disinfection (HLD) log for glutaraldehyde and OPA soaks: the fields to record on every cycle, how often to test the solution, and the safety data your staff need nearby.",
+    category: "Templates",
+    publishedAt: "2026-11-28",
+    readingMinutes: 6,
+    cover: operatoryPhoto,
+    coverAlt: "Clean, modern dental operatory with instruments ready for reprocessing",
+    keywords: [
+      "high level disinfection log sheet",
+      "HLD log template",
+      "glutaraldehyde log sheet",
+      "OPA test strip log",
+      "minimum effective concentration log",
+    ],
+    blocks: [
+      {
+        type: "p",
+        text: "If your practice soaks semi-critical instruments in a liquid high-level disinfectant such as glutaraldehyde or ortho-phthalaldehyde (OPA), an inspector, a surveyor or your own infection-control lead will eventually ask the same question: show me the log. The CDC's disinfection guideline asks facilities to test the solution routinely, record the result and keep a log for each reprocessed device. Below is what that log should capture, followed by a template you can print today.",
+      },
+      {
+        type: "callout",
+        title: "The short version",
+        text: "Test the solution with the manufacturer's test strip at least daily (or before each use if the label says so), record every result, discard the solution when it fails or when its reuse life ends, and follow the FDA-cleared label for time and temperature. Write it down every time: an untested cycle cannot be proven after the fact.",
+      },
+      { type: "h2", text: "What the CDC guideline asks for" },
+      {
+        type: "ul",
+        items: [
+          "Routinely test the liquid high-level disinfectant to make sure it is above its minimum effective concentration (MEC). Check it at least daily with the appropriate chemical indicator and record the results.",
+          "Discard the solution if the indicator shows it is below the MEC, and never use it past the reuse life the manufacturer gives, even if it still passes.",
+          "Use the exposure time and temperature on the FDA-cleared label. Do not shorten them; extend them only cautiously, because long soaks can damage delicate instruments.",
+          "For endoscopes, keep a log for each procedure: patient, medical record number if available, procedure, date, endoscopist, the reprocessing system used and the scope's serial number or other identifier.",
+        ],
+      },
+      { type: "h2", text: "The fields to put on your log" },
+      {
+        type: "table",
+        head: ["Field", "Why it matters"],
+        rows: [
+          ["Date and time", "Proves the solution was tested on the day it was used."],
+          ["Product name and lot number", "Ties the cycle to a specific bottle and its Safety Data Sheet."],
+          ["Date opened / activated and discard date", "Tracks the reuse life printed on the label."],
+          ["Test strip lot and expiry", "A strip past its expiry date is not a valid test."],
+          ["MEC result (pass / fail)", "The core record. A fail means the solution is discarded, not reused."],
+          ["Solution temperature", "Contact time on the label is only valid at the stated temperature."],
+          ["Immersion start and end time", "Shows the full contact time was met."],
+          ["Device or scope ID", "Traceability if a patient issue is later linked to a device."],
+          ["Patient or procedure reference", "Required for endoscopes; useful for any semi-critical device."],
+          ["Staff initials", "Who tested, who reprocessed."],
+        ],
+      },
+      { type: "h2", text: "Printable template" },
+      {
+        type: "p",
+        text: "Copy this layout into your word processor or spreadsheet, print it landscape, and keep it on a clipboard beside the soaking station. One row per test or cycle.",
+      },
+      {
+        type: "table",
+        head: ["Date / time", "Product & lot", "Opened / discard by", "Strip lot", "MEC", "Temp", "Soak start–end", "Device ID", "Patient / procedure", "Initials"],
+        rows: [
+          ["", "", "", "", "Pass / Fail", "", "", "", "", ""],
+          ["", "", "", "", "Pass / Fail", "", "", "", "", ""],
+          ["", "", "", "", "Pass / Fail", "", "", "", "", ""],
+        ],
+      },
+      { type: "h2", text: "Don't forget the hazard communication side" },
+      {
+        type: "p",
+        text: "High-level disinfectants are hazardous chemicals under OSHA's Hazard Communication Standard (29 CFR 1910.1200). Each product on your log needs a current Safety Data Sheet that staff can reach in the work area on every shift, and staff must be trained on its hazards. Glutaraldehyde is a respiratory and skin sensitizer: OSHA has no PEL for it, but NIOSH recommends a 0.2 ppm limit and ACGIH a 0.05 ppm ceiling. OSHA's guidance points to closed containers, good room ventilation or local exhaust, nitrile or butyl gloves, splash goggles, and an eyewash station where the solution is handled.",
+      },
+      {
+        type: "callout",
+        title: "Where HazLedger fits",
+        text: "HazLedger does not replace your HLD log. It keeps the Safety Data Sheet for every disinfectant on that log current and one QR scan away from the soaking station, so the first-aid and spill steps are there the moment someone gets splashed.",
+      },
+    ],
+    sources: [
+      { label: "CDC — Summary of recommendations, Guideline for Disinfection and Sterilization in Healthcare Facilities", url: "https://www.cdc.gov/infection-control/hcp/disinfection-sterilization/summary-recommendations.html" },
+      { label: "CDC — Comparison of chemicals used as high-level disinfectants or chemical sterilants", url: "https://www.cdc.gov/infection-control/hcp/disinfection-and-sterilization/comparison-chemicals.html" },
+      { label: "OSHA — Hospitals eTool: Glutaraldehyde", url: "https://www.osha.gov/etools/hospitals/hospital-wide-hazards/glutaraldehyde" },
+      { label: "OSHA — 29 CFR 1910.1200 Hazard Communication", url: "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.1200" },
     ],
   },
 ];

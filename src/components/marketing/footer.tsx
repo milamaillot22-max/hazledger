@@ -16,7 +16,7 @@ const COLUMNS = [
       { label: "Sign in", href: routes.login },
     ],
   },
-  { title: "Solutions", links: SOLUTIONS.map((s) => ({ label: s.name, href: routes.solution(s.slug) })) },
+  { title: "Solutions", links: [...SOLUTIONS.map((s) => ({ label: s.name, href: routes.solution(s.slug) })), { label: "All specialties", href: routes.solutions }] },
   {
     title: "Resources",
     links: [
