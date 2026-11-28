@@ -1,7 +1,7 @@
 import { SectionHeading } from "@/components/marketing/section-heading";
 
 /**
- * 40-second product tour, self-hosted (no third-party player, no cookies).
+ * 25-second product tour, self-hosted (no third-party player, no cookies).
  * preload="none": nothing downloads until the visitor presses play.
  */
 export function ProductVideo() {
@@ -10,7 +10,7 @@ export function ProductVideo() {
       <SectionHeading
         id="tour-title"
         align="center"
-        eyebrow="40-second tour"
+        eyebrow="25-second tour"
         title="See HazLedger in action."
         description="From a label photo to an inspection-ready library and a QR poster your whole team can use."
       />

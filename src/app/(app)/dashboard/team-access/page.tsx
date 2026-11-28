@@ -54,7 +54,7 @@ async function TeamAccess({ searchParams }: { searchParams: PageProps<"/dashboar
       ) : null}
 
       {params.welcome === "1" ? (
-        <div className="mt-6 overflow-hidden rounded-2xl border border-sky-100 bg-gradient-to-r from-sky-50 via-white to-emerald-50 p-6 shadow-lg shadow-slate-200/50">
+        <div className="mt-6 overflow-hidden rounded-2xl border border-sky-100 bg-gradient-to-r from-sky-50 via-white to-sky-100 p-6 shadow-lg shadow-slate-200/50">
           <p className="flex items-center gap-2 text-sm font-semibold text-emerald-700">
             <CheckCircle2 className="size-4" />
             {clinic.name} is set up
