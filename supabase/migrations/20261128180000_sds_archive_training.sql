@@ -41,21 +41,12 @@ alter policy "Owners and admins delete SDS documents" on public.sds_documents
 alter policy "Owners and admins delete SDS documents" on public.sds_documents
   rename to "Owners and admins delete unconfirmed scans";
 
--- Their source files are protected the same way.
+-- Index for looking up a row by its source file.
 create index sds_documents_source_path_idx on public.sds_documents (source_path);
 
-alter policy "Owners and admins delete SDS files" on storage.objects
-  using (
-    bucket_id = 'sds-files'
-    and (select private.has_clinic_role(private.clinic_id_from_path(name), array['owner', 'admin']))
-    and not exists (
-      select 1 from public.sds_documents d
-      where d.source_path = storage.objects.name
-        and d.status = 'current'
-    )
-  );
-alter policy "Owners and admins delete SDS files" on storage.objects
-  rename to "Owners and admins delete files of unconfirmed scans";
+-- Note: storage.objects is owned by Supabase's storage role, so its delete
+-- policy is left as is. The app only removes a source file after the row
+-- delete above succeeded, which RLS now limits to unconfirmed scans.
 
 -- Team QR view: archived SDSs are no longer shown to staff.
 create or replace function public.get_public_safety_library(p_token text)
