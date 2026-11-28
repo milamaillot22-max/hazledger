@@ -30,7 +30,7 @@ const FAQ = [
   },
   {
     q: "What does the HazCom 2024 update change for us?",
-    a: "OSHA aligned the standard with GHS Revision 7. Manufacturers are reissuing SDSs and labels on a phased schedule, and employers must update workplace labels, the written program and training as new hazard information arrives. The employer deadline for substances was November 20, 2026; for mixtures it is May 19, 2028. HazLedger flags SDSs older than five years when you scan them.",
+    a: "OSHA aligned the standard with GHS Revision 7. Manufacturers are reissuing SDSs and labels on a phased schedule, and employers must update workplace labels, the written program and training as new hazard information arrives. The employer deadline for substances was November 20, 2026; for mixtures it is May 19, 2028. An SDS has no OSHA expiration date, but HazLedger flags any SDS older than five years so you can check with the supplier for a newer revision.",
   },
   {
     q: "What happens to our existing binders?",
