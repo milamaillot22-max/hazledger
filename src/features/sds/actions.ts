@@ -8,7 +8,7 @@ import { canAddSds } from "@/features/billing/entitlement";
 import { getBillingState } from "@/features/billing/server";
 import { extractSds, ScannerError, SDS_EXTRACTION_MODEL } from "@/features/sds/extract";
 import { normalizeExtraction } from "@/features/sds/normalize";
-import { ACCEPTED_MIME_TYPES, GHS_CODES, MAX_UPLOAD_BYTES } from "@/features/sds/schema";
+import { ACCEPTED_MIME_TYPES, ARCHIVE_REASONS, GHS_CODES, MAX_UPLOAD_BYTES } from "@/features/sds/schema";
 import { requireClinic } from "@/lib/auth/dal";
 import type { Json } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
@@ -164,25 +164,101 @@ export async function confirmSdsReview(_prev: ReviewState, formData: FormData): 
     })
     .eq("id", v.id)
     .eq("clinic_id", clinic.id)
-    .in("status", ["needs_review", "current"]);
+    .in("status", ["needs_review", "current"])
+    .is("archived_at", null);
   if (error) return { status: "error", message: "We couldn't save your review. Please try again." };
 
   redirect(`${routes.sdsLibrary}?saved=1`);
 }
 
+/**
+ * Deletes a scan that was never confirmed (mistake, failed or duplicate scan).
+ * Confirmed SDSs are archived instead; the database refuses to delete them.
+ */
 export async function deleteSdsDocument(formData: FormData) {
   const { clinic } = await requireEditor();
   const id = z.uuid().parse(formData.get("id"));
   const supabase = await createClient();
-  const { data: row } = await supabase
+  const { data: deleted } = await supabase
     .from("sds_documents")
-    .select("source_path")
+    .delete()
     .eq("id", id)
     .eq("clinic_id", clinic.id)
-    .maybeSingle();
-  if (row) {
-    await supabase.from("sds_documents").delete().eq("id", id).eq("clinic_id", clinic.id);
-    await supabase.storage.from("sds-files").remove([row.source_path]);
-  }
+    .in("status", ["processing", "needs_review", "failed"])
+    .select("source_path");
+  const path = deleted?.[0]?.source_path;
+  if (path) await supabase.storage.from("sds-files").remove([path]);
   redirect(routes.sdsLibrary);
+}
+
+const archiveSchema = z.object({
+  id: z.uuid(),
+  reason: z.enum(Object.keys(ARCHIVE_REASONS) as [keyof typeof ARCHIVE_REASONS, ...(keyof typeof ARCHIVE_REASONS)[]], {
+    error: "Choose why this product is being retired.",
+  }),
+  last_used_on: z.union([z.iso.date(), z.literal("")]).optional(),
+  note: z.string().trim().max(500, "Keep the note under 500 characters.").optional(),
+});
+
+export type ArchiveState = { status: "idle" | "error"; message?: string };
+
+/**
+ * Retires a confirmed SDS: it leaves the library, labels and team QR view,
+ * and is kept in the archive for 30 years (29 CFR 1910.1020).
+ */
+export async function archiveSdsDocument(_prev: ArchiveState, formData: FormData): Promise<ArchiveState> {
+  const { user, clinic } = await requireEditor();
+  const parsed = archiveSchema.safeParse({
+    id: formData.get("id"),
+    reason: formData.get("reason") ?? undefined,
+    last_used_on: formData.get("last_used_on") ?? undefined,
+    note: formData.get("note") ?? undefined,
+  });
+  if (!parsed.success) {
+    return { status: "error", message: parsed.error.issues[0]?.message ?? "Check the form and try again." };
+  }
+  const v = parsed.data;
+  const today = new Date().toISOString().slice(0, 10);
+  if (v.last_used_on && v.last_used_on > today) {
+    return { status: "error", message: "The last-used date can't be in the future." };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("sds_documents")
+    .update({
+      archived_at: new Date().toISOString(),
+      archived_by: user.id,
+      archive_reason: v.reason,
+      archive_note: v.note || null,
+      last_used_on: v.last_used_on || today,
+    })
+    .eq("id", v.id)
+    .eq("clinic_id", clinic.id)
+    .eq("status", "current")
+    .is("archived_at", null)
+    .select("id");
+  if (error || !data?.length) return { status: "error", message: "We couldn't archive this SDS. Please try again." };
+
+  redirect(`${routes.sdsLibrary}?archived=1`);
+}
+
+/** Puts an archived SDS back in the active library (product back in use). */
+export async function restoreSdsDocument(formData: FormData) {
+  const { clinic } = await requireEditor();
+  const id = z.uuid().parse(formData.get("id"));
+  const supabase = await createClient();
+  await supabase
+    .from("sds_documents")
+    .update({
+      archived_at: null,
+      archived_by: null,
+      archive_reason: null,
+      archive_note: null,
+      last_used_on: null,
+    })
+    .eq("id", id)
+    .eq("clinic_id", clinic.id)
+    .not("archived_at", "is", null);
+  redirect(`${routes.sdsLibrary}/${id}?restored=1`);
 }

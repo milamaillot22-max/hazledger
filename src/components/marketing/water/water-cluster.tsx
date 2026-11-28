@@ -60,7 +60,9 @@ export function WaterCluster({ className }: { className?: string }) {
       const uT = gl.getUniformLocation(pr, "T");
       const uZ = gl.getUniformLocation(pr, "Z");
 
-      let scale = Math.min(window.devicePixelRatio || 1, 2);
+      // Phones: the water is soft and refractive, so 1.5x is visually identical
+      // to 3x while tracing up to 4x fewer pixels (battery, smoother frames).
+      let scale = Math.min(window.devicePixelRatio || 1, cv.clientWidth < 700 ? 1.5 : 2);
       let ema = 16;
       let last = 0;
       let t = 4;

@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { CheckCircle2, ChevronRight, ClipboardList, FileSearch, FileText, ScanLine, Tags } from "lucide-react";
+import { Archive, CheckCircle2, ChevronRight, ClipboardList, FileSearch, FileText, ScanLine, Tags } from "lucide-react";
 
 import { GhsDiamond } from "@/components/marketing/ghs-pictogram";
 import { Button } from "@/components/ui/button";
 import { routes } from "@/config/site";
 import { SdsStatusBadge } from "@/features/sds/components/status-badge";
-import { listSdsDocuments, type SdsListItem } from "@/features/sds/queries";
+import { countArchivedSds, listSdsDocuments, type SdsListItem } from "@/features/sds/queries";
 import type { GhsCode } from "@/features/sds/schema";
 import { requirePlan } from "@/features/billing/server";
 
@@ -63,8 +63,9 @@ function formatDate(iso: string | null) {
 
 async function Library({ searchParams }: { searchParams: PageProps<"/dashboard/sds">["searchParams"] }) {
   const [{ clinic }, params] = await Promise.all([requirePlan(), searchParams]);
-  const docs = await listSdsDocuments(clinic.id);
+  const [docs, archivedCount] = await Promise.all([listSdsDocuments(clinic.id), countArchivedSds(clinic.id)]);
   const saved = params.saved === "1";
+  const archived = params.archived === "1";
   const counts = {
     current: docs.filter((d) => d.status === "current").length,
     review: docs.filter((d) => d.status === "needs_review").length,
@@ -74,24 +75,53 @@ async function Library({ searchParams }: { searchParams: PageProps<"/dashboard/s
   return (
     <>
       {saved ? (
-        <div role="status" className="mt-6 flex items-center gap-2 rounded-xl border border-emerald-100 bg-success-soft px-4 py-3 text-sm font-medium text-emerald-800">
+        <div
+          role="status"
+          className="mt-6 flex items-center gap-2 rounded-xl border border-emerald-100 bg-success-soft px-4 py-3 text-sm font-medium text-emerald-800"
+        >
           <CheckCircle2 className="size-4" />
           SDS confirmed and added to your library.
         </div>
       ) : null}
+      {archived ? (
+        <div
+          role="status"
+          className="mt-6 flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700"
+        >
+          <Archive className="size-4" />
+          SDS archived. It&apos;s off your team QR poster and kept in your archive for 30 years.
+        </div>
+      ) : null}
 
-      <dl className="mt-6 grid grid-cols-3 gap-3 sm:max-w-xl">
-        {[
-          { label: "Current", value: counts.current, tone: "text-emerald-700" },
-          { label: "Needs review", value: counts.review, tone: "text-amber-700" },
-          { label: "Failed", value: counts.failed, tone: "text-red-700" },
-        ].map((s) => (
-          <div key={s.label} className="rounded-2xl border border-slate-200/80 bg-white px-4 py-3">
-            <dt className="text-xs text-slate-500">{s.label}</dt>
-            <dd className={`font-heading text-2xl font-semibold tabular ${s.tone}`}>{s.value}</dd>
-          </div>
-        ))}
-      </dl>
+      <div className="mt-6 flex flex-wrap items-end justify-between gap-3">
+        <dl className="grid grow grid-cols-3 gap-3 sm:max-w-xl">
+          {[
+            {
+              label: "Current",
+              value: counts.current,
+              tone: "text-emerald-700",
+            },
+            {
+              label: "Needs review",
+              value: counts.review,
+              tone: "text-amber-700",
+            },
+            { label: "Failed", value: counts.failed, tone: "text-red-700" },
+          ].map((s) => (
+            <div key={s.label} className="rounded-2xl border border-slate-200/80 bg-white px-4 py-3">
+              <dt className="text-xs text-slate-500">{s.label}</dt>
+              <dd className={`font-heading text-2xl font-semibold tabular ${s.tone}`}>{s.value}</dd>
+            </div>
+          ))}
+        </dl>
+        <Link
+          href={routes.sdsArchive}
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 underline-offset-4 hover:text-primary hover:underline"
+        >
+          <Archive className="size-4" />
+          Archive{archivedCount ? ` (${archivedCount})` : ""}
+        </Link>
+      </div>
 
       {docs.length === 0 ? (
         <div className="mt-6 flex flex-col items-center rounded-2xl border border-dashed border-sky-200 bg-white px-6 py-16 text-center">
@@ -110,27 +140,36 @@ async function Library({ searchParams }: { searchParams: PageProps<"/dashboard/s
           </Button>
         </div>
       ) : (
-        <div className="mt-6 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-lg shadow-slate-200/50">
-          <div className="relative overflow-x-auto">
-            <table className="w-full min-w-[720px] text-left text-sm">
-              <thead>
-                <tr className="border-b border-slate-100 text-xs text-slate-500">
-                  <th className="px-5 py-3 font-medium">Product</th>
-                  <th className="px-3 py-3 font-medium">Hazards</th>
-                  <th className="px-3 py-3 font-medium">CAS</th>
-                  <th className="px-3 py-3 font-medium">Revised</th>
-                  <th className="px-3 py-3 font-medium">Status</th>
-                  <th className="w-10 px-3 py-3"><span className="sr-only">Open</span></th>
-                </tr>
-              </thead>
-              <tbody>
-                {docs.map((d) => (
-                  <LibraryRow key={d.id} doc={d} />
-                ))}
-              </tbody>
-            </table>
+        <>
+          <ul className="mt-6 divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-lg shadow-slate-200/50 sm:hidden">
+            {docs.map((d) => (
+              <LibraryCard key={d.id} doc={d} />
+            ))}
+          </ul>
+          <div className="mt-6 hidden overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-lg shadow-slate-200/50 sm:block">
+            <div className="relative overflow-x-auto">
+              <table className="w-full min-w-[720px] text-left text-sm">
+                <thead>
+                  <tr className="border-b border-slate-100 text-xs text-slate-500">
+                    <th className="px-5 py-3 font-medium">Product</th>
+                    <th className="px-3 py-3 font-medium">Hazards</th>
+                    <th className="px-3 py-3 font-medium">CAS</th>
+                    <th className="px-3 py-3 font-medium">Revised</th>
+                    <th className="px-3 py-3 font-medium">Status</th>
+                    <th className="w-10 px-3 py-3">
+                      <span className="sr-only">Open</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {docs.map((d) => (
+                    <LibraryRow key={d.id} doc={d} />
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
-        </div>
+        </>
       )}
     </>
   );
@@ -157,7 +196,9 @@ function LibraryRow({ doc }: { doc: SdsListItem }) {
             <span className="text-xs text-slate-400">—</span>
           )}
           {doc.signal_word ? (
-            <span className={`ml-2 text-[11px] font-bold uppercase ${doc.signal_word === "Danger" ? "text-red-600" : "text-amber-600"}`}>
+            <span
+              className={`ml-2 text-[11px] font-bold uppercase ${doc.signal_word === "Danger" ? "text-red-600" : "text-amber-600"}`}
+            >
               {doc.signal_word}
             </span>
           ) : null}
@@ -174,6 +215,30 @@ function LibraryRow({ doc }: { doc: SdsListItem }) {
         </Link>
       </td>
     </tr>
+  );
+}
+
+/** Phone layout: one tappable row per SDS, no sideways scrolling. */
+function LibraryCard({ doc }: { doc: SdsListItem }) {
+  return (
+    <li>
+      <Link href={`${routes.sdsLibrary}/${doc.id}`} className="flex items-center gap-3 px-4 py-3.5 active:bg-slate-50">
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-medium text-slate-900">{doc.product_name ?? "Untitled scan"}</p>
+          <p className="truncate text-xs text-slate-500">
+            {doc.manufacturer ?? "—"}
+            {doc.revision_date ? ` · rev. ${formatDate(doc.revision_date)}` : ""}
+          </p>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <SdsStatusBadge status={doc.status} />
+            {doc.pictograms.slice(0, 4).map((p) => (
+              <GhsDiamond key={p} code={p as GhsCode} />
+            ))}
+          </div>
+        </div>
+        <ChevronRight className="size-4 shrink-0 text-slate-400" />
+      </Link>
+    </li>
   );
 }
 

@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 const ITEMS = [
   { href: routes.dashboard, label: "Overview", exact: true },
   { href: routes.sdsLibrary, label: "SDS library", exact: false },
+  { href: routes.training, label: "Training", exact: false },
   { href: routes.teamAccess, label: "Team QR", exact: false },
   { href: routes.billing, label: "Billing", exact: false },
 ];
@@ -16,7 +17,10 @@ const ITEMS = [
 export function AppNav() {
   const pathname = usePathname();
   return (
-    <nav aria-label="App" className="flex items-center gap-1">
+    <nav
+      aria-label="App"
+      className="-mx-1 flex min-w-0 items-center gap-1 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+    >
       {ITEMS.map((item) => {
         const active = item.exact
           ? pathname === item.href
@@ -27,7 +31,7 @@ export function AppNav() {
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
+              "shrink-0 rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors",
               active ? "bg-brand-soft text-sky-700" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
             )}
           >
