@@ -50,13 +50,15 @@ async function Detail({
   if (!doc) notFound();
   const sourceUrl = await getSourceUrl(doc.source_path);
   const canEdit = clinic.role === "owner" || clinic.role === "admin";
+  // An archived SDS stays "current" (it was confirmed) and carries archived_at.
+  const status = doc.archived_at ? "archived" : doc.status;
 
   return (
     <>
       <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <SdsStatusBadge status={doc.status} />
+            <SdsStatusBadge status={status} />
             {doc.document_type === "label" ? (
               <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600">
                 Label only
@@ -71,13 +73,13 @@ async function Detail({
           </p>
         </div>
         {canEdit ? (
-          doc.status === "current" ? (
+          status === "current" ? (
             <ArchiveSdsButton
               id={doc.id}
               productName={doc.product_name}
               today={new Date().toISOString().slice(0, 10)}
             />
-          ) : doc.status === "archived" ? (
+          ) : status === "archived" ? (
             <RestoreSdsButton id={doc.id} />
           ) : (
             <DeleteSdsButton id={doc.id} productName={doc.product_name} />
@@ -94,7 +96,7 @@ async function Detail({
           Back in your library and on your team QR poster.
         </p>
       ) : null}
-      {doc.status === "archived" ? <ArchivedPanel doc={doc} /> : null}
+      {status === "archived" ? <ArchivedPanel doc={doc} /> : null}
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <SourcePreview url={sourceUrl} mime={doc.source_mime} name={doc.source_name} />
@@ -102,7 +104,7 @@ async function Detail({
         <div className="space-y-6">
           {doc.status === "failed" || doc.status === "processing" ? (
             <FailedPanel doc={doc} />
-          ) : doc.status === "archived" ? (
+          ) : status === "archived" ? (
             <ExtractedDetails doc={doc} />
           ) : (
             <>

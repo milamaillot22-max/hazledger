@@ -113,7 +113,7 @@ export type AcceptedMimeType = (typeof ACCEPTED_MIME_TYPES)[number];
 /** Matches the `sds-files` bucket limit (20 MB). */
 export const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
 
-export const SDS_STATUSES = ["processing", "needs_review", "current", "failed", "archived"] as const;
+export const SDS_STATUSES = ["processing", "needs_review", "current", "failed"] as const;
 
 /** Why a confirmed SDS left the active library (it is archived, never deleted). */
 export const ARCHIVE_REASONS = {

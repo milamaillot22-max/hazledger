@@ -4,16 +4,14 @@
 -- 29 CFR 1910.1020(d)(1)(ii)(B) lets an employer keep, instead of every
 -- SDS, a record of each chemical's identity, where it was used and when,
 -- for 30 years. Confirmed SDSs are therefore archived, never deleted:
--- they leave the team QR view (which only shows status = 'current') but
--- stay readable by the practice. Deletion stays available only for scans
--- that were never confirmed (mistakes, failed scans).
+-- an archived SDS keeps status 'current' (it was confirmed) and gets an
+-- archived_at date; it leaves the team QR view and labels but stays
+-- readable by the practice. Deletion stays available only for scans that
+-- were never confirmed (mistakes, failed scans).
 --
--- Additive only: no column dropped, no row changed.
+-- Strictly additive: new columns, tables, indexes and policies; existing
+-- policies are narrowed with ALTER POLICY. Nothing is dropped, no row changes.
 -- ───────────────────────────────────────────────────────────────
-
-alter table public.sds_documents drop constraint sds_documents_status_check;
-alter table public.sds_documents add constraint sds_documents_status_check
-  check (status in ('processing', 'needs_review', 'current', 'failed', 'archived'));
 
 alter table public.sds_documents
   add column archived_at    timestamptz,
@@ -22,38 +20,102 @@ alter table public.sds_documents
   add column archive_note   text check (char_length(archive_note) <= 500),
   add column last_used_on   date;
 
-alter table public.sds_documents add constraint sds_archive_consistent
-  check ((status = 'archived') = (archived_at is not null));
+-- Only confirmed SDSs can be archived.
+alter table public.sds_documents add constraint sds_archive_only_confirmed
+  check (archived_at is null or status = 'current');
 
 comment on column public.sds_documents.archived_at is
   'When the product was retired from the library. Kept 30 years (29 CFR 1910.1020).';
 comment on column public.sds_documents.last_used_on is
   'Last date the product was used at this location, as entered when archiving.';
 
--- Confirmed and archived SDSs can no longer be deleted, even through the API.
-drop policy "Owners and admins delete SDS documents" on public.sds_documents;
-create policy "Owners and admins delete unconfirmed scans"
-  on public.sds_documents for delete to authenticated
+create index sds_documents_clinic_archived_idx on public.sds_documents (clinic_id, archived_at)
+  where archived_at is not null;
+
+-- Confirmed (and archived) SDSs can no longer be deleted, even through the API.
+alter policy "Owners and admins delete SDS documents" on public.sds_documents
   using (
     status in ('processing', 'needs_review', 'failed')
     and (select private.has_clinic_role(clinic_id, array['owner', 'admin']))
   );
+alter policy "Owners and admins delete SDS documents" on public.sds_documents
+  rename to "Owners and admins delete unconfirmed scans";
 
 -- Their source files are protected the same way.
 create index sds_documents_source_path_idx on public.sds_documents (source_path);
 
-drop policy "Owners and admins delete SDS files" on storage.objects;
-create policy "Owners and admins delete files of unconfirmed scans"
-  on storage.objects for delete to authenticated
+alter policy "Owners and admins delete SDS files" on storage.objects
   using (
     bucket_id = 'sds-files'
     and (select private.has_clinic_role(private.clinic_id_from_path(name), array['owner', 'admin']))
     and not exists (
       select 1 from public.sds_documents d
       where d.source_path = storage.objects.name
-        and d.status in ('current', 'archived')
+        and d.status = 'current'
     )
   );
+alter policy "Owners and admins delete SDS files" on storage.objects
+  rename to "Owners and admins delete files of unconfirmed scans";
+
+-- Team QR view: archived SDSs are no longer shown to staff.
+create or replace function public.get_public_safety_library(p_token text)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select jsonb_build_object(
+    'clinic', jsonb_build_object('name', c.name, 'state', c.state),
+    'suspended', not private.clinic_qr_live(c.id),
+    'documents', case when not private.clinic_qr_live(c.id) then '[]'::jsonb else coalesce((
+      select jsonb_agg(
+        jsonb_build_object(
+          'id', d.id,
+          'product_name', d.product_name,
+          'manufacturer', d.manufacturer,
+          'emergency_phone', d.emergency_phone,
+          'revision_date', d.revision_date,
+          'signal_word', d.signal_word,
+          'pictograms', d.pictograms,
+          'hazard_statements', d.hazard_statements,
+          'ppe', d.ppe,
+          'document_type', d.document_type,
+          'sections', coalesce((
+            select jsonb_agg(s order by (s->>'number')::int)
+            from jsonb_array_elements(d.sections) s
+            where (s->>'number')::int in (4, 5, 6, 7, 8)
+          ), '[]'::jsonb)
+        )
+        order by lower(coalesce(d.product_name, ''))
+      )
+      from public.sds_documents d
+      where d.clinic_id = c.id and d.status = 'current' and d.archived_at is null
+    ), '[]'::jsonb) end
+  )
+  from public.clinics c
+  where c.public_access_token = p_token
+    and c.public_access_enabled
+    and length(p_token) = 32;
+$$;
+
+create or replace function public.get_public_sds_source(p_token text, p_document_id uuid)
+returns text
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select d.source_path
+  from public.sds_documents d
+  join public.clinics c on c.id = d.clinic_id
+  where c.public_access_token = p_token
+    and c.public_access_enabled
+    and private.clinic_qr_live(c.id)
+    and d.id = p_document_id
+    and d.status = 'current'
+    and d.archived_at is null;
+$$;
 
 -- ───────────────────────────────────────────────────────────────
 -- 2. HazCom training records

@@ -164,7 +164,8 @@ export async function confirmSdsReview(_prev: ReviewState, formData: FormData): 
     })
     .eq("id", v.id)
     .eq("clinic_id", clinic.id)
-    .in("status", ["needs_review", "current"]);
+    .in("status", ["needs_review", "current"])
+    .is("archived_at", null);
   if (error) return { status: "error", message: "We couldn't save your review. Please try again." };
 
   redirect(`${routes.sdsLibrary}?saved=1`);
@@ -226,7 +227,6 @@ export async function archiveSdsDocument(_prev: ArchiveState, formData: FormData
   const { data, error } = await supabase
     .from("sds_documents")
     .update({
-      status: "archived",
       archived_at: new Date().toISOString(),
       archived_by: user.id,
       archive_reason: v.reason,
@@ -236,6 +236,7 @@ export async function archiveSdsDocument(_prev: ArchiveState, formData: FormData
     .eq("id", v.id)
     .eq("clinic_id", clinic.id)
     .eq("status", "current")
+    .is("archived_at", null)
     .select("id");
   if (error || !data?.length) return { status: "error", message: "We couldn't archive this SDS. Please try again." };
 
@@ -250,7 +251,6 @@ export async function restoreSdsDocument(formData: FormData) {
   await supabase
     .from("sds_documents")
     .update({
-      status: "current",
       archived_at: null,
       archived_by: null,
       archive_reason: null,
@@ -259,6 +259,6 @@ export async function restoreSdsDocument(formData: FormData) {
     })
     .eq("id", id)
     .eq("clinic_id", clinic.id)
-    .eq("status", "archived");
+    .not("archived_at", "is", null);
   redirect(`${routes.sdsLibrary}/${id}?restored=1`);
 }

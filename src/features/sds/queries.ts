@@ -23,7 +23,7 @@ export async function listSdsDocuments(clinicId: string) {
     .from("sds_documents")
     .select(LIST_COLUMNS)
     .eq("clinic_id", clinicId)
-    .neq("status", "archived")
+    .is("archived_at", null)
     .order("created_at", { ascending: false })
     .limit(500);
   if (error) throw new Error(`Failed to load SDS library: ${error.message}`);
@@ -39,7 +39,7 @@ export async function listArchivedSds(clinicId: string) {
       "id, product_name, manufacturer, cas_numbers, revision_date, pictograms, signal_word, reviewed_at, archived_at, archive_reason, archive_note, last_used_on"
     )
     .eq("clinic_id", clinicId)
-    .eq("status", "archived")
+    .not("archived_at", "is", null)
     .order("archived_at", { ascending: false })
     .limit(2000);
   if (error) throw new Error(`Failed to load SDS archive: ${error.message}`);
@@ -55,7 +55,7 @@ export async function countArchivedSds(clinicId: string) {
     .from("sds_documents")
     .select("id", { count: "exact", head: true })
     .eq("clinic_id", clinicId)
-    .eq("status", "archived");
+    .not("archived_at", "is", null);
   return count ?? 0;
 }
 
@@ -67,6 +67,7 @@ export async function listLabelData(clinicId: string) {
     .select("id, product_name, manufacturer, manufacturer_phone, signal_word, pictograms, hazard_statements")
     .eq("clinic_id", clinicId)
     .eq("status", "current")
+    .is("archived_at", null)
     .order("product_name", { ascending: true })
     .limit(500);
   if (error) throw new Error(`Failed to load label data: ${error.message}`);
