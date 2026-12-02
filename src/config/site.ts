@@ -65,6 +65,12 @@ export const siteConfig = {
     { label: "Pricing", href: "/pricing" },
   ],
   trialDays: 14,
+  /**
+   * Official profiles of the company (LinkedIn page, Crunchbase, G2, Capterra,
+   * Product Hunt…). Added to the Organization markup as `sameAs` so Google and
+   * AI assistants connect them to this site. Add each URL once the profile exists.
+   */
+  sameAs: [] as string[],
   /** Turn on once the Google provider is enabled in Supabase Auth (Authentication → Providers). */
   googleSignIn: false as boolean,
 } as const;

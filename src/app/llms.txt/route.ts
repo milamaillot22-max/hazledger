@@ -1,0 +1,51 @@
+import { getPlan, priceFor } from "@/config/pricing";
+import { routes, siteConfig } from "@/config/site";
+import { POSTS } from "@/features/blog/posts";
+import { SOLUTIONS } from "@/features/solutions/data";
+import { absoluteUrl } from "@/lib/seo";
+
+/**
+ * /llms.txt (llmstxt.org): a plain-language map of the site for AI assistants
+ * and answer engines. Built from the same data as the pages, so it never drifts.
+ * Facts only: anything stated here must also be true on the site.
+ */
+export function GET() {
+  const pro = getPlan();
+  const link = (title: string, path: string, note?: string) => `- [${title}](${absoluteUrl(path)})${note ? `: ${note}` : ""}`;
+
+  const body = `# ${siteConfig.name}
+
+> ${siteConfig.name} is web software for Safety Data Sheet (SDS) management and OSHA Hazard Communication (29 CFR 1910.1200) compliance, built for US medical clinics, ambulatory surgery centers, veterinary practices and dental practices. Staff scan a product label or upload a manufacturer PDF, the AI extracts the 16 SDS sections, a person reviews it, and every employee opens the clinic's current SDS library from a QR poster on any phone, without a login.
+
+Key facts:
+- Category: SDS management software / OSHA HazCom compliance software for small healthcare practices.
+- Who it is for: practice managers, office managers and safety officers in US medical, veterinary and dental practices (single locations and small groups).
+- What it does: AI extraction of SDSs from label photos and PDFs; human review with CAS-number validation; login-free staff access by team QR poster; emergency-first staff view (first aid, spills, PPE); written hazard communication program drafted from the SDS library; printable secondary-container labels; HazCom staff training log (1910.1200(h)); 30-year archive of retired SDSs (1910.1020); printable inspection-ready SDS report.
+- Price: one plan, $${pro.monthly} per month per location, or $${priceFor(pro, "annual").billedAmount.toLocaleString("en-US")} per year billed annually. Unlimited SDSs. ${siteConfig.trialDays}-day free trial.
+- Data: hosted in the US, encrypted in transit and at rest, isolated per clinic.
+- Not: an enterprise EHS suite, a public SDS database, or a replacement for the employer's own training and legal obligations.
+- Contact: ${siteConfig.contactEmail}
+
+## Product
+${link("Product overview", routes.product, "how the scanner, review, QR poster, written program, labels and training log work")}
+${link("Pricing", routes.pricing, "single all-inclusive plan per location, with FAQ")}
+${link("About and editorial policy", routes.about, "who is behind HazLedger and how the guides are sourced")}
+
+## Solutions by specialty
+${SOLUTIONS.map((s) => link(s.name, routes.solution(s.slug), s.metaDescription)).join("\n")}
+
+## Guides (OSHA Hazard Communication for clinics)
+${POSTS.map((p) => link(p.seoTitle ?? p.title, routes.blogPost(p.slug), p.metaDescription ?? p.description)).join("\n")}
+
+## Optional
+${link("Terms of Service", routes.terms)}
+${link("Privacy Policy", routes.privacy)}
+`;
+
+  return new Response(body, {
+    headers: {
+      "Content-Type": "text/plain; charset=utf-8",
+      "Cache-Control": "public, max-age=3600, s-maxage=86400",
+    },
+  });
+}

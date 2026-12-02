@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ExternalLink, Info } from "lucide-react";
+import { ArrowLeft, Download, ExternalLink, Info } from "lucide-react";
 
 import { FinalCta } from "@/components/marketing/final-cta";
 import { TrialForm } from "@/components/marketing/trial-form";
 import { routes, siteConfig } from "@/config/site";
-import { getPost, POSTS, type Block } from "@/features/blog/posts";
+import { getPost, POSTS, type Block, type Post } from "@/features/blog/posts";
 import { SOLUTIONS } from "@/features/solutions/data";
 import { articleStructuredData, jsonLd } from "@/lib/seo";
 import { PageBackdrop } from "@/components/marketing/page-backdrop";
@@ -35,6 +35,12 @@ export async function generateMetadata({ params }: PageProps<"/resources/blog/[s
       publishedTime: post.publishedAt,
       modifiedTime: post.updatedAt ?? post.publishedAt,
       images: [{ url: post.cover.src, width: post.cover.width, height: post.cover.height, alt: post.coverAlt }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: post.seoTitle ?? post.title,
+      description: post.metaDescription ?? post.description,
+      images: [post.cover.src],
     },
   };
 }
@@ -73,8 +79,30 @@ function Inline({ text }: { text: string }) {
   );
 }
 
+function DownloadCard({ post }: { post: Post }) {
+  if (!post.download) return null;
+  return (
+    <aside className="card-soft flex flex-col gap-4 rounded-3xl p-6 sm:flex-row sm:items-center sm:justify-between sm:p-7">
+      <div>
+        <p className="font-heading text-lg font-semibold tracking-tight text-slate-900">{post.download.label}</p>
+        <p className="mt-1 text-[15px] leading-relaxed text-slate-500">{post.download.description}</p>
+      </div>
+      <a
+        href={post.download.href}
+        download
+        className="btn-glow inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-md px-6 text-[15px] font-semibold transition-colors"
+      >
+        <Download className="size-4" />
+        Download PDF
+      </a>
+    </aside>
+  );
+}
+
 function renderBlock(block: Block, i: number) {
   switch (block.type) {
+    case "download":
+      return null;
     case "p":
       return (
         <p key={i} className="text-[17px] leading-[1.75] text-slate-700">
@@ -201,6 +229,17 @@ export default async function BlogPostPage({ params }: PageProps<"/resources/blo
         </header>
 
         <div className="mx-auto max-w-3xl space-y-6 px-4 py-14 sm:px-6">
+          {post.summary ? (
+            <aside aria-labelledby="short-answer" className="rounded-2xl border border-sky-100 bg-brand-soft/70 p-5">
+              <p id="short-answer" className="flex items-center gap-2 text-sm font-semibold text-sky-900">
+                <Info className="size-4" />
+                Short answer
+              </p>
+              <p className="mt-1.5 text-[16px] leading-relaxed text-sky-950/85">
+                <Inline text={post.summary} />
+              </p>
+            </aside>
+          ) : null}
           {toc.length >= 4 ? (
             <nav aria-labelledby="toc" className="rounded-2xl bg-[#f5f8fc] p-6">
               <p id="toc" className="text-sm font-semibold text-slate-900">
@@ -214,10 +253,35 @@ export default async function BlogPostPage({ params }: PageProps<"/resources/blo
                     </a>
                   </li>
                 ))}
+                {post.faq?.length ? (
+                  <li>
+                    <a href="#faq" className="text-slate-600 hover:text-primary">
+                      Frequently asked questions
+                    </a>
+                  </li>
+                ) : null}
               </ol>
             </nav>
           ) : null}
-          {post.blocks.map(renderBlock)}
+          {post.blocks.map((block, i) => (block.type === "download" ? <DownloadCard key={i} post={post} /> : renderBlock(block, i)))}
+
+          {post.faq?.length ? (
+            <section aria-labelledby="faq" className="pt-6">
+              <h2 id="faq" className="scroll-mt-24 font-heading text-[1.65rem] leading-tight font-semibold tracking-[-0.025em] text-slate-950">
+                Frequently asked questions
+              </h2>
+              <div className="mt-5 divide-y divide-slate-200/80 rounded-2xl border border-slate-200/80 bg-white">
+                {post.faq.map((f) => (
+                  <div key={f.q} className="p-5">
+                    <h3 className="font-heading text-[17px] font-semibold text-slate-900">{f.q}</h3>
+                    <p className="mt-2 text-[15px] leading-relaxed text-slate-600">
+                      <Inline text={f.a} />
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          ) : null}
 
           {specialtyLinks.length ? (
             <section aria-labelledby="by-specialty" className="mt-10 border-t border-slate-200 pt-8">

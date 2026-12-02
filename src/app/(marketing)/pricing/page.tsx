@@ -9,8 +9,9 @@ import { routes, siteConfig } from "@/config/site";
 import { jsonLd, pricingStructuredData } from "@/lib/seo";
 
 const pro = getPlan();
-const TITLE = `Pricing — $${pro.monthly}/month per location, everything included`;
-const DESCRIPTION = `Simple per-location pricing for OSHA HazCom compliance. ${siteConfig.trialDays}-day free trial. Save ${ANNUAL_DISCOUNT_PERCENT}% with annual billing.`;
+// Short enough to show in full in Google with the " · HazLedger" suffix.
+const TITLE = `SDS Software Pricing: $${pro.monthly}/mo per Location`;
+const DESCRIPTION = `SDS management and OSHA HazCom compliance for one flat price: $${pro.monthly}/month per location, unlimited SDSs, every feature. ${siteConfig.trialDays}-day free trial, ${ANNUAL_DISCOUNT_PERCENT}% off annually.`;
 
 export const metadata: Metadata = {
   title: TITLE,

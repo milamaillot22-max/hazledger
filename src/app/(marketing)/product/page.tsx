@@ -16,14 +16,15 @@ import { routes, siteConfig } from "@/config/site";
 import { jsonLd, productStructuredData } from "@/lib/seo";
 import { PageBackdrop } from "@/components/marketing/page-backdrop";
 
+const TITLE = "AI SDS Management Software for Clinics";
 const DESCRIPTION =
   "How HazLedger works: AI extraction of Safety Data Sheets, human review with CAS validation, a login-free team QR poster, and US-hosted, encrypted storage.";
 
 export const metadata: Metadata = {
-  title: "AI SDS Management Software for Clinics",
+  title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: routes.product },
-  openGraph: { url: routes.product, title: `Product | ${siteConfig.name}`, description: DESCRIPTION, siteName: siteConfig.name, type: "website" },
+  openGraph: { url: routes.product, title: `${TITLE} | ${siteConfig.name}`, description: DESCRIPTION, siteName: siteConfig.name, type: "website" },
 };
 
 /** Facts only: each line maps to how the system is actually built. */

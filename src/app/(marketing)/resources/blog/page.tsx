@@ -8,15 +8,17 @@ import { FinalCta } from "@/components/marketing/final-cta";
 import { routes, siteConfig } from "@/config/site";
 import { POSTS } from "@/features/blog/posts";
 import { PageBackdrop } from "@/components/marketing/page-backdrop";
+import { blogIndexStructuredData, jsonLd } from "@/lib/seo";
 
+const TITLE = "OSHA HazCom Guides & Templates for Clinics";
 const DESCRIPTION =
-  "Practical guidance on OSHA Hazard Communication for dental, veterinary and medical practices: HazCom 2024 deadlines, inspection checklists and 2026 penalties.";
+  "Practical, sourced guides on OSHA Hazard Communication for medical, veterinary and dental practices: SDS rules, labels, written programs, logs and templates.";
 
 export const metadata: Metadata = {
-  title: "OSHA HazCom Guides for Healthcare Practices",
+  title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: routes.blog },
-  openGraph: { url: routes.blog, title: `Blog | ${siteConfig.name}`, description: DESCRIPTION, siteName: siteConfig.name, type: "website" },
+  openGraph: { url: routes.blog, title: `${TITLE} | ${siteConfig.name}`, description: DESCRIPTION, siteName: siteConfig.name, type: "website" },
 };
 
 function formatPostDate(iso: string) {
@@ -27,6 +29,9 @@ export default function BlogIndexPage() {
   const [featured, ...rest] = POSTS;
   return (
     <>
+      {blogIndexStructuredData(POSTS, DESCRIPTION).map((d, i) => (
+        <script key={i} type="application/ld+json" dangerouslySetInnerHTML={jsonLd(d)} />
+      ))}
       <section className="relative overflow-hidden bg-white">
         <PageBackdrop />
         <div className="relative mx-auto max-w-6xl px-4 pt-16 pb-16 sm:px-6 sm:pt-20">

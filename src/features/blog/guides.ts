@@ -46,6 +46,24 @@ export const GUIDES: Post[] = [
       "secondary-container-labeling-clinics",
       "osha-hazcom-inspection-checklist",
     ],
+    faq: [
+      {
+        q: "Does OSHA's Hazard Communication Standard apply to small medical, dental and vet practices?",
+        a: "Yes. 29 CFR 1910.1200 applies to every employer whose employees may be exposed to hazardous chemicals. There is no exemption based on the number of employees, and State Plan states can add stricter rules.",
+      },
+      {
+        q: "What are the five requirements of OSHA HazCom?",
+        a: "A written hazard communication program with a chemical list, labels on every container, a Safety Data Sheet for every hazardous chemical, ready access to those SDSs on every shift, and employee training at hire and when a new hazard is introduced.",
+      },
+      {
+        q: "Do Safety Data Sheets expire?",
+        a: "No. OSHA sets no expiration date, but manufacturers must revise an SDS within three months of learning significant new hazard information. Ask your supplier for the current version when yours is several years old.",
+      },
+      {
+        q: "Are medications covered by HazCom?",
+        a: "Drugs in solid, final form for direct administration to the patient, such as tablets, are exempt. Other drug forms and anything that can create an exposure, such as hazardous drugs being compounded, may be covered.",
+      },
+    ],
     blocks: [
       {
         type: "p",
@@ -165,6 +183,20 @@ export const GUIDES: Post[] = [
     keywords: ["digital SDS binder", "electronic SDS OSHA", "SDS binder requirements", "is electronic SDS access OSHA compliant", "SDS QR code"],
     specialties: ["dental", "veterinary", "medical"],
     related: [PILLAR_SLUG, "written-hazard-communication-program-clinic", "osha-hazcom-inspection-checklist"],
+    faq: [
+      {
+        q: "Can Safety Data Sheets be kept electronically instead of in a binder?",
+        a: "Yes. 1910.1200(g)(8) allows electronic access and other alternatives to paper as long as they create no barriers to immediate employee access in the work area, on every shift.",
+      },
+      {
+        q: "Is an SDS QR code poster OSHA compliant?",
+        a: "It can be. A QR code that opens your practice's current SDS library on any phone, without a login, meets the \"no barriers\" test if staff know how to use it and a backup exists for outages.",
+      },
+      {
+        q: "Do I still need a paper backup?",
+        a: "You need a backup for foreseeable failures such as a power or network outage. A printed index with supplier phone numbers, or printed SDSs for the highest-hazard products, is a common approach.",
+      },
+    ],
     blocks: [
       {
         type: "p",
@@ -228,6 +260,22 @@ export const GUIDES: Post[] = [
     keywords: ["secondary container labeling OSHA", "workplace labels HazCom", "spray bottle label OSHA", "1910.1200(f)(6)", "secondary container label requirements"],
     specialties: ["dental", "veterinary", "medical"],
     related: [PILLAR_SLUG, "written-hazard-communication-program-clinic", "osha-hazcom-inspection-checklist"],
+    summary:
+      "Under OSHA 1910.1200(f)(6), every workplace container of a hazardous chemical needs a label, including a disinfectant decanted into a spray bottle or a soaking tray. The label must show at least the product identifier and the hazards, in full or through a system staff are trained on. The only exemption is a portable container filled for the immediate use of the person who filled it.",
+    faq: [
+      {
+        q: "Does a spray bottle of diluted disinfectant need a label?",
+        a: "Yes, unless the person who filled it uses it all immediately. If it is left for the next shift or used by someone else, it needs the product identifier and hazard information.",
+      },
+      {
+        q: "What must a secondary container label say?",
+        a: "Either the full manufacturer label information, or the product identifier plus words, pictograms or symbols that convey the hazards, with the SDS immediately available for details.",
+      },
+      {
+        q: "Can we use NFPA or HMIS labels on secondary containers?",
+        a: "Yes, as an alternative system under (f)(6)(ii), as long as employees are trained on what the ratings mean and the SDS is available.",
+      },
+    ],
     blocks: [
       {
         type: "p",
@@ -286,6 +334,22 @@ export const GUIDES: Post[] = [
     keywords: ["written hazard communication program template", "HazCom program for medical office", "written HazCom program clinic", "hazard communication plan template", "1910.1200(e)(1)"],
     specialties: ["dental", "veterinary", "medical"],
     related: [PILLAR_SLUG, "secondary-container-labeling-clinics", "digital-sds-binder-osha-electronic-access"],
+    summary:
+      "A written hazard communication program is a short document, required by 1910.1200(e)(1), that explains how your practice handles labels, Safety Data Sheets and training, and lists every hazardous chemical on site by the name on its SDS. It must be kept at each location and shown to employees or OSHA on request.",
+    faq: [
+      {
+        q: "Does every clinic need a written hazard communication program?",
+        a: "Yes, every workplace where employees can be exposed to hazardous chemicals. It is usually the first document an inspector asks for.",
+      },
+      {
+        q: "What must be in a written HazCom program?",
+        a: "How you meet the labeling, SDS and training requirements, a list of the hazardous chemicals present by product identifier, how employees are informed about non-routine tasks, and, in shared buildings, how you exchange information with other employers.",
+      },
+      {
+        q: "How often should the written program be updated?",
+        a: "Whenever the chemical list changes, and reviewed at least once a year as good practice. A list that no longer matches your shelves is the most common finding.",
+      },
+    ],
     blocks: [
       {
         type: "p",
@@ -331,23 +395,73 @@ export const GUIDES: Post[] = [
   },
   {
     slug: "waste-anesthetic-gases-veterinary-osha",
-    seoTitle: "Waste Anesthetic Gases in Vet Practices: OSHA Guide",
-    metaDescription: "There is no OSHA limit for isoflurane, but vet practices still owe hazard communication and exposure control. Guidelines, scavenging and leak checks.",
-    title: "Waste anesthetic gases in veterinary practices: isoflurane, sevoflurane and OSHA",
+    seoTitle: "Waste Anesthetic Gases (WAG): OSHA Guide for Vet Clinics",
+    metaDescription: "What waste anesthetic gases are, NIOSH limits, OSHA's guidelines and the controls vet practices need: scavenging, leak checks, monitoring and SDSs.",
+    title: "Waste anesthetic gases (WAG) in veterinary practices: isoflurane, sevoflurane and OSHA",
     description:
-      "There is no OSHA exposure limit for isoflurane, but vet practices are still responsible for hazard communication and for controlling exposure. Exposure guidelines, controls and what your SDS library needs.",
+      "What waste anesthetic gases are, where they come from in a vet clinic, the exposure limits that apply, and the controls OSHA expects: scavenging, daily leak checks, monitoring, training and an SDS for every agent.",
     category: "Regulation",
     publishedAt: "2026-11-28",
-    readingMinutes: 6,
+    updatedAt: "2026-12-02",
+    readingMinutes: 8,
     cover: vetUltrasound,
     coverAlt: "Veterinary team examining a dog with ultrasound",
-    keywords: ["waste anesthetic gas veterinary", "isoflurane exposure OSHA", "veterinary OSHA compliance", "anesthetic gas scavenging veterinary", "sevoflurane SDS"],
+    keywords: [
+      "waste anesthetic gases",
+      "waste anesthetic gas veterinary",
+      "WAG exposure",
+      "isoflurane exposure OSHA",
+      "waste anesthetic gas monitoring",
+      "anesthetic gas scavenging veterinary",
+      "veterinary OSHA compliance",
+    ],
     specialties: ["veterinary"],
     related: [PILLAR_SLUG, "secondary-container-labeling-clinics", "formaldehyde-formalin-clinics-osha"],
+    summary:
+      "Waste anesthetic gases (WAG) are the small amounts of inhaled anesthetic, such as isoflurane, sevoflurane or nitrous oxide, that escape into the room during and after anesthesia. OSHA has no exposure limit for them, but NIOSH recommends a 2 ppm ceiling for halogenated agents and 25 ppm for nitrous oxide, and OSHA expects veterinary practices to control exposure with scavenging, daily leak checks and training, and to keep an SDS for each agent.",
+    faq: [
+      {
+        q: "What are waste anesthetic gases?",
+        a: "Small amounts of inhaled anesthetic agents, such as isoflurane, sevoflurane, desflurane and nitrous oxide, that leak from the patient's breathing circuit, masks or induction chambers into the surrounding room, or are exhaled by patients in recovery.",
+      },
+      {
+        q: "Is there an OSHA exposure limit for isoflurane or sevoflurane?",
+        a: "No. OSHA has no permissible exposure limit for halogenated anesthetic agents. NIOSH recommends a ceiling of 2 ppm over a sampling period of up to one hour, and OSHA's anesthetic gas guidelines describe the controls it considers good practice.",
+      },
+      {
+        q: "Do veterinary clinics have to monitor waste anesthetic gas?",
+        a: "No OSHA standard requires a set monitoring schedule, but OSHA's guidelines recommend periodic air monitoring in the breathing zone of the most exposed staff. Passive badges worn for a procedure or a shift are the usual method, repeated after equipment or workflow changes.",
+      },
+      {
+        q: "Is a scavenging system required in a vet clinic?",
+        a: "OSHA's guidelines call scavenging the first line of defense and the most effective control. Under the General Duty Clause, an employer that leaves a recognized hazard uncontrolled can still be cited, so an active or passive scavenging system that is checked regularly is the expected baseline.",
+      },
+      {
+        q: "What does HazCom require for anesthetic gases?",
+        a: "A current Safety Data Sheet for every agent you stock, labels on vaporizers' bottles and any secondary containers, and training for staff who use the agents or work where they are used.",
+      },
+    ],
     blocks: [
       {
         type: "p",
         text: "Inhaled anesthetics such as isoflurane and sevoflurane are used in veterinary practices every day, and waste anesthetic gas (WAG) escapes from masks, induction chambers, leaky circuits and recovering patients. OSHA has no permissible exposure limit (PEL) for these agents, but that does not leave practices without obligations.",
+      },
+      { type: "h2", text: "Where WAG comes from in a vet clinic" },
+      {
+        type: "ul",
+        items: [
+          "Mask induction and induction chambers, which use high fresh-gas flows and leak when opened.",
+          "Leaks at circuit connections, worn hoses, reservoir bags, and cuffs that are uninflated or undersized.",
+          "Filling vaporizers, especially without a keyed filler, and liquid spills.",
+          "Vaporizers or flowmeters left on between patients, and breathing bags emptied into the room.",
+          "Patients exhaling anesthetic during recovery, often in a different room from surgery.",
+          "Scavenging systems that are disconnected, saturated (passive charcoal canisters) or not drawing enough.",
+        ],
+      },
+      { type: "h2", text: "Health effects" },
+      {
+        type: "p",
+        text: "OSHA lists short-term effects of WAG exposure such as headache, nausea, dizziness, fatigue, irritability and problems with judgment and coordination. Longer-term exposure has been studied for links to reproductive harm and liver and kidney disease. Because the evidence is not settled, OSHA and NIOSH recommend keeping exposure as low as practical rather than relying on a safe threshold.",
       },
       { type: "h2", text: "What applies" },
       {
@@ -379,6 +493,23 @@ export const GUIDES: Post[] = [
           "Fill vaporizers in a well-ventilated area, clean up liquid spills promptly following the SDS, and monitor air in the breathing zone of the most exposed staff periodically.",
         ],
       },
+      { type: "h2", text: "Monitoring and a daily leak-check log" },
+      {
+        type: "p",
+        text: "Air monitoring tells you whether the controls work. The usual method is a passive dosimeter badge clipped in the breathing zone of the most exposed person, often the technician monitoring anesthesia or recovery, and sent to a lab for analysis. Repeat it after a new machine, a new scavenging setup or a layout change. Day to day, a simple log shows the controls are maintained:",
+      },
+      {
+        type: "table",
+        head: ["Field", "Why it matters"],
+        rows: [
+          ["Date and machine ID", "Ties each check to one anesthesia machine."],
+          ["Low-pressure leak test result", "OSHA's guideline recommends a daily check before use."],
+          ["Scavenging check (active flow, or canister weight for passive)", "A saturated charcoal canister no longer absorbs agent."],
+          ["Hoses, bag and unidirectional valves inspected", "Worn parts are a common leak source."],
+          ["Vaporizer filled (agent, keyed filler used)", "Filling is a peak exposure moment."],
+          ["Initials", "Who did the check."],
+        ],
+      },
       {
         type: "callout",
         title: "Where HazLedger fits",
@@ -388,6 +519,7 @@ export const GUIDES: Post[] = [
     sources: [
       { label: "OSHA — Anesthetic Gases: Guidelines for Workplace Exposures", url: "https://www.osha.gov/waste-anesthetic-gases/workplace-exposures-guidelines" },
       { label: "OSHA — Waste Anesthetic Gases", url: "https://www.osha.gov/waste-anesthetic-gases" },
+      { label: "NIOSH — Waste Anesthetic Gases: Occupational Hazards in Hospitals", url: "https://www.cdc.gov/niosh/docs/2007-151/default.html" },
       HCS,
     ],
   },
@@ -406,6 +538,26 @@ export const GUIDES: Post[] = [
     keywords: ["formaldehyde OSHA standard clinic", "formalin OSHA requirements", "1910.1048 formaldehyde", "formalin biopsy jar safety", "formaldehyde training annual OSHA"],
     specialties: ["medical", "veterinary", "dental"],
     related: [PILLAR_SLUG, "secondary-container-labeling-clinics", "high-level-disinfection-log-sheet"],
+    summary:
+      "Yes, formalin brings OSHA's formaldehyde standard (29 CFR 1910.1048) into any clinic that uses it. The limits are 0.75 ppm over 8 hours and 2 ppm over 15 minutes, with a 0.5 ppm action level. Practices must assess exposure, provide an eyewash where solutions of 0.1% or more can splash the eyes, and train exposed staff at least once a year.",
+    faq: [
+      {
+        q: "Is 10% formalin covered by OSHA's formaldehyde standard?",
+        a: "Yes. 10% neutral buffered formalin is a formaldehyde solution, and 29 CFR 1910.1048 covers all occupational exposure to formaldehyde, including formalin.",
+      },
+      {
+        q: "Do we need to monitor formaldehyde in a small clinic?",
+        a: "You must determine whether any employee may be exposed at or above the 0.5 ppm action level or the 2 ppm STEL. Objective data showing exposure stays below both can replace monitoring, which is common when only small, prefilled specimen containers are used.",
+      },
+      {
+        q: "Is annual formaldehyde training required?",
+        a: "Yes, for employees assigned to workplaces with formaldehyde exposure, unless objective data show exposure stays below 0.1 ppm. Training happens at initial assignment, when a new exposure is introduced, and at least annually.",
+      },
+      {
+        q: "Do we need an eyewash station for formalin?",
+        a: "Yes, where employees' eyes may be splashed with solutions containing 0.1% formaldehyde or more, an acceptable eyewash must be in the immediate work area.",
+      },
+    ],
     blocks: [
       {
         type: "p",

@@ -17,7 +17,9 @@ export type Block =
   | { type: "h2"; text: string }
   | { type: "ul"; items: string[] }
   | { type: "callout"; title: string; text: string }
-  | { type: "table"; head: string[]; rows: string[][] };
+  | { type: "table"; head: string[]; rows: string[][] }
+  /** Where the post's `download` card appears in the article. */
+  | { type: "download" };
 
 export type Post = {
   slug: string;
@@ -39,6 +41,15 @@ export type Post = {
   cover: StaticImageData;
   coverAlt: string;
   keywords: string[];
+  /**
+   * Direct, self-contained answer to the search query, shown above the article
+   * (featured snippets and AI answers quote this kind of passage).
+   */
+  summary?: string;
+  /** Visible FAQ at the end of the article, mirrored in FAQPage markup. */
+  faq?: { q: string; a: string }[];
+  /** Free download offered in the article (printable templates). */
+  download?: { href: string; label: string; description: string };
   blocks: Block[];
   sources: { label: string; url: string }[];
 };
@@ -60,6 +71,20 @@ const ARTICLES: Post[] = [
     cover: supplyRoomPhoto,
     coverAlt: "Organized clinic supply room with labeled chemical storage",
     keywords: ["HazCom 2024", "OSHA hazard communication deadline", "HCS 2024 compliance dates", "GHS Revision 7"],
+    faq: [
+      {
+        q: "When is the HazCom 2024 deadline for employers?",
+        a: "For substances, employers had to update workplace labels, the written hazard communication program and training by November 20, 2026. For mixtures, the employer deadline is May 19, 2028. Both dates include the four-month extension OSHA published in January 2026 (91 FR 1695).",
+      },
+      {
+        q: "Do I have to replace every Safety Data Sheet in my practice?",
+        a: "Not all at once. Manufacturers are reissuing SDSs on their own schedule, and most clinic products are mixtures with a later deadline. File each revised SDS as it arrives, and update labels and training when it shows a new hazard.",
+      },
+      {
+        q: "Does HazCom 2024 apply to small dental, vet or medical practices?",
+        a: "Yes. The Hazard Communication Standard has no small-employer exemption. Any practice whose employees can be exposed to hazardous chemicals must comply, and State Plan states may set their own dates.",
+      },
+    ],
     blocks: [
       {
         type: "p",
@@ -134,6 +159,22 @@ const ARTICLES: Post[] = [
     cover: hygienePhoto,
     coverAlt: "Bright dental practice reception with light wood floors",
     keywords: ["OSHA inspection dental office", "HazCom checklist", "SDS requirements clinic", "1910.1200 checklist"],
+    summary:
+      "An OSHA hazard communication review in a clinic checks five things: a written HazCom program with a current chemical list (1910.1200(e)(1)), a label on every container including secondary ones ((f)(6)), a Safety Data Sheet for every hazardous chemical ((g)(1)), access to those SDSs in the work area on every shift ((g)(8)), and documented employee training ((h)(1)).",
+    faq: [
+      {
+        q: "What does OSHA look at first in a HazCom inspection?",
+        a: "Usually the written hazard communication program and its chemical list. The inspector then compares the list with what is on your shelves and asks staff to find specific Safety Data Sheets.",
+      },
+      {
+        q: "Can an OSHA inspector ask my staff to find an SDS?",
+        a: "Yes. Inspectors often ask an employee to open the SDS for a product in their work area. If they cannot do it quickly, on their own shift, access is not \"ready\" under 1910.1200(g)(8).",
+      },
+      {
+        q: "How often should a clinic audit its hazard communication program?",
+        a: "OSHA sets no audit frequency, but reviewing the program at least once a year, and whenever you add a product, keeps the chemical list, labels and training in step with what you actually use.",
+      },
+    ],
     blocks: [
       {
         type: "p",
@@ -201,6 +242,22 @@ const ARTICLES: Post[] = [
     cover: waitingRoomPhoto,
     coverAlt: "Modern clinic waiting room",
     keywords: ["OSHA penalties 2026", "OSHA fine dental office", "HazCom citation cost", "OSHA small business penalty reduction"],
+    summary:
+      "In 2026 the maximum OSHA penalty is $16,550 per serious or other-than-serious violation and $165,514 per willful or repeated violation; OSHA made no inflation adjustment this year. Practices with 1 to 25 employees can receive up to a 70% size reduction, so a single serious HazCom citation at maximum gravity comes to about $4,965, and each missing requirement can be cited separately.",
+    faq: [
+      {
+        q: "What is the maximum OSHA fine in 2026?",
+        a: "$16,550 per serious or other-than-serious violation, $16,550 per day for failure to abate, and $165,514 per willful or repeated violation. OSHA confirmed in May 2026 that the 2025 maximums stay in effect.",
+      },
+      {
+        q: "Do small practices pay less?",
+        a: "Usually. OSHA's Field Operations Manual allows a size reduction of up to 70% for employers with 1 to 25 employees, 30% for 26 to 100 and 10% for 101 to 250, counted across all US locations.",
+      },
+      {
+        q: "Can one inspection lead to several HazCom penalties?",
+        a: "Yes. Missing SDSs, unlabeled secondary containers, no written program and undocumented training are separate requirements, and each can be cited and penalized on its own.",
+      },
+    ],
     blocks: [
       {
         type: "p",
@@ -243,13 +300,14 @@ const ARTICLES: Post[] = [
   },
   {
     slug: "high-level-disinfection-log-sheet",
-    seoTitle: "High-Level Disinfection Log Sheet (Free Template)",
-    metaDescription: "A printable high-level disinfection log for glutaraldehyde and OPA: what to record each cycle, how often to test the solution, and the SDS staff need.",
+    seoTitle: "High-Level Disinfection Log Sheet: Free Printable PDF",
+    metaDescription: "Free printable high-level disinfection log sheet (PDF) for glutaraldehyde and OPA: what to record each cycle, MEC test strips, reuse life and the SDS.",
     title: "High-level disinfection log sheet: free template and what to record",
     description:
       "A printable high-level disinfection (HLD) log for glutaraldehyde and OPA soaks: the fields to record on every cycle, how often to test the solution, and the safety data your staff need nearby.",
     category: "Templates",
     publishedAt: "2026-11-28",
+    updatedAt: "2026-12-02",
     specialties: ["medical", "veterinary", "dental"],
     related: ["osha-hazard-communication-guide-healthcare", "formaldehyde-formalin-clinics-osha", "secondary-container-labeling-clinics"],
     readingMinutes: 6,
@@ -257,10 +315,39 @@ const ARTICLES: Post[] = [
     coverAlt: "Clean, modern dental operatory with instruments ready for reprocessing",
     keywords: [
       "high level disinfection log sheet",
+      "high level disinfection log",
       "HLD log template",
       "glutaraldehyde log sheet",
       "OPA test strip log",
       "minimum effective concentration log",
+      "endoscope reprocessing log",
+    ],
+    download: {
+      href: "/templates/high-level-disinfection-log-sheet.pdf",
+      label: "Free high-level disinfection log sheet (PDF)",
+      description: "Landscape, US Letter, 15 rows with every field in the table below, plus space for your product's MEC, contact time and reuse life.",
+    },
+    faq: [
+      {
+        q: "What is a high-level disinfection log?",
+        a: "A dated record, kept at the reprocessing station, of every test of a liquid high-level disinfectant and every device it reprocesses: product and lot, test strip result against the minimum effective concentration (MEC), temperature, contact time, device ID and the person who did it.",
+      },
+      {
+        q: "How often do you test glutaraldehyde or OPA with test strips?",
+        a: "At least daily, before the solution is used, and more often if the product label requires it (some labels say before each use). The CDC guideline asks facilities to record every result.",
+      },
+      {
+        q: "What do you do when the test strip fails?",
+        a: "Discard the solution, record the failure on the log, and prepare fresh solution before reprocessing anything else. Follow your facility's policy for devices soaked since the last passing test.",
+      },
+      {
+        q: "How long should we keep high-level disinfection logs?",
+        a: "No federal rule sets one retention period for HLD logs. Follow your state rules, your accreditor and your own policy; many facilities keep them for several years so a device can be traced if a patient issue comes up.",
+      },
+      {
+        q: "Do high-level disinfectants need a Safety Data Sheet?",
+        a: "Yes. Glutaraldehyde and OPA are hazardous chemicals under OSHA's Hazard Communication Standard, so each product needs a current SDS within reach of the soaking station, and staff must be trained on its hazards.",
+      },
     ],
     blocks: [
       {
@@ -299,11 +386,39 @@ const ARTICLES: Post[] = [
           ["Staff initials", "Who tested, who reprocessed."],
         ],
       },
+      { type: "h2", text: "Glutaraldehyde vs OPA: typical values to check against your label" },
+      {
+        type: "p",
+        text: "Your log only proves something if it matches the product in the tray. The figures below are the typical ranges in the CDC's comparison of high-level disinfectants. The FDA-cleared label of the exact product you use always wins: copy its MEC, contact time, temperature and reuse life onto the top of your log.",
+      },
+      {
+        type: "table",
+        head: ["", "Glutaraldehyde (≥2%)", "Ortho-phthalaldehyde (OPA, 0.55%)"],
+        rows: [
+          ["High-level disinfection claim", "20–90 min at 20–25 °C, depending on the product", "12 min at 20 °C (shorter at higher temperature in an AER, per label)"],
+          ["Reuse life", "14–30 days, depending on the product", "14 days"],
+          ["Minimum effective concentration (MEC)", "Typically 1.0–1.5%, set by the product", "0.3%"],
+          ["Test", "Glutaraldehyde test strip for that product", "OPA test strip for that product"],
+          ["Main hazards on the SDS", "Respiratory and skin sensitizer, eye and skin irritant", "Eye and skin irritant, may stain skin; possible sensitizer"],
+        ],
+      },
+      { type: "h2", text: "How to fill in the log, step by step" },
+      {
+        type: "ul",
+        items: [
+          "When you open or activate a new container, write the product, lot number, date opened and the discard date from the label's reuse life on a new line.",
+          "Before the first use of the day, check the test strip's expiry date, test the solution and record pass or fail with your initials. If it fails, discard the solution and write that down too.",
+          "For each soak, note the solution temperature, the start and end time of immersion and the device or scope ID.",
+          "For endoscopes, add the patient or procedure reference so the cycle can be traced later.",
+          "At the end of the reuse life, discard the solution even if it still passes, and start a new line with the next container.",
+        ],
+      },
       { type: "h2", text: "Printable template" },
       {
         type: "p",
-        text: "Copy this layout into your word processor or spreadsheet, print it landscape, and keep it on a clipboard beside the soaking station. One row per test or cycle.",
+        text: "Download the free PDF below, or copy this layout into your word processor or spreadsheet. Print it landscape and keep it on a clipboard beside the soaking station. One row per test or cycle.",
       },
+      { type: "download" },
       {
         type: "table",
         head: ["Date / time", "Product & lot", "Opened / discard by", "Strip lot", "MEC", "Temp", "Soak start–end", "Device ID", "Patient / procedure", "Initials"],
