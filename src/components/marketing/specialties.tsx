@@ -59,6 +59,14 @@ export function Specialties() {
           );
         })}
       </div>
+      <p className="mx-auto mt-10 max-w-3xl text-center text-[15px] leading-relaxed text-slate-600">
+        Also built for dermatology, podiatry, OB-GYN, med spas, urgent care, physical therapy, chiropractic, optometry,
+        equine and mobile vets, pediatric dentistry, orthodontics, oral surgery and every other practice covered by OSHA
+        HazCom.{" "}
+        <Link href={routes.solutions} className="font-semibold text-primary hover:underline">
+          See all specialties
+        </Link>
+      </p>
     </section>
   );
 }

@@ -30,6 +30,9 @@ export type Solution = {
   chemicalsIntro: string;
   chemicals: { name: string; note: string }[];
   rooms: string[];
+  /** Specialties within the sector, each with what it typically stocks. */
+  specialtiesIntro: string;
+  specialties: { name: string; note: string }[];
   faq: { q: string; a: string }[];
   /** ISO date of the last content review (sitemap lastModified). */
   updatedAt: string;
@@ -50,6 +53,10 @@ export const SOLUTIONS: Solution[] = [
       "physician office lab SDS",
       "healthcare hazard communication software",
       "SDS management for clinics",
+      "dermatology OSHA compliance",
+      "podiatry OSHA requirements",
+      "med spa OSHA compliance",
+      "urgent care OSHA compliance",
     ],
     eyebrow: "For medical clinics & surgery centers",
     title: "Hazard communication for clinics, labs",
@@ -84,6 +91,18 @@ export const SOLUTIONS: Solution[] = [
       { name: "Alcohol-based hand rubs", note: "Flammable — storage quantities matter." },
     ],
     rooms: ["Procedure rooms", "Laboratory", "Sterile processing", "Storage"],
+    specialtiesIntro: "Every medical specialty, not just general practice",
+    specialties: [
+      { name: "Primary care & family medicine", note: "Surface disinfectants, point-of-care test reagents, alcohol-based hand rubs." },
+      { name: "Urgent care", note: "Disinfectants, oxygen cylinders, wound-care antiseptics, every shift covered." },
+      { name: "Dermatology", note: "Liquid nitrogen, formalin for biopsies, trichloroacetic acid and other peel agents." },
+      { name: "Med spas & plastic surgery", note: "Chemical peel acids (glycolic, TCA), skin prep solvents, disinfectants." },
+      { name: "Podiatry", note: "Phenol for nail procedures, liquid nitrogen, formalin specimen jars." },
+      { name: "OB-GYN", note: "Acetic acid, Lugol's iodine, formalin and cryotherapy gases." },
+      { name: "Ophthalmology & optometry", note: "Disinfectants for tonometer tips and instruments, lab solvents." },
+      { name: "Orthopedics, physical therapy & chiropractic", note: "Cold sprays and other flammable aerosols, casting materials, disinfectants." },
+      { name: "Ambulatory surgery centers & endoscopy", note: "Glutaraldehyde, OPA and peracetic acid for reprocessing, sterilants, formalin." },
+    ],
     faq: [
       {
         q: "Which OSHA standard covers chemicals in a medical clinic?",
@@ -100,6 +119,10 @@ export const SOLUTIONS: Solution[] = [
       {
         q: "Is our data secure?",
         a: "Files are stored privately per clinic, encrypted in transit and at rest, and only confirmed SDSs are visible on the staff view.",
+      },
+      {
+        q: "Does HazLedger work for dermatology, podiatry, OB-GYN, med spas or urgent care?",
+        a: "Yes. Any practice whose employees handle hazardous chemicals is covered by OSHA's Hazard Communication Standard, whatever the specialty. HazLedger reads the SDS for whatever you stock, from liquid nitrogen and phenol to peel acids and sterilants, and each location gets its own library and QR poster.",
       },
       {
         q: "Does a medical office need Safety Data Sheets?",
@@ -126,6 +149,9 @@ export const SOLUTIONS: Solution[] = [
       "vet clinic hazard communication",
       "isoflurane SDS",
       "veterinary chemical safety",
+      "equine practice OSHA",
+      "large animal vet OSHA compliance",
+      "mobile veterinary SDS",
     ],
     eyebrow: "For veterinary practices",
     title: "Chemical safety for veterinary teams,",
@@ -160,6 +186,15 @@ export const SOLUTIONS: Solution[] = [
       { name: "In-house lab reagents & stains", note: "Often methanol-based and flammable." },
     ],
     rooms: ["Surgery suite", "Treatment area", "In-house lab", "Kennels & runs"],
+    specialtiesIntro: "Every kind of veterinary practice",
+    specialties: [
+      { name: "Small-animal & companion practices", note: "Isoflurane, oxygen, kennel disinfectants, in-house lab stains." },
+      { name: "Emergency & specialty hospitals", note: "Anesthetic agents, compressed gases, round-the-clock shifts that all need access." },
+      { name: "Large-animal & equine practices", note: "Formalin and copper sulfate for hoof care, barn disinfectants, products in the truck." },
+      { name: "Mobile & ambulatory vets", note: "SDSs for everything in the vehicle, opened from a phone in the field." },
+      { name: "Shelters & rescues", note: "Bleach, accelerated hydrogen peroxide and quats used across kennels and staff shifts." },
+      { name: "Exotics & avian", note: "Isoflurane for induction chambers, disinfectants safe for each species." },
+    ],
     faq: [
       {
         q: "Does OSHA HazCom apply to veterinary clinics?",
@@ -176,6 +211,10 @@ export const SOLUTIONS: Solution[] = [
       {
         q: "What if we only have the label, not the SDS?",
         a: "Scan the label to capture the hazards immediately. HazLedger flags the record so you can request the full 16-section SDS from the manufacturer.",
+      },
+      {
+        q: "Does it work for large-animal, equine and mobile practices?",
+        a: "Yes. The library lives online, so a vet working from a truck or a barn opens any SDS from a phone. Hoof-care products, barn disinfectants and the gases you carry are covered like anything else in the clinic.",
       },
       {
         q: "Is there an OSHA exposure limit for isoflurane?",
@@ -198,6 +237,9 @@ export const SOLUTIONS: Solution[] = [
       "dental hazard communication",
       "OSHA HazCom dental office",
       "dental safety data sheets",
+      "pediatric dental OSHA compliance",
+      "oral surgery OSHA compliance",
+      "orthodontic office OSHA",
     ],
     eyebrow: "For dental practices",
     title: "OSHA HazCom for dental practices,",
@@ -237,6 +279,15 @@ export const SOLUTIONS: Solution[] = [
       { name: "X-ray developer & fixer", note: "For practices still processing film." },
     ],
     rooms: ["Operatories", "Sterilization area", "Lab", "Supply closet"],
+    specialtiesIntro: "Every dental specialty",
+    specialties: [
+      { name: "General & family dentistry", note: "Etchants, bonding agents, amalgam, surface disinfectants." },
+      { name: "Pediatric dentistry", note: "Nitrous oxide, silver diamine fluoride, fluoride varnish, sealant etchants." },
+      { name: "Orthodontics", note: "Acid etchants, bonding adhesives, acrylic monomer liquids." },
+      { name: "Oral & maxillofacial surgery", note: "Oxygen and nitrous oxide, formalin for biopsies, sterilants." },
+      { name: "Endodontics & periodontics", note: "Sodium hypochlorite, EDTA, chlorhexidine irrigants." },
+      { name: "In-house dental labs", note: "Methyl methacrylate monomer, investment materials containing silica, gypsum." },
+    ],
     faq: [
       {
         q: "Does OSHA's Hazard Communication Standard apply to dental offices?",
@@ -245,6 +296,10 @@ export const SOLUTIONS: Solution[] = [
       {
         q: "Can our SDSs be digital instead of a binder?",
         a: "Yes. 29 CFR 1910.1200(g)(8) allows electronic access as long as it creates no barriers to immediate employee access in each workplace. A QR code in each operatory with no login required is built for exactly that.",
+      },
+      {
+        q: "Does HazLedger work for pediatric dentists, orthodontists and oral surgeons?",
+        a: "Yes. Every dental specialty is covered by OSHA HazCom. HazLedger reads the SDSs for nitrous oxide, silver diamine fluoride, etchants, irrigants and lab materials, so each office has its own current library and QR poster.",
       },
       {
         q: "Do we need SDSs for local anesthetics?",
