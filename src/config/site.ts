@@ -70,7 +70,12 @@ export const siteConfig = {
    * Product Hunt…). Added to the Organization markup as `sameAs` so Google and
    * AI assistants connect them to this site. Add each URL once the profile exists.
    */
-  sameAs: [] as string[],
+  sameAs: ["https://www.g2.com/products/hazledger/reviews"] as string[],
+  /**
+   * Other ways people type the brand. Sent as `alternateName` so Google ties them
+   * to this site (and stops treating "hazledger" as a typo of a similar name).
+   */
+  alternateNames: ["Haz Ledger", "GetHazLedger", "gethazledger.com"],
   /** Turn on once the Google provider is enabled in Supabase Auth (Authentication → Providers). */
   googleSignIn: false as boolean,
 } as const;
