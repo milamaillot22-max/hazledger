@@ -101,8 +101,16 @@ export const SOLUTIONS: Solution[] = [
         q: "Is our data secure?",
         a: "Files are stored privately per clinic, encrypted in transit and at rest, and only confirmed SDSs are visible on the staff view.",
       },
+      {
+        q: "Does a medical office need Safety Data Sheets?",
+        a: "Yes. Any medical office whose employees can be exposed to hazardous chemicals, such as disinfectants, sterilants, formalin or lab reagents, must keep a Safety Data Sheet for each one and make it readily accessible in the work area on every shift (29 CFR 1910.1200(g)). Drugs in solid, final form for direct administration to patients are exempt.",
+      },
+      {
+        q: "Do we need a log for high-level disinfection?",
+        a: "The CDC guideline asks facilities to test liquid high-level disinfectants at least daily, record the results and keep a log for each reprocessed endoscope. Our free high-level disinfection log sheet lists the fields to record and can be printed today.",
+      },
     ],
-    updatedAt: "2026-11-11",
+    updatedAt: "2026-12-02",
   },
   {
     slug: "veterinary-safety",
@@ -169,8 +177,12 @@ export const SOLUTIONS: Solution[] = [
         q: "What if we only have the label, not the SDS?",
         a: "Scan the label to capture the hazards immediately. HazLedger flags the record so you can request the full 16-section SDS from the manufacturer.",
       },
+      {
+        q: "Is there an OSHA exposure limit for isoflurane?",
+        a: "No. OSHA has no permissible exposure limit for isoflurane or sevoflurane. NIOSH recommends a 2 ppm ceiling for halogenated anesthetic agents, and OSHA's anesthetic gas guidelines describe scavenging, daily leak checks and other controls that apply to veterinary clinics.",
+      },
     ],
-    updatedAt: "2026-11-11",
+    updatedAt: "2026-12-02",
   },
   {
     slug: "dental-compliance",
@@ -243,7 +255,7 @@ export const SOLUTIONS: Solution[] = [
         a: "Most of the work is scanning what's on your shelves. Each SDS takes about 30 seconds to extract and a quick review to confirm; your team QR poster is ready to print the moment your clinic is created.",
       },
     ],
-    updatedAt: "2026-11-11",
+    updatedAt: "2026-12-02",
   },
 ];
 

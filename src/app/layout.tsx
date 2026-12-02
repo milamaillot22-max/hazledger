@@ -28,11 +28,17 @@ export const metadata: Metadata = {
     title: `${siteConfig.name} — ${siteConfig.tagline}`,
     description: siteConfig.description,
   },
-  twitter: {
-    card: "summary_large_image",
-    title: `${siteConfig.name} — ${siteConfig.tagline}`,
-    description: siteConfig.description,
+  // Card type only: X falls back to each page's og:title / og:description. Setting
+  // a title here made every page share the home page's title on X and LinkedIn.
+  twitter: { card: "summary_large_image" },
+  // Let Google (and AI Overviews) show full snippets and large image previews.
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-snippet": -1, "max-image-preview": "large", "max-video-preview": -1 },
   },
+  applicationName: siteConfig.name,
+  category: "Business software",
 };
 
 export const viewport: Viewport = {

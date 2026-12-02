@@ -5,28 +5,38 @@ import { POSTS } from "@/features/blog/posts";
 import { SOLUTIONS } from "@/features/solutions/data";
 import { absoluteUrl } from "@/lib/seo";
 
+/**
+ * Last substantive change to the static marketing pages. Google only trusts
+ * <lastmod> when it is accurate: bump it when page content really changes,
+ * not on every deploy.
+ */
+const PAGES_UPDATED = "2026-12-02";
+const LEGAL_UPDATED = "2026-11-13";
+
+const latestPost = POSTS.map((p) => p.updatedAt ?? p.publishedAt).sort().at(-1) ?? PAGES_UPDATED;
+
 /** Public, indexable pages only. App, auth and staff QR views are excluded. */
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
-    { url: absoluteUrl("/"), changeFrequency: "weekly", priority: 1 },
-    { url: absoluteUrl(routes.product), changeFrequency: "monthly", priority: 0.9 },
-    { url: absoluteUrl(routes.pricing), changeFrequency: "monthly", priority: 0.9 },
-    { url: absoluteUrl(routes.solutions), changeFrequency: "monthly", priority: 0.8 },
+    { url: absoluteUrl("/"), lastModified: PAGES_UPDATED, changeFrequency: "weekly", priority: 1 },
+    { url: absoluteUrl(routes.product), lastModified: PAGES_UPDATED, changeFrequency: "monthly", priority: 0.9 },
+    { url: absoluteUrl(routes.pricing), lastModified: PAGES_UPDATED, changeFrequency: "monthly", priority: 0.9 },
+    { url: absoluteUrl(routes.solutions), lastModified: PAGES_UPDATED, changeFrequency: "monthly", priority: 0.8 },
     ...SOLUTIONS.map((s) => ({
       url: absoluteUrl(routes.solution(s.slug)),
       lastModified: s.updatedAt,
       changeFrequency: "monthly" as const,
       priority: 0.9,
     })),
-    { url: absoluteUrl(routes.blog), changeFrequency: "weekly", priority: 0.8 },
-    { url: absoluteUrl(routes.about), changeFrequency: "yearly", priority: 0.4 },
+    { url: absoluteUrl(routes.blog), lastModified: latestPost, changeFrequency: "weekly", priority: 0.8 },
     ...POSTS.map((p) => ({
       url: absoluteUrl(routes.blogPost(p.slug)),
       lastModified: p.updatedAt ?? p.publishedAt,
       changeFrequency: "monthly" as const,
       priority: 0.7,
     })),
-    { url: absoluteUrl(routes.terms), changeFrequency: "yearly", priority: 0.2 },
-    { url: absoluteUrl(routes.privacy), changeFrequency: "yearly", priority: 0.2 },
+    { url: absoluteUrl(routes.about), lastModified: PAGES_UPDATED, changeFrequency: "yearly", priority: 0.4 },
+    { url: absoluteUrl(routes.terms), lastModified: LEGAL_UPDATED, changeFrequency: "yearly", priority: 0.2 },
+    { url: absoluteUrl(routes.privacy), lastModified: LEGAL_UPDATED, changeFrequency: "yearly", priority: 0.2 },
   ];
 }

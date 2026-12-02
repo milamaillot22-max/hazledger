@@ -27,13 +27,69 @@ const FEATURE_LIST = [
  * schema.org SoftwareApplication. Only verifiable facts: no ratings or reviews
  * until real ones exist.
  */
-function softwareApplication({ path, description, audience }: { path: string; description: string; audience?: string }) {
+const ORG_ID = () => absoluteUrl("/#organization");
+const WEBSITE_ID = () => absoluteUrl("/#website");
+const SOFTWARE_ID = () => absoluteUrl(`${routes.product}#software`);
+
+/**
+ * Topics the brand should be associated with (entity clarity for Google's
+ * Knowledge Graph and for AI assistants). Keep to what the site actually covers.
+ */
+const KNOWS_ABOUT = [
+  "OSHA Hazard Communication Standard (29 CFR 1910.1200)",
+  "HazCom 2024",
+  "Safety Data Sheet (SDS) management",
+  "Globally Harmonized System (GHS) labeling",
+  "Secondary container labeling",
+  "Written hazard communication program",
+  "HazCom employee training",
+  "OSHA formaldehyde standard (29 CFR 1910.1048)",
+  "Waste anesthetic gases",
+  "High-level disinfection",
+  "OSHA compliance for dental practices",
+  "OSHA compliance for veterinary practices",
+  "OSHA compliance for medical clinics",
+];
+
+/** The company behind the site. Rendered on every marketing page. */
+export function organizationStructuredData() {
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "@id": ORG_ID(),
+      name: siteConfig.name,
+      url: absoluteUrl("/"),
+      logo: { "@type": "ImageObject", url: absoluteUrl("/icon.svg") },
+      email: siteConfig.contactEmail,
+      description: siteConfig.description,
+      slogan: siteConfig.tagline,
+      areaServed: { "@type": "Country", name: "United States" },
+      knowsAbout: KNOWS_ABOUT,
+      ...(siteConfig.sameAs.length ? { sameAs: siteConfig.sameAs } : {}),
+      contactPoint: { "@type": "ContactPoint", contactType: "sales", email: siteConfig.contactEmail, availableLanguage: "English" },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "@id": WEBSITE_ID(),
+      name: siteConfig.name,
+      url: absoluteUrl("/"),
+      inLanguage: "en-US",
+      publisher: { "@id": ORG_ID() },
+    },
+  ];
+}
+
+function softwareApplication({ description, audience }: { description: string; audience?: string }) {
   return {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
+    "@id": SOFTWARE_ID(),
     name: siteConfig.name,
-    url: absoluteUrl(path),
+    url: absoluteUrl(routes.product),
     description,
+    publisher: { "@id": ORG_ID() },
     applicationCategory: "BusinessApplication",
     applicationSubCategory: "Safety Data Sheet (SDS) management and OSHA HazCom compliance",
     operatingSystem: "Web browser (desktop and mobile)",
@@ -54,7 +110,8 @@ function softwareApplication({ path, description, audience }: { path: string; de
         name: `${p.name} subscription`,
         price: p.monthly.toFixed(2),
         priceCurrency: CURRENCY,
-        url: absoluteUrl(`${routes.signup}?plan=${p.id}`),
+        // The pricing page, not /signup: sign-up is noindex and blocked in robots.txt.
+        url: absoluteUrl(routes.pricing),
         description: `Everything included, per location per month. ${siteConfig.trialDays}-day free trial, cancel anytime.`,
       })),
     },
@@ -90,35 +147,15 @@ export function faqStructuredData(faq: { q: string; a: string }[]) {
 export function solutionStructuredData(s: Solution) {
   const path = routes.solution(s.slug);
   return [
-    softwareApplication({ path, description: s.metaDescription, audience: s.audience }),
+    softwareApplication({ description: s.metaDescription, audience: s.audience }),
     faqPage(s.faq),
     breadcrumbs([{ name: s.name, path }]),
   ];
 }
 
-/** Home: who we are, the site, and the product. */
+/** Home: the product (Organization and WebSite come from the marketing layout). */
 export function homeStructuredData() {
-  const org = {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    "@id": absoluteUrl("/#organization"),
-    name: siteConfig.name,
-    url: absoluteUrl("/"),
-    logo: absoluteUrl("/icon.svg"),
-    email: siteConfig.contactEmail,
-    description: siteConfig.description,
-    areaServed: { "@type": "Country", name: "United States" },
-  };
-  const website = {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    "@id": absoluteUrl("/#website"),
-    name: siteConfig.name,
-    url: absoluteUrl("/"),
-    inLanguage: "en-US",
-    publisher: { "@id": absoluteUrl("/#organization") },
-  };
-  return [org, website, softwareApplication({ path: "/", description: siteConfig.description })];
+  return [softwareApplication({ description: siteConfig.description })];
 }
 
 /** /solutions hub: the three specialty pages as an ItemList. */
@@ -134,12 +171,12 @@ export function solutionsHubStructuredData(items: { name: string; path: string }
 }
 
 export function productStructuredData(description: string) {
-  return [softwareApplication({ path: routes.product, description }), breadcrumbs([{ name: "Product", path: routes.product }])];
+  return [softwareApplication({ description }), breadcrumbs([{ name: "Product", path: routes.product }])];
 }
 
 export function pricingStructuredData(faq: { q: string; a: string }[]) {
   return [
-    softwareApplication({ path: routes.pricing, description: siteConfig.description }),
+    softwareApplication({ description: siteConfig.description }),
     faqPage(faq),
     breadcrumbs([{ name: "Pricing", path: routes.pricing }]),
   ];
@@ -147,26 +184,80 @@ export function pricingStructuredData(faq: { q: string; a: string }[]) {
 
 export function articleStructuredData(post: Post) {
   const path = routes.blogPost(post.slug);
-  return [
+  const data: object[] = [
     {
       "@context": "https://schema.org",
       "@type": "BlogPosting",
-      headline: post.title,
+      "@id": absoluteUrl(`${path}#article`),
+      headline: post.seoTitle ?? post.title,
+      alternativeHeadline: post.title,
       description: post.description,
+      ...(post.summary ? { abstract: post.summary.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1") } : {}),
       datePublished: post.publishedAt,
       dateModified: post.updatedAt ?? post.publishedAt,
       inLanguage: "en-US",
+      articleSection: post.category,
       keywords: post.keywords.join(", "),
-      mainEntityOfPage: absoluteUrl(path),
+      wordCount: wordCount(post),
+      mainEntityOfPage: { "@type": "WebPage", "@id": absoluteUrl(path) },
+      isPartOf: { "@id": WEBSITE_ID() },
       image: absoluteUrl(post.cover.src),
       author: { "@type": "Organization", name: `${siteConfig.name} Editorial`, url: absoluteUrl(`${routes.about}#editorial-policy`) },
-      publisher: { "@id": absoluteUrl("/#organization"), "@type": "Organization", name: siteConfig.name, url: absoluteUrl("/"), logo: { "@type": "ImageObject", url: absoluteUrl("/icon.svg") } },
+      publisher: { "@id": ORG_ID() },
       about: post.specialties.map((s) => ({ "@type": "Thing", name: `${s} practices` })),
-      citation: post.sources.map((s) => s.url),
+      audience: { "@type": "BusinessAudience", audienceType: "Practice managers and safety officers in US healthcare practices" },
+      citation: post.sources.map((s) => ({ "@type": "CreativeWork", name: s.label, url: s.url })),
+      ...(post.download
+        ? { associatedMedia: { "@type": "MediaObject", name: post.download.label, contentUrl: absoluteUrl(post.download.href), encodingFormat: "application/pdf" } }
+        : {}),
     },
     breadcrumbs([
-      { name: "Blog", path: routes.blog },
-      { name: post.title, path },
+      { name: "Resources", path: routes.blog },
+      { name: post.seoTitle ?? post.title, path },
     ]),
+  ];
+  if (post.faq?.length) data.push(faqPage(post.faq.map((f) => ({ q: f.q, a: f.a.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1") }))));
+  return data;
+}
+
+function wordCount(post: Post) {
+  const text = post.blocks
+    .map((b) =>
+      b.type === "ul"
+        ? b.items.join(" ")
+        : b.type === "table"
+          ? [...b.head, ...b.rows.flat()].join(" ")
+          : b.type === "callout"
+            ? `${b.title} ${b.text}`
+            : b.type === "download"
+              ? ""
+              : b.text,
+    )
+    .join(" ");
+  return text.split(/\s+/).filter(Boolean).length;
+}
+
+/** /resources/blog: the guides as a Blog with its posts. */
+export function blogIndexStructuredData(posts: Post[], description: string) {
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "Blog",
+      "@id": absoluteUrl(`${routes.blog}#blog`),
+      name: `${siteConfig.name} OSHA HazCom guides`,
+      description,
+      url: absoluteUrl(routes.blog),
+      inLanguage: "en-US",
+      publisher: { "@id": ORG_ID() },
+      blogPost: posts.map((p) => ({
+        "@type": "BlogPosting",
+        "@id": absoluteUrl(`${routes.blogPost(p.slug)}#article`),
+        headline: p.seoTitle ?? p.title,
+        url: absoluteUrl(routes.blogPost(p.slug)),
+        datePublished: p.publishedAt,
+        dateModified: p.updatedAt ?? p.publishedAt,
+      })),
+    },
+    breadcrumbs([{ name: "Resources", path: routes.blog }]),
   ];
 }
