@@ -116,6 +116,31 @@ export default async function SolutionPage({ params }: PageProps<"/solutions/[sl
         </div>
       </section>
 
+      {/* Specialties within the sector */}
+      <section aria-labelledby="specialties-title" className="band-pearl border-b border-slate-200/70">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+          <Eyebrow>
+            <Building2 className="size-3.5" />
+            Who it&apos;s for
+          </Eyebrow>
+          <h2 id="specialties-title" className="mt-4 max-w-2xl text-3xl leading-tight font-semibold text-slate-900 font-heading tracking-[-0.03em] sm:text-4xl">
+            {s.specialtiesIntro}.
+          </h2>
+          <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-slate-600">
+            OSHA&apos;s Hazard Communication Standard applies to every practice whose employees handle hazardous chemicals,
+            whatever the specialty or size. Here is what each one typically keeps on file.
+          </p>
+          <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {s.specialties.map((sp) => (
+              <li key={sp.name} className="card-soft lift rounded-2xl p-5">
+                <h3 className="text-[15px] font-semibold text-slate-900">{sp.name}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-slate-600">{sp.note}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
       {/* Chemicals */}
       <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
