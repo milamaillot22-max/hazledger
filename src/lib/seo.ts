@@ -59,6 +59,9 @@ export function organizationStructuredData() {
       "@type": "Organization",
       "@id": ORG_ID(),
       name: siteConfig.name,
+      alternateName: siteConfig.alternateNames,
+      disambiguatingDescription:
+        "HazLedger (gethazledger.com) is SDS management and OSHA HazCom compliance software for medical, veterinary and dental practices. Not affiliated with HazardLedger.",
       url: absoluteUrl("/"),
       logo: { "@type": "ImageObject", url: absoluteUrl("/icon.svg") },
       email: siteConfig.contactEmail,
@@ -73,7 +76,9 @@ export function organizationStructuredData() {
       "@context": "https://schema.org",
       "@type": "WebSite",
       "@id": WEBSITE_ID(),
+      // Google's site name in results comes from WebSite `name` / `alternateName` on the home page.
       name: siteConfig.name,
+      alternateName: siteConfig.alternateNames,
       url: absoluteUrl("/"),
       inLanguage: "en-US",
       publisher: { "@id": ORG_ID() },
