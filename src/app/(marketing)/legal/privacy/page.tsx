@@ -50,7 +50,7 @@ const SECTIONS: LegalSection[] = [
       "We rely on a small number of providers who process data on our behalf, under contracts that limit their use of it:",
       [
         "Supabase — database, file storage and sign-in (hosted in the United States, us-east-1).",
-        "Vercel — website and application hosting.",
+        "Vercel — website and application hosting, and anonymous, cookie-free visit statistics (Vercel Web Analytics).",
         "Stripe — payments, invoices and tax calculation.",
         "Anthropic — AI extraction of the SDS documents you choose to scan.",
         "Google — optional sign-in with Google.",
@@ -67,7 +67,7 @@ const SECTIONS: LegalSection[] = [
   {
     title: "Cookies",
     body: [
-      "We use only the cookies needed to keep you signed in and secure. We do not use advertising or cross-site tracking cookies.",
+      "We use only the cookies needed to keep you signed in and secure. We do not use advertising or cross-site tracking cookies. To count visits to our website we use Vercel Web Analytics, which sets no cookies and does not identify individual visitors.",
     ],
   },
   {
