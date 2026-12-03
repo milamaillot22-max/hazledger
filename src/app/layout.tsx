@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { Public_Sans } from "next/font/google";
 
 import { siteConfig } from "@/config/site";
@@ -51,7 +52,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en-US"
       className={`${publicSans.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        {children}
+        {/* Vercel Web Analytics: anonymous, cookie-free visit counts. */}
+        <Analytics />
+      </body>
     </html>
   );
 }
