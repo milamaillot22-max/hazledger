@@ -10,7 +10,7 @@ export async function buildEmergencyGuide(sdsId: string): Promise<"done" | "skip
   if (!admin) return "skipped";
   const { data: doc } = await admin
     .from("sds_documents")
-    .select("id, product_name, signal_word, pictograms, hazard_statements, ppe, sections, status, archived_at, emergency_guide")
+    .select("id, product_name, signal_word, pictograms, hazard_statements, ppe, sections, status, archived_at, emergency_guide, clinics ( country )")
     .eq("id", sdsId)
     .maybeSingle();
   if (!doc || doc.status !== "current" || doc.archived_at || doc.emergency_guide) return "skipped";
@@ -23,7 +23,7 @@ export async function buildEmergencyGuide(sdsId: string): Promise<"done" | "skip
       hazard_statements: doc.hazard_statements,
       ppe: doc.ppe ?? [],
       sections: doc.sections,
-    });
+    }, doc.clinics?.country === "CA" ? "CA" : "US");
     const { error } = await admin
       .from("sds_documents")
       .update({

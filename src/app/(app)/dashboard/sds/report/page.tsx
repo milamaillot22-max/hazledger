@@ -40,6 +40,34 @@ function usDate(iso: string | null) {
   return `${m}/${d}/${y}`;
 }
 
+/** What the report cites, by jurisdiction (checked with the readiness rules). */
+const REPORT_CITES = {
+  US: {
+    badge: "Hazard Communication · 29 CFR 1910.1200",
+    training: "Employee training · 1910.1200(h)",
+    access:
+      "SDSs are available electronically to all employees on every shift via the team QR code posted in each work area, without login (29 CFR 1910.1200(g)(8)).",
+  },
+  ON: {
+    badge: "WHMIS · Ontario · OHSA s. 37–42, O. Reg. 860",
+    training: "Worker instruction and training · OHSA s. 42",
+    access:
+      "SDSs are readily available to workers who may be exposed, electronically through the team QR code posted in each work area, without login (OHSA s. 38(1.1), 38(5)).",
+  },
+  BC: {
+    badge: "WHMIS · British Columbia · OHS Regulation Part 5",
+    training: "Worker education and training · s. 5.6, 5.7",
+    access:
+      "SDSs are readily available to workers who may be exposed, as electronic copies accessible at all times through the team QR code posted in each work area (OHS Regulation s. 5.1, 5.16).",
+  },
+  QC: {
+    badge: "SIMDUT · Québec · RLRQ c S-2.1, r 8.1",
+    training: "Worker training and information · r 8.1, s. 30–32",
+    access:
+      "SDSs are kept at a place known to workers, electronically through the team QR code posted in each work area, and each one opens as a printable document (r 8.1, s. 20).",
+  },
+} as const;
+
 async function Report() {
   const { clinic, billing } = await requirePlan();
   const e = billing.entitlement;
@@ -71,13 +99,16 @@ async function Report() {
   const today = new Date().toISOString().slice(0, 10);
   const trainingTotals = summarizeTraining(training.staff, training.records, training.productsAddedOn, today).totals;
   const lastSession = training.records[0]?.trained_on ?? null;
-  const generated = new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+  const ca = clinic.country === "CA";
+  const cites = ca ? REPORT_CITES[clinic.state as "ON" | "BC" | "QC"] ?? REPORT_CITES.ON : REPORT_CITES.US;
+  const fmt = (iso: string | null) => (ca ? (iso ? iso.slice(0, 10) : "—") : usDate(iso));
+  const generated = ca ? today : new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 
   return (
     <article className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-lg shadow-slate-200/50 sm:p-10 print:rounded-none print:border-0 print:p-0 print:shadow-none">
       <header className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-6">
         <div>
-          <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase">Hazard Communication · 29 CFR 1910.1200</p>
+          <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase">{cites.badge}</p>
           <h1 className="mt-1 font-heading text-2xl font-semibold tracking-tight text-slate-900">Safety Data Sheet index</h1>
           <p className="mt-1 text-sm text-slate-600">
             {clinic.name} · {clinic.state} · Generated {generated}
@@ -129,7 +160,7 @@ async function Report() {
                   <td className="py-2.5 pr-3 text-slate-700">{r.manufacturer ?? "—"}</td>
                   <td className="py-2.5 pr-3 text-slate-600 tabular">{r.cas_numbers.join(", ") || "—"}</td>
                   <td className="py-2.5 pr-3 text-slate-700">{r.signal_word ?? "—"}</td>
-                  <td className="py-2.5 pr-3 text-slate-700 tabular">{usDate(r.revision_date)}</td>
+                  <td className="py-2.5 pr-3 text-slate-700 tabular">{fmt(r.revision_date)}</td>
                   <td className="py-2.5 text-amber-700">{r.flags.map((f) => FLAG_LABELS[f]).join(" · ") || <span className="text-emerald-700">—</span>}</td>
                 </tr>
               ))}
@@ -140,20 +171,22 @@ async function Report() {
 
       <section className="mt-10 grid gap-4 sm:grid-cols-2 print:break-inside-avoid">
         <div className="rounded-xl border border-slate-200/80 px-4 py-3 text-[13px] text-slate-700">
-          <p className="font-semibold text-slate-900">Employee training · 1910.1200(h)</p>
+          <p className="font-semibold text-slate-900">{cites.training}</p>
           <p className="mt-1">
             {trainingTotals.active === 0
               ? "No staff recorded in HazLedger yet."
-              : `${trainingTotals.active - trainingTotals.needsInitial} of ${trainingTotals.active} active staff have initial HazCom training on record.`}
-            {lastSession ? ` Last session: ${usDate(lastSession)}.` : ""}
+              : `${trainingTotals.active - trainingTotals.needsInitial} of ${trainingTotals.active} active staff have initial training on record.`}
+            {lastSession ? ` Last session: ${fmt(lastSession)}.` : ""}
           </p>
         </div>
         <div className="rounded-xl border border-slate-200/80 px-4 py-3 text-[13px] text-slate-700">
-          <p className="font-semibold text-slate-900">Products no longer used · 1910.1020</p>
+          <p className="font-semibold text-slate-900">Products no longer used{ca ? "" : " · 1910.1020"}</p>
           <p className="mt-1">
             {archived.length === 0
               ? "None archived."
-              : `${archived.length} archived ${archived.length === 1 ? "product is" : "products are"} kept on record for 30 years, with dates of use.`}
+              : ca
+                ? `${archived.length} archived ${archived.length === 1 ? "product is" : "products are"} kept on record with dates of use.`
+                : `${archived.length} archived ${archived.length === 1 ? "product is" : "products are"} kept on record for 30 years, with dates of use.`}
           </p>
         </div>
       </section>
@@ -161,10 +194,9 @@ async function Report() {
       <footer className="mt-10 grid gap-8 border-t border-slate-200 pt-6 text-xs text-slate-600 sm:grid-cols-2 print:break-inside-avoid">
         <div className="space-y-2 leading-relaxed">
           <p>
-            <span className="font-semibold text-slate-800">Employee access:</span> SDSs are available electronically to all
-            employees on every shift via the team QR code posted in each work area, without login (29 CFR 1910.1200(g)(8)).
+            <span className="font-semibold text-slate-800">{ca ? "Worker access:" : "Employee access:"}</span> {cites.access}
           </p>
-          <p>This index lists SDSs on file in {siteConfig.name}. It does not by itself establish compliance with the standard.</p>
+          <p>Index generated from the SDS records kept in {siteConfig.name}, reviewed and confirmed by the clinic.</p>
         </div>
         <div className="space-y-6">
           <p className="border-b border-slate-300 pb-1">Reviewed by:</p>

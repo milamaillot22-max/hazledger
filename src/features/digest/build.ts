@@ -24,6 +24,8 @@ export type DigestInput = {
   };
   appUrl: string;
   readinessUrl: string;
+  /** Rule set named in the email: OSHA HazCom (US) or WHMIS (Canada). Default HazCom. */
+  program?: "HazCom" | "WHMIS";
   unsubscribeUrl: string;
 };
 
@@ -39,7 +41,8 @@ function names(list: string[]) {
   return list.length > MAX_NAMES ? `${shown} and ${list.length - MAX_NAMES} more` : shown;
 }
 
-function longDate(iso: string) {
+function longDate(iso: string, program: "HazCom" | "WHMIS" = "HazCom") {
+  if (program === "WHMIS") return iso.slice(0, 10);
   return new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 }
 
@@ -66,7 +69,7 @@ export function trendLine(percent: number, previous: number | null) {
 export function buildDigest(d: DigestInput): Digest {
   const allInOrder = d.nextSteps.length === 0;
   const subject = allInOrder
-    ? `${d.clinicName}: every HazCom point in order`
+    ? `${d.clinicName}: every ${d.program ?? "HazCom"} point in order`
     : `${d.clinicName}: readiness ${d.score.percent}%, ${plural(d.nextSteps.length, "step")} to take`;
 
   const activity = activityLines(d.activity);
@@ -75,7 +78,7 @@ export function buildDigest(d: DigestInput): Digest {
   const more = d.nextSteps.length - steps.length;
 
   const text = [
-    `HazLedger weekly · ${d.clinicName} · week of ${longDate(d.weekOf)}`,
+    `HazLedger weekly · ${d.clinicName} · week of ${longDate(d.weekOf, d.program)}`,
     "",
     `Inspection readiness: ${d.score.percent}% (${d.score.met} of ${d.score.applicable} points in order).${trend ? ` ${trend}` : ""}`,
     "",
@@ -95,7 +98,7 @@ export function buildDigest(d: DigestInput): Digest {
   const html = `<!doctype html>
 <html lang="en"><body style="margin:0;background:#f8fafc;font-family:Inter,Segoe UI,Arial,sans-serif;color:#0f172a">
 <div style="max-width:560px;margin:0 auto;padding:32px 20px">
-  <p style="margin:0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#64748b">HazLedger weekly · week of ${e(longDate(d.weekOf))}</p>
+  <p style="margin:0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#64748b">HazLedger weekly · week of ${e(longDate(d.weekOf, d.program))}</p>
   <h1 style="margin:6px 0 20px;font-size:20px">${e(d.clinicName)}</h1>
   <div style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:20px 24px">
     <p style="margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#64748b">Inspection readiness</p>

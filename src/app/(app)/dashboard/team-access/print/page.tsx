@@ -46,5 +46,5 @@ async function Poster({ searchParams }: { searchParams: PageProps<"/dashboard/te
   // A room poster opens the same page on that room's products.
   const url = room ? `${access.url}?area=${room.id}` : access.url;
   const svg = await renderQrSvg(url);
-  return <QrPoster clinicName={clinic.name} qrSvg={svg} url={url} room={room?.name} />;
+  return <QrPoster clinicName={clinic.name} qrSvg={svg} url={url} room={room?.name} country={clinic.country} province={clinic.state} />;
 }

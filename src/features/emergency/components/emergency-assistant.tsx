@@ -4,7 +4,6 @@ import { useMemo, useState } from "react";
 import { ArrowLeft, Droplets, Eye, ExternalLink, Flame, Hand, Phone, Search, ShieldAlert, Utensils, Wind } from "lucide-react";
 
 import { GhsDiamond } from "@/components/marketing/ghs-pictogram";
-import { POISON_HELP_LINE } from "@/config/site";
 import {
   EMERGENCY_TEXT,
   needsEyewash,
@@ -15,9 +14,9 @@ import {
   type GuideLanguage,
   type Situation,
 } from "@/features/emergency/guide";
+import { POISON_LINES, POISON_SHORT_NAME, withPoison, type PoisonRegion } from "@/features/emergency/poison";
 import type { GhsCode } from "@/features/sds/schema";
 import type { PublicSdsDocument } from "@/features/team-access/queries";
-import { cn } from "@/lib/utils";
 
 const ICONS: Record<Situation, typeof Eye> = {
   eyes: Eye,
@@ -30,20 +29,24 @@ const ICONS: Record<Situation, typeof Eye> = {
 
 type Pick = { situation: Situation; doc: PublicSdsDocument | "unknown" };
 
-/** "What happened?" on the team QR page: situation → product → the SDS steps, in English or Spanish. */
+/**
+ * "What happened?" on the team QR page: situation → product → the SDS steps,
+ * in the page language (English with Spanish in the US, French in Canada).
+ */
 export function EmergencyAssistant({
   token,
   documents,
   canOpenFiles,
-  initialLang = "en",
+  lang,
+  poison,
 }: {
   token: string;
   documents: PublicSdsDocument[];
   canOpenFiles: boolean;
-  /** From the phone's Accept-Language header. */
-  initialLang?: GuideLanguage;
+  lang: GuideLanguage;
+  /** Which poison centre to call: the clinic's state or province. */
+  poison: PoisonRegion;
 }) {
-  const [lang, setLang] = useState<GuideLanguage>(initialLang);
   const [situation, setSituation] = useState<Situation | null>(null);
   const [pick, setPick] = useState<Pick | null>(null);
   const [query, setQuery] = useState("");
@@ -75,19 +78,6 @@ export function EmergencyAssistant({
             {t.title}
           </h2>
           {!situation && <p className="mt-0.5 text-sm text-slate-600">{t.subtitle}</p>}
-        </div>
-        <div className="flex shrink-0 rounded-full bg-slate-100 p-0.5 text-xs font-semibold" role="group" aria-label="Language">
-          {(["en", "es"] as const).map((l) => (
-            <button
-              key={l}
-              type="button"
-              onClick={() => setLang(l)}
-              aria-pressed={lang === l}
-              className={cn("rounded-full px-2.5 py-1", lang === l ? "bg-white text-slate-900 shadow-sm" : "text-slate-500")}
-            >
-              {l === "en" ? "EN" : "ES"}
-            </button>
-          ))}
         </div>
       </div>
 
@@ -165,7 +155,9 @@ export function EmergencyAssistant({
         </div>
       )}
 
-      {pick && <Steps pick={pick} lang={lang} token={token} canOpenFiles={canOpenFiles} onReset={reset} onBack={() => setPick(null)} />}
+      {pick && (
+        <Steps pick={pick} lang={lang} poison={poison} token={token} canOpenFiles={canOpenFiles} onReset={reset} onBack={() => setPick(null)} />
+      )}
     </section>
   );
 }
@@ -173,6 +165,7 @@ export function EmergencyAssistant({
 function Steps({
   pick,
   lang,
+  poison,
   token,
   canOpenFiles,
   onReset,
@@ -180,6 +173,7 @@ function Steps({
 }: {
   pick: Pick;
   lang: GuideLanguage;
+  poison: PoisonRegion;
   token: string;
   canOpenFiles: boolean;
   onReset: () => void;
@@ -188,7 +182,11 @@ function Steps({
   const t = EMERGENCY_TEXT[lang];
   const { situation, doc } = pick;
   const known = doc !== "unknown" ? doc : null;
-  const guide = known ? situationSteps(known.emergency_guide, situation, lang) : null;
+  // A guide prepared before this language was offered: its English steps, marked as English.
+  const inLang = known ? situationSteps(known.emergency_guide, situation, lang) : null;
+  const guide = inLang ?? (known && lang !== "en" ? situationSteps(known.emergency_guide, situation, "en") : null);
+  const guideLang = inLang ? lang : "en";
+  const line = POISON_LINES[poison];
   const sectionNumber = SITUATION_SECTION[situation];
   // Before the guide is prepared, fall back to the SDS section summary itself (English, as written).
   const fallback = known && !known.emergency_guide ? known.sections.find((s) => s.number === sectionNumber) : undefined;
@@ -209,7 +207,7 @@ function Steps({
       <div className="mt-3">
         <p className="text-sm font-semibold text-slate-900">{t.steps}</p>
         {guide ? (
-          <ol className="mt-2 space-y-2">
+          <ol className="mt-2 space-y-2" lang={guideLang}>
             {guide.steps.map((step, i) => (
               <li key={i} className="flex gap-3 text-[16px] leading-snug text-slate-900">
                 <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-red-100 text-sm font-bold text-red-800">
@@ -224,9 +222,9 @@ function Steps({
             {fallback.summary}
           </p>
         ) : (
-          <p className="mt-2 text-[15px] leading-relaxed text-slate-800">{known ? t.noSteps : t.unknownProduct}</p>
+          <p className="mt-2 text-[15px] leading-relaxed text-slate-800">{withPoison(known ? t.noSteps : t.unknownProduct, poison, lang)}</p>
         )}
-        {guide && isMedical && <p className="mt-3 text-sm font-medium text-slate-800">{t[guide.medical]}</p>}
+        {guide && isMedical && <p className="mt-3 text-sm font-medium text-slate-800">{withPoison(t[guide.medical], poison, lang)}</p>}
       </div>
 
       {situation === "spill" && known && known.ppe.length > 0 && (
@@ -248,11 +246,11 @@ function Steps({
           {t.call911}
         </a>
         <a
-          href={`tel:${POISON_HELP_LINE.tel}`}
-          className="flex flex-col items-center justify-center rounded-xl bg-white px-3 py-2 text-red-800 ring-1 ring-red-200"
+          href={`tel:${line.tel}`}
+          className="flex flex-col items-center justify-center rounded-xl bg-white px-3 py-2 text-center text-red-800 ring-1 ring-red-200"
         >
-          <span className="text-[11px] font-medium">{t.poisonHelp}</span>
-          <span className="text-sm font-semibold tabular">{POISON_HELP_LINE.display}</span>
+          <span className="text-[11px] leading-tight font-medium">{POISON_SHORT_NAME[poison][lang]}</span>
+          <span className="text-sm font-semibold tabular">{line.display}</span>
         </a>
         {known?.emergency_phone && (
           <a

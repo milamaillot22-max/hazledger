@@ -102,6 +102,7 @@ export async function runWeeklyDigest(now: Date = new Date()): Promise<DigestRun
         const query = unsubscribeQuery(config.signingSecret, clinicId, m.user_id);
         const digest = buildDigest({
           clinicName,
+          program: input.dateStyle === "iso" ? "WHMIS" : "HazCom",
           weekOf,
           score: readiness.score,
           previousPercent: previous.data?.percent ?? null,
