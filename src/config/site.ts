@@ -15,6 +15,7 @@ export const routes = {
   sdsLabels: "/dashboard/sds/labels",
   sdsArchive: "/dashboard/sds/archive",
   training: "/dashboard/training",
+  trainingModules: "/dashboard/training/modules",
   hazcomProgram: "/dashboard/sds/program",
   readiness: "/dashboard/readiness",
   orders: "/dashboard/orders",
@@ -32,6 +33,9 @@ export const routes = {
   terms: "/legal/terms",
   privacy: "/legal/privacy",
 } as const;
+
+/** Login-free micro-training page opened from an employee's private link. */
+export const publicTrainingPath = (token: string) => `/t/${token}`;
 
 /** Login-free employee view opened by the team QR code. */
 export const publicLibraryPath = (token: string) => `/c/${token}`;

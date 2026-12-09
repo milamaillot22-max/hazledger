@@ -574,6 +574,142 @@ export type Database = {
           },
         ]
       }
+      training_assignments: {
+        Row: {
+          clinic_id: string
+          completed_at: string | null
+          created_at: string
+          created_by: string
+          expires_at: string
+          id: string
+          language: string | null
+          module_id: string
+          quiz_correct: number | null
+          quiz_total: number | null
+          signature: string | null
+          staff_member_id: string
+          token: string
+          training_record_id: string | null
+        }
+        Insert: {
+          clinic_id: string
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string
+          expires_at: string
+          id?: string
+          language?: string | null
+          module_id: string
+          quiz_correct?: number | null
+          quiz_total?: number | null
+          signature?: string | null
+          staff_member_id: string
+          token: string
+          training_record_id?: string | null
+        }
+        Update: {
+          clinic_id?: string
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string
+          expires_at?: string
+          id?: string
+          language?: string | null
+          module_id?: string
+          quiz_correct?: number | null
+          quiz_total?: number | null
+          signature?: string | null
+          staff_member_id?: string
+          token?: string
+          training_record_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "training_assignments_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: false
+            referencedRelation: "clinics"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "training_assignments_module_id_fkey"
+            columns: ["module_id"]
+            isOneToOne: false
+            referencedRelation: "training_modules"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "training_assignments_staff_member_id_fkey"
+            columns: ["staff_member_id"]
+            isOneToOne: false
+            referencedRelation: "staff_members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      training_modules: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          clinic_id: string
+          content: Json
+          created_at: string
+          created_by: string
+          id: string
+          model: string | null
+          practice_notes: string | null
+          sds_id: string
+          sds_reviewed_at: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          clinic_id: string
+          content: Json
+          created_at?: string
+          created_by?: string
+          id?: string
+          model?: string | null
+          practice_notes?: string | null
+          sds_id: string
+          sds_reviewed_at: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          clinic_id?: string
+          content?: Json
+          created_at?: string
+          created_by?: string
+          id?: string
+          model?: string | null
+          practice_notes?: string | null
+          sds_id?: string
+          sds_reviewed_at?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "training_modules_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: false
+            referencedRelation: "clinics"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "training_modules_sds_id_fkey"
+            columns: ["sds_id"]
+            isOneToOne: false
+            referencedRelation: "sds_documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       training_records: {
         Row: {
           clinic_id: string

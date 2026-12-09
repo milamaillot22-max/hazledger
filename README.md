@@ -136,6 +136,37 @@ Each rule lives in `src/features/readiness/rules.ts` with the paragraph it comes
   1903.9(c). Data in `src/features/readiness/inspection-day.ts`, tested in
   `tests/inspection-day.test.ts`; reviewed together with the rules.
 
+## Supply orders (zero data entry)
+
+`/dashboard/orders`: the clinic uploads an order confirmation or invoice (PDF or photo), or
+forwards it to `<mailbox>+<clinic token>@domain` (`clinics.orders_inbox_token`).
+
+- `src/features/orders/extract.ts`: Claude lists the purchased lines and suggests
+  chemical / not_chemical / unsure. It is told never to guess "not_chemical"; the manager
+  confirms every line ("Accept the sure suggestions" never touches "unsure" lines).
+- `match.ts`: conservative name matching against the SDS library (sizes, packs and catalog
+  numbers ignored; a different number such as "CaviWipes" vs "CaviWipes 1" never matches),
+  plus a manual link to an existing SDS. Tested in `tests/orders.test.ts`.
+- A confirmed chemical with no SDS feeds the readiness rule `ordered_chemicals_have_sds`
+  (1910.1200(g)(1), (e)(1)(i)), Inspection day and the Monday email.
+- Email: `/api/cron/orders-inbox` (every 15 min, `vercel.json`) signs in over IMAP
+  (`ORDERS_IMAP_*`, defaulting to the SMTP mailbox), fetches only unseen messages addressed to
+  `<mailbox>+…`, imports PDF/photo attachments (also inside a forwarded message) or the email
+  text, then moves the message to the "HazLedger orders" folder. Other mail is never touched.
+- Fair use: 200 orders per month (20 during the trial).
+
+## Micro-trainings (EN / ES)
+
+`/dashboard/training/modules`: one 3-minute training per confirmed SDS, written by Claude from
+the SDS fields only, in English and Spanish (same quiz, same answers; checked by
+`moduleProblems`). The manager reads and approves it once, can add the practice's own
+procedures ((h)(3)(iii)), then creates a private link per employee (`/t/<token>`, 30 days,
+no login). The employee reads in either language, passes the 3 questions and signs with
+the registered name; HazLedger records a `new_hazard` training with the quiz score and the
+signature. A module is flagged outdated when its SDS is reviewed again. Basis:
+1910.1200(h)(1), (h)(3), and OSHA's Training Standards Policy Statement (April 28, 2010) on
+training in a language employees understand. Tested in `tests/micro-training.test.ts`.
+
 ## Weekly digest (Monday email)
 
 Vercel Cron (`vercel.json`) calls `/api/cron/weekly-digest` every Monday at 13:00 UTC
