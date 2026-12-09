@@ -5,7 +5,7 @@ import { AlertTriangle, CheckCircle2, Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { completeTraining } from "@/features/training/module-actions";
-import { PICTOGRAM_NAMES, SIGNAL_WORDS, UI_TEXT, type Language, type ModuleContent } from "@/features/training/module";
+import { contentLanguages, PICTOGRAM_NAMES, SIGNAL_WORDS, UI_TEXT, type Language, type ModuleContent } from "@/features/training/module";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -17,10 +17,15 @@ type Props = {
   staffName: string;
   signalWord: string | null;
   pictograms: string[];
+  /** The language the page opens in (French in Québec). */
+  initialLanguage: Language;
 };
 
+const NATIVE_NAMES: Record<Language, string> = { en: "English", es: "Español", fr: "Français" };
+
 export function TrainingFlow(p: Props) {
-  const [lang, setLang] = useState<Language>("en");
+  const languages = contentLanguages(p.content);
+  const [lang, setLang] = useState<Language>(languages.includes(p.initialLanguage) ? p.initialLanguage : "en");
   const [answers, setAnswers] = useState<(number | null)[]>(() => p.content.en.quiz.map(() => null));
   const [signature, setSignature] = useState("");
   const [confirmed, setConfirmed] = useState(false);
@@ -28,8 +33,10 @@ export function TrainingFlow(p: Props) {
   const [done, setDone] = useState(false);
   const [pending, start] = useTransition();
 
-  const m = p.content[lang];
+  const m = p.content[lang] ?? p.content.en;
   const t = UI_TEXT[lang];
+  // French typography: a non-breaking space before the colon.
+  const colon = lang === "fr" ? "\u00a0:" : ":";
   const allRight = m.quiz.every((q, i) => answers[i] === q.answer);
 
   if (done) {
@@ -42,18 +49,19 @@ export function TrainingFlow(p: Props) {
   }
 
   return (
-    <div className="mt-6">
+    <div className="mt-6" lang={lang}>
       <div role="radiogroup" aria-label="Language" className="inline-flex rounded-full bg-slate-100 p-1">
-        {(["en", "es"] as const).map((l) => (
+        {languages.map((l) => (
           <button
             key={l}
             type="button"
             role="radio"
             aria-checked={lang === l}
+            lang={l}
             onClick={() => setLang(l)}
             className={cn("rounded-full px-4 py-1.5 text-sm font-semibold", lang === l ? "bg-white text-slate-900 shadow-sm" : "text-slate-500")}
           >
-            {l === "en" ? "English" : "Español"}
+            {NATIVE_NAMES[l]}
           </button>
         ))}
       </div>
@@ -69,12 +77,14 @@ export function TrainingFlow(p: Props) {
         <div className="mt-4 rounded-xl bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-200">
           {p.signalWord && (p.signalWord === "Danger" || p.signalWord === "Warning") && (
             <p>
-              {t.signalWord}: <strong>{SIGNAL_WORDS[lang][p.signalWord]}</strong>
+              {t.signalWord}
+              {colon} <strong>{SIGNAL_WORDS[lang][p.signalWord]}</strong>
             </p>
           )}
           {p.pictograms.length > 0 && (
             <p className="mt-1">
-              {t.pictograms}: {p.pictograms.map((g) => PICTOGRAM_NAMES[lang][g] ?? g).join(" · ")}
+              {t.pictograms}
+              {colon} {p.pictograms.map((g) => PICTOGRAM_NAMES[lang][g] ?? g).join(" · ")}
             </p>
           )}
         </div>

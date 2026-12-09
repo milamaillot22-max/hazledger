@@ -39,6 +39,13 @@ const bc = (ref: string): Citation => ({ ref: `BC OHS Reg. ${ref}`, url: BC_PART
 const qc = (ref: string): Citation => ({ ref: `CQLR c S-2.1, r 8.1, ${ref}`, url: QC_R_8_1 });
 const lsst = (ref: string): Citation => ({ ref: `CQLR c S-2.1, ${ref}`, url: QC_LSST });
 
+/** The training rule of each province, shown with employee trainings. */
+export const WHMIS_TRAINING_SOURCE: Record<WhmisProvince, { cite: string; url: string }> = {
+  ON: { cite: "WHMIS · OHSA s. 42(1) · O. Reg. 860, s. 7(1)", url: ON_REG_860 },
+  BC: { cite: "WHMIS · OHS Regulation, s. 5.6, 5.7", url: BC_PART_5 },
+  QC: { cite: "SIMDUT · RLRQ c S-2.1, r 8.1, art. 30–32", url: QC_R_8_1 },
+};
+
 export const WHMIS_SOURCES: Record<WhmisProvince, { label: string; url: string }[]> = {
   ON: [
     { label: "Occupational Health and Safety Act, R.S.O. 1990, c. O.1", url: ON_OHSA },

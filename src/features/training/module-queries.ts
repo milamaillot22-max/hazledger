@@ -1,6 +1,7 @@
 import "server-only";
 
-import { ModuleContentSchema, type ModuleContent } from "@/features/training/module";
+import { jurisdictionOf, trainingSource } from "@/features/readiness/jurisdiction";
+import { StoredModuleSchema, type ModuleContent } from "@/features/training/module";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -53,7 +54,7 @@ export async function getTrainingModule(clinicId: string, id: string) {
     .eq("id", id)
     .maybeSingle();
   if (!mod) return null;
-  const content = ModuleContentSchema.safeParse(mod.content);
+  const content = StoredModuleSchema.safeParse(mod.content);
   if (!content.success) return null;
   const [sds, staff, assignments] = await Promise.all([
     supabase.from("sds_documents").select("id, product_name, signal_word, pictograms, reviewed_at").eq("id", mod.sds_id).single(),
@@ -76,6 +77,10 @@ export type PublicTraining = {
   pictograms: string[];
   content: ModuleContent;
   practiceNotes: string | null;
+  /** Province (Canada) or state (US), to open Québec trainings in French. */
+  region: string;
+  /** The training rule shown at the foot of the page. */
+  cite: string;
 };
 
 /** The employee page: only an open link to an approved mod is shown. */
@@ -92,10 +97,10 @@ export async function getPublicTraining(token: string): Promise<PublicTraining |
   const [{ data: mod }, { data: staff }, { data: clinic }] = await Promise.all([
     admin.from("training_modules").select("status, content, practice_notes, sds_id").eq("id", a.module_id).maybeSingle(),
     admin.from("staff_members").select("full_name").eq("id", a.staff_member_id).maybeSingle(),
-    admin.from("clinics").select("name").eq("id", a.clinic_id).maybeSingle(),
+    admin.from("clinics").select("name, country, state").eq("id", a.clinic_id).maybeSingle(),
   ]);
   if (!mod || mod.status !== "approved" || !staff || !clinic) return null;
-  const content = ModuleContentSchema.safeParse(mod.content);
+  const content = StoredModuleSchema.safeParse(mod.content);
   if (!content.success) return null;
   const { data: sds } = await admin.from("sds_documents").select("product_name, signal_word, pictograms").eq("id", mod.sds_id).maybeSingle();
   return {
@@ -106,5 +111,7 @@ export async function getPublicTraining(token: string): Promise<PublicTraining |
     pictograms: sds?.pictograms ?? [],
     content: content.data,
     practiceNotes: mod.practice_notes,
+    region: clinic.state,
+    cite: trainingSource(jurisdictionOf(clinic.country, clinic.state)).cite,
   };
 }

@@ -2,15 +2,23 @@ import { z } from "zod";
 
 /**
  * Micro-trainings: one short training per product, written from its
- * confirmed SDS in English and Spanish, approved by the manager, then
- * completed by each employee with a 3-question quiz and a signature.
+ * confirmed SDS in English and Spanish (US) or English and French (Canada),
+ * approved by the manager, then completed by each employee with a
+ * 3-question quiz and a signature.
  *
  * Pure (no I/O): schema, fixed texts and checks, tested in
  * tests/micro-training.test.ts.
  */
 
-export const LANGUAGES = ["en", "es"] as const;
+export const LANGUAGES = ["en", "es", "fr"] as const;
 export type Language = (typeof LANGUAGES)[number];
+
+/** Languages of a clinic's trainings: Spanish in the US; French in Canada (training documents must be in French in Québec, Charter of the French language, CQLR c C-11, s. 41 para. 1 (4)(c)). */
+export function moduleLanguages(country: string | undefined): readonly ["en", "es"] | readonly ["en", "fr"] {
+  return country === "CA" ? (["en", "fr"] as const) : (["en", "es"] as const);
+}
+
+export const LANGUAGE_NAMES: Record<Language, string> = { en: "English", es: "Spanish", fr: "French" };
 
 export const QUIZ_LENGTH = 3;
 /** Days an employee's private link stays valid. */
@@ -44,14 +52,34 @@ export const ModuleContentSchema = z.object({
   ),
 });
 
+/** Canadian clinics: English and French. */
+export const ModuleContentSchemaCa = z.object({
+  en: ModuleLanguageSchema.describe("The training in plain English, for a clinic worker."),
+  fr: ModuleLanguageSchema.describe(
+    "The same training in Canadian French as written in Québec: same facts, same order, same quiz with the same correct answer index."
+  ),
+});
+
+/** A stored module: English plus Spanish (US) or French (Canada). */
+export const StoredModuleSchema = z
+  .object({ en: ModuleLanguageSchema, es: ModuleLanguageSchema.optional(), fr: ModuleLanguageSchema.optional() })
+  .refine((c) => !!c.es || !!c.fr, "a second language is required");
+
 export type ModuleLanguage = z.infer<typeof ModuleLanguageSchema>;
-export type ModuleContent = z.infer<typeof ModuleContentSchema>;
+export type ModuleContent = z.infer<typeof StoredModuleSchema>;
+
+/** The module's languages, English first. */
+export function contentLanguages(c: ModuleContent): Language[] {
+  return (["en", "es", "fr"] as const).filter((l) => !!c[l]);
+}
 
 /** Problems that make a generated module unusable (it is then not saved). */
 export function moduleProblems(c: ModuleContent): string[] {
   const problems: string[] = [];
-  for (const lang of LANGUAGES) {
-    const m = c[lang];
+  const second = c.fr ? "fr" : c.es ? "es" : null;
+  if (!second) return ["a second language is required"];
+  for (const lang of ["en", second] as const) {
+    const m = c[lang]!;
     if (!m.title.trim()) problems.push(`${lang}: missing title`);
     if (m.hazards.length === 0) problems.push(`${lang}: no hazards`);
     if (m.protect.length === 0) problems.push(`${lang}: no protective measures`);
@@ -63,8 +91,9 @@ export function moduleProblems(c: ModuleContent): string[] {
       if (new Set(q.options.map((o) => o.trim().toLowerCase())).size !== q.options.length) problems.push(`${lang}: question ${i + 1} repeats an option`);
     });
   }
-  if (c.en.quiz.length === c.es.quiz.length && c.en.quiz.some((q, i) => q.answer !== c.es.quiz[i].answer)) {
-    problems.push("the Spanish quiz must have the same correct answers as the English one");
+  const other = c[second]!;
+  if (c.en.quiz.length === other.quiz.length && c.en.quiz.some((q, i) => q.answer !== other.quiz[i].answer)) {
+    problems.push(`the ${LANGUAGE_NAMES[second]} quiz must have the same correct answers as the English one`);
   }
   return problems;
 }
@@ -136,12 +165,32 @@ export const UI_TEXT: Record<Language, Record<string, string>> = {
     signalWord: "Palabra de advertencia",
     pictograms: "Pictogramas",
   },
+  fr: {
+    intro: "Lisez cette courte formation, répondez à 3 questions, puis signez. Comptez environ 3 minutes.",
+    hazards: "Les dangers",
+    signs: "Comment le reconnaître",
+    protect: "Comment vous protéger",
+    emergency: "En cas d'urgence",
+    practice: "Dans notre clinique",
+    findSds: "La fiche de données de sécurité (FDS) complète est à portée de main : lisez avec votre téléphone le code QR de l'affiche de votre zone de travail. Chaque contenant garde son étiquette : lisez la mention d'avertissement et les pictogrammes avant d'utiliser le produit.",
+    quiz: "Vérification rapide",
+    retry: "Pas tout à fait. Lisez l'explication et choisissez de nouveau.",
+    sign: "Tapez votre nom complet pour signer",
+    confirm: "J'ai suivi cette formation et je la comprends.",
+    submit: "Signer et terminer",
+    done: "Merci. Votre formation est enregistrée.",
+    expired: "Ce lien a expiré ou a déjà été utilisé. Demandez-en un nouveau à votre gestionnaire.",
+    nameMismatch: "Tapez votre nom exactement comme votre gestionnaire l'a enregistré.",
+    signalWord: "Mention d'avertissement",
+    pictograms: "Pictogrammes",
+  },
 };
 
-/** GHS signal words, as used on Spanish-language labels. */
+/** GHS signal words, as used on Spanish- and French-language labels. */
 export const SIGNAL_WORDS: Record<Language, Record<"Danger" | "Warning", string>> = {
   en: { Danger: "Danger", Warning: "Warning" },
   es: { Danger: "Peligro", Warning: "Atención" },
+  fr: { Danger: "Danger", Warning: "Attention" },
 };
 
 /** GHS pictogram names. */
@@ -167,5 +216,17 @@ export const PICTOGRAM_NAMES: Record<Language, Record<string, string>> = {
     GHS07: "Signo de exclamación (irritante, nocivo)",
     GHS08: "Peligro para la salud",
     GHS09: "Medio ambiente",
+  },
+  // WHMIS names, as published by CCOHS (cchst.ca, "Pictogrammes du SIMDUT").
+  fr: {
+    GHS01: "Bombe explosant (explosif)",
+    GHS02: "Flamme (inflammable)",
+    GHS03: "Flamme sur un cercle (comburant)",
+    GHS04: "Bouteille à gaz (gaz sous pression)",
+    GHS05: "Corrosion (corrosif)",
+    GHS06: "Tête de mort sur deux tibias (toxicité aiguë)",
+    GHS07: "Point d'exclamation (irritant, nocif)",
+    GHS08: "Danger pour la santé",
+    GHS09: "Environnement",
   },
 };

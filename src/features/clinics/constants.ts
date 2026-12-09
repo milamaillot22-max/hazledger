@@ -119,7 +119,8 @@ export const CA_PROVINCE_CODES = CA_PROVINCES.map((p) => p.code) as [
 /**
  * Canadian sign-up opens once the WHMIS rule set, the Canadian emergency
  * numbers and the French interface are live (Québec requires French:
- * CQLR c S-2.1, s 62.4).
+ * labels and SDSs, CQLR c S-2.1, s. 62.4; staff communications and training
+ * documents, CQLR c C-11, s. 41).
  */
 export const CANADA_SIGNUP_OPEN = false;
 

@@ -10,7 +10,7 @@ export const SITUATIONS = ["eyes", "skin", "inhaled", "swallowed", "spill", "fir
 export type Situation = (typeof SITUATIONS)[number];
 export type GuideLanguage = "en" | "es" | "fr";
 
-/** Languages offered to staff: Spanish in the US; French in Canada (required in Québec, CQLR c S-2.1, s. 62.4). */
+/** Languages offered to staff: Spanish in the US; French in Canada (written communications to staff must be in French in Québec, Charter of the French language, CQLR c C-11, s. 41 para. 1 (3)). */
 export function staffLanguages(country: string | undefined): readonly ["en", "es"] | readonly ["en", "fr"] {
   return country === "CA" ? (["en", "fr"] as const) : (["en", "es"] as const);
 }

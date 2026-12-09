@@ -7,13 +7,15 @@ import { z } from "zod";
 
 import { publicTrainingPath, routes } from "@/config/site";
 import { ScannerError } from "@/features/sds/extract";
+import { jurisdictionOf } from "@/features/readiness/jurisdiction";
 import { generateModuleContent, MODULE_MODEL } from "@/features/training/generate";
 import {
   ASSIGNMENT_VALID_DAYS,
   assignmentOpen,
   gradeQuiz,
+  LANGUAGE_NAMES,
   LANGUAGES,
-  ModuleContentSchema,
+  StoredModuleSchema,
   signatureMatches,
   UI_TEXT,
 } from "@/features/training/module";
@@ -58,7 +60,7 @@ export async function generateTrainingModule(input: { sdsId: string }): Promise<
       sections: sds.sections,
       ingredients: sds.ingredients,
       recommended_use: sds.recommended_use,
-    });
+    }, jurisdictionOf(clinic.country, clinic.state));
     const { data, error } = await supabase
       .from("training_modules")
       .upsert(
@@ -190,10 +192,12 @@ export async function completeTraining(input: z.input<typeof completeSchema>): P
     admin.from("staff_members").select("full_name").eq("id", a.staff_member_id).maybeSingle(),
   ]);
   if (!mod || mod.status !== "approved" || !person) return { ok: false, error: t.expired };
-  const content = ModuleContentSchema.safeParse(mod.content);
+  const content = StoredModuleSchema.safeParse(mod.content);
   if (!content.success) return { ok: false, error: t.expired };
+  const version = content.data[language];
+  if (!version) return { ok: false, error: t.expired };
 
-  const grade = gradeQuiz(content.data[language], answers);
+  const grade = gradeQuiz(version, answers);
   if (!grade.passed) return { ok: false, error: t.retry };
   if (!signatureMatches(signature, person.full_name)) return { ok: false, error: t.nameMismatch };
 
@@ -207,7 +211,7 @@ export async function completeTraining(input: z.input<typeof completeSchema>): P
       topic: "new_hazard",
       trained_on: now.toISOString().slice(0, 10),
       trainer: "HazLedger micro-training",
-      notes: `${sds?.product_name ?? "Product"} (${language === "en" ? "English" : "Spanish"}). Quiz ${grade.correct}/${grade.total}. Signed "${signature}" on ${now.toISOString().slice(0, 16).replace("T", " ")} UTC.`.slice(0, 1000),
+      notes: `${sds?.product_name ?? "Product"} (${LANGUAGE_NAMES[language]}). Quiz ${grade.correct}/${grade.total}. Signed "${signature}" on ${now.toISOString().slice(0, 16).replace("T", " ")} UTC.`.slice(0, 1000),
       created_by: a.created_by,
     })
     .select("id")
