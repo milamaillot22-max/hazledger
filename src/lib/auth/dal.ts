@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 
 import { routes } from "@/config/site";
-import type { ClinicRole, PracticeType } from "@/features/clinics/constants";
+import type { ClinicRole, Country, PracticeType } from "@/features/clinics/constants";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -23,6 +23,7 @@ export type ActiveClinic = {
   id: string;
   name: string;
   state: string;
+  country: Country;
   practiceType: PracticeType;
   role: ClinicRole;
   qrPosterPrintedAt: string | null;
@@ -52,7 +53,7 @@ export const getActiveClinic = cache(async (): Promise<ActiveClinic | null> => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("clinic_members")
-    .select("role, clinics ( id, name, state, practice_type, qr_poster_printed_at )")
+    .select("role, clinics ( id, name, state, country, practice_type, qr_poster_printed_at )")
     .eq("user_id", user.id)
     .order("created_at", { ascending: true })
     .limit(1)
@@ -65,6 +66,7 @@ export const getActiveClinic = cache(async (): Promise<ActiveClinic | null> => {
     id: data.clinics.id,
     name: data.clinics.name,
     state: data.clinics.state,
+    country: data.clinics.country === "CA" ? "CA" : "US",
     practiceType: data.clinics.practice_type as PracticeType,
     role: data.role as ClinicRole,
     qrPosterPrintedAt: data.clinics.qr_poster_printed_at,
@@ -80,4 +82,9 @@ export async function requireClinic(): Promise<{
   const clinic = await getActiveClinic();
   if (!clinic) redirect(routes.onboarding);
   return { user, clinic };
+}
+
+/** Pages built on an OSHA standard: a clinic outside the United States is sent to its own check. */
+export function requireUsClinic(clinic: Pick<ActiveClinic, "country">) {
+  if (clinic.country !== "US") redirect(routes.readiness);
 }

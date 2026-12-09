@@ -15,7 +15,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { createClinic, type CreateClinicState } from "@/features/clinics/actions";
-import { PRACTICE_TYPES, US_STATES } from "@/features/clinics/constants";
+import {
+  CA_PROVINCES,
+  CANADA_SIGNUP_OPEN,
+  COUNTRIES,
+  type Country,
+  PRACTICE_TYPES,
+  US_STATES,
+} from "@/features/clinics/constants";
 import { PRACTICE_ICONS } from "@/features/clinics/practice-icons";
 import { cn } from "@/lib/utils";
 
@@ -29,7 +36,10 @@ export function OnboardingForm() {
   );
   // Controlled so values survive React's automatic form reset after an action.
   const [name, setName] = useState("");
+  const [country, setCountry] = useState<Country>("US");
   const [usState, setUsState] = useState("");
+  const regions = country === "CA" ? CA_PROVINCES : US_STATES;
+  const regionLabel = country === "CA" ? "Province" : "State";
   const [practiceType, setPracticeType] = useState("");
   const errors = state.fieldErrors ?? {};
 
@@ -43,6 +53,34 @@ export function OnboardingForm() {
           <AlertCircle className="mt-0.5 size-4 shrink-0" />
           <p>{state.message}</p>
         </div>
+      ) : null}
+
+      {CANADA_SIGNUP_OPEN ? (
+        <fieldset className="mb-6">
+          <legend className="text-sm font-medium text-slate-700">Country</legend>
+          <input type="hidden" name="country" value={country} />
+          <div className="mt-2 inline-flex rounded-xl bg-slate-100 p-1">
+            {COUNTRIES.map((c) => (
+              <button
+                key={c.code}
+                type="button"
+                aria-pressed={country === c.code}
+                onClick={() => {
+                  setCountry(c.code);
+                  setUsState("");
+                }}
+                className={cn(
+                  "rounded-lg px-4 py-2 text-sm font-medium transition-colors",
+                  country === c.code
+                    ? "bg-white text-slate-900 shadow-xs"
+                    : "text-slate-600 hover:text-slate-900"
+                )}
+              >
+                {c.name}
+              </button>
+            ))}
+          </div>
+        </fieldset>
       ) : null}
 
       <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_240px]">
@@ -62,7 +100,7 @@ export function OnboardingForm() {
           />
         </Field>
 
-        <Field label="State" htmlFor="state" error={errors.state}>
+        <Field label={regionLabel} htmlFor="state" error={errors.state}>
           <Select name="state" value={usState} onValueChange={setUsState}>
             <SelectTrigger
               id="state"
@@ -70,10 +108,10 @@ export function OnboardingForm() {
               aria-describedby={errors.state ? "state-error" : undefined}
               className={cn(FIELD_CLASS, "h-12! w-full data-placeholder:text-slate-400")}
             >
-              <SelectValue placeholder="Select a state" />
+              <SelectValue placeholder={`Select a ${regionLabel.toLowerCase()}`} />
             </SelectTrigger>
             <SelectContent position="popper" className="max-h-72 rounded-xl">
-              {US_STATES.map((s) => (
+              {regions.map((s) => (
                 <SelectItem key={s.code} value={s.code}>
                   {s.name}
                 </SelectItem>

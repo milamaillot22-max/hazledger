@@ -5,6 +5,7 @@ import { ArrowLeft } from "lucide-react";
 
 import { routes, siteConfig } from "@/config/site";
 import { requirePlan } from "@/features/billing/server";
+import { requireUsClinic } from "@/lib/auth/dal";
 import { listSdsDocuments } from "@/features/sds/queries";
 import { buildInspectionReport } from "@/features/sds/report";
 import { getTeamAccess } from "@/features/team-access/queries";
@@ -60,6 +61,7 @@ export default function ProgramPage() {
 
 async function Program() {
   const { clinic } = await requirePlan();
+  requireUsClinic(clinic);
   const [docs, access] = await Promise.all([listSdsDocuments(clinic.id), getTeamAccess(clinic.id)]);
   const { rows } = buildInspectionReport(docs);
   const today = new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });

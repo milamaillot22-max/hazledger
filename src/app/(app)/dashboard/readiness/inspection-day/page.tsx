@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, CheckCircle2, CircleAlert } from "lucide-react";
 
 import { routes } from "@/config/site";
 import { requirePlan } from "@/features/billing/server";
+import { requireUsClinic } from "@/lib/auth/dal";
 import { nextActions } from "@/features/readiness/evaluate";
 import {
   documentStatus,
@@ -53,6 +54,7 @@ export default function InspectionDayPage() {
 
 async function InspectionDay() {
   const { clinic } = await requirePlan();
+  requireUsClinic(clinic);
   const r = await getReadiness(clinic.id);
   const todo = nextActions(r);
 

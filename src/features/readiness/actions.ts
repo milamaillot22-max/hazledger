@@ -6,7 +6,7 @@ import { z } from "zod";
 import { requireClinic } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 
-import { RULE_BY_ID } from "./rules";
+import { CONFIRMABLE_AUTO_RULES, jurisdictionOf, rulesFor } from "./jurisdiction";
 
 export type AnswerState = { status: "idle" | "ok" | "error"; message?: string };
 
@@ -24,8 +24,8 @@ export async function answerReadinessCheck(_prev: AnswerState, formData: FormDat
   const parsed = schema.safeParse({ rule_id: formData.get("rule_id"), answer: formData.get("answer") });
   if (!parsed.success) return { status: "error", message: "Choose an answer." };
 
-  const rule = RULE_BY_ID.get(parsed.data.rule_id);
-  const confirmable = rule?.id === "new_hazard_training" && parsed.data.answer === "yes";
+  const rule = rulesFor(jurisdictionOf(clinic.country, clinic.state)).find((r) => r.id === parsed.data.rule_id);
+  const confirmable = !!rule && CONFIRMABLE_AUTO_RULES.has(rule.id) && parsed.data.answer === "yes";
   if (!rule || (rule.kind !== "manual" && !confirmable)) return { status: "error", message: "This check can't be answered." };
   if (parsed.data.answer === "na" && !(rule.kind === "manual" && rule.allowNotApplicable)) {
     return { status: "error", message: "This requirement applies to every clinic." };

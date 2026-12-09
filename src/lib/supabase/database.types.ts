@@ -362,6 +362,7 @@ export type Database = {
       }
       clinics: {
         Row: {
+          country: string
           created_at: string
           created_by: string
           id: string
@@ -376,6 +377,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          country?: string
           created_at?: string
           created_by: string
           id?: string
@@ -390,6 +392,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          country?: string
           created_at?: string
           created_by?: string
           id?: string
@@ -1041,7 +1044,12 @@ export type Database = {
         Returns: string[]
       }
       create_clinic: {
-        Args: { p_name: string; p_practice_type: string; p_state: string }
+        Args: {
+          p_country?: string
+          p_name: string
+          p_practice_type: string
+          p_state: string
+        }
         Returns: string
       }
       get_public_safety_library: {

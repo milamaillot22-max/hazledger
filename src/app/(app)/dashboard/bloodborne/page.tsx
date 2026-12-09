@@ -6,6 +6,7 @@ import { AlertCircle, CheckCircle2, FileText, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { routes } from "@/config/site";
 import { requirePlan } from "@/features/billing/server";
+import { requireUsClinic } from "@/lib/auth/dal";
 import { BBP_REVIEWED_ON, HBV_STATUSES, isVeterinary, TRAINING_KINDS, usDate, VET_NOTE, type BbpPoint } from "@/features/bloodborne/check";
 import {
   DeviceReviewForm,
@@ -87,6 +88,7 @@ function Point({ p }: { p: BbpPoint }) {
 
 async function Bloodborne() {
   const { clinic } = await requirePlan();
+  requireUsClinic(clinic);
   const o = await getBbpOverview(clinic.id, clinic.practiceType);
   const canEdit = clinic.role === "owner" || clinic.role === "admin";
   const vet = isVeterinary(clinic.practiceType);

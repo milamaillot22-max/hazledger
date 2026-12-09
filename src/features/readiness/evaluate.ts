@@ -7,6 +7,8 @@ import type { OrdersSummary } from "../orders/match.ts";
 import { summarizeTraining, type StaffInput, type TrainingInput } from "../training/status.ts";
 import { ANSWER_VALID_DAYS, RULES, type Rule } from "./rules.ts";
 
+const THREE_YEARS_DAYS = 3 * 365;
+
 export type Answer = "yes" | "no" | "na";
 
 export type AnswerRow = {
@@ -36,6 +38,10 @@ export type ReadinessInput = {
   orders?: OrdersSummary;
   /** YYYY-MM-DD */
   today: string;
+  /** Rule set for the clinic's jurisdiction (default: OSHA HazCom). */
+  rules?: readonly Rule[];
+  /** Date that rule set was last checked against the law. */
+  reviewedOn?: string;
 };
 
 /**
@@ -53,6 +59,8 @@ export type CheckResult = {
   answer: AnswerRow | null;
   /** new_hazard_training only: the manager may confirm no new hazard was introduced. */
   canConfirmNoNewHazard?: boolean;
+  /** sds_three_years only: the manager may confirm the supplier's written confirmation is on file. */
+  canConfirmSupplierUnchanged?: boolean;
 };
 
 export type Readiness = {
@@ -69,6 +77,10 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 function usDate(iso: string) {
   const [y, m, d] = iso.slice(0, 10).split("-");
   return `${m}/${d}/${y}`;
+}
+
+function addDays(iso: string, days: number) {
+  return new Date(Date.parse(`${iso.slice(0, 10)}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
 }
 
 function daysBetween(fromIso: string, toIso: string) {
@@ -170,12 +182,39 @@ export function evaluateReadiness(input: ReadinessInput): Readiness {
           canConfirmNoNewHazard: true,
         };
       }
+      case "sds_three_years": {
+        // 5.14(2): a supplier SDS 3 years from its revision date needs an update.
+        const stale = confirmed
+          .filter((d) => d.revision_date && daysBetween(d.revision_date, today) >= THREE_YEARS_DAYS)
+          .map((d) => ({ name: d.product_name?.trim() || "Unnamed product", since: addDays(d.revision_date as string, THREE_YEARS_DAYS) }));
+        const undated = confirmed.filter((d) => !d.revision_date).length;
+        if (stale.length === 0 && undated === 0)
+          return { status: "met", detail: `Every confirmed SDS was revised less than 3 years ago.` };
+        const { valid } = validAnswer(rule, input.answers, today);
+        // A confirmation covers the SDSs that had reached 3 years when it was given.
+        const uncovered = valid?.answer === "yes" ? stale.filter((s) => s.since > valid.answered_at.slice(0, 10)) : stale;
+        if (uncovered.length === 0 && undated === 0)
+          return {
+            status: "met",
+            detail: `You confirmed on ${usDate(valid!.answered_at)} that the supplier confirmed in writing that the older SDSs are unchanged, or that an update cannot be obtained and any new data was added.`,
+          };
+        const parts: string[] = [];
+        if (uncovered.length > 0) {
+          const shown = uncovered.slice(0, 5).map((s) => s.name).join(", ");
+          const more = uncovered.length > 5 ? ` and ${uncovered.length - 5} more` : "";
+          parts.push(`${plural(uncovered.length, "SDS", "SDSs")} 3 years old or more: ${shown}${more}. Ask the supplier for the current version and scan it, or keep the supplier's written confirmation that it is unchanged.`);
+        }
+        if (undated > 0)
+          parts.push(`${plural(undated, "confirmed SDS", "confirmed SDSs")} ${undated === 1 ? "has" : "have"} no revision date. Open ${undated === 1 ? "it" : "them"} and add the date shown on the SDS.`);
+        return { status: "action", detail: parts.join(" "), canConfirmSupplierUnchanged: uncovered.length > 0 && undated === 0 };
+      }
       default:
         return { status: "action", detail: "" };
     }
   };
 
-  const checks: CheckResult[] = RULES.map((rule: Rule) => {
+  const rules = input.rules ?? RULES;
+  const checks: CheckResult[] = rules.map((rule: Rule) => {
     const { valid, expired } = validAnswer(rule, input.answers, today);
     if (rule.kind === "auto") return { rule, answer: valid, ...auto(rule) };
 
