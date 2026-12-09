@@ -11,6 +11,7 @@ import { ProductVideo } from "@/components/marketing/product-video";
 import { RiskCalculator } from "@/components/marketing/risk-calculator";
 import { Specialties } from "@/components/marketing/specialties";
 import { siteConfig } from "@/config/site";
+import { CANADA_PAGES_LIVE } from "@/features/canada/seo";
 import { homeStructuredData, jsonLd } from "@/lib/seo";
 
 // Open Graph (incl. the share image from app/opengraph-image.tsx) is inherited
@@ -20,7 +21,11 @@ export const metadata: Metadata = {
   title: { absolute: `${siteConfig.name}: SDS Software for Medical, Vet & Dental Practices` },
   description:
     "SDS management software for US medical, veterinary and dental practices. Scan labels, confirm AI-extracted SDSs and give staff QR access. Built for OSHA HazCom.",
-  alternates: { canonical: "/" },
+  alternates: {
+    canonical: "/",
+    // The Canadian home pages are this page's en-CA and fr-CA versions, once they are live.
+    ...(CANADA_PAGES_LIVE ? { languages: { "en-US": "/", "en-CA": "/ca", "fr-CA": "/fr", "x-default": "/" } } : {}),
+  },
 };
 
 /**
