@@ -2,14 +2,14 @@ import "server-only";
 
 import { createHmac } from "node:crypto";
 
-import nodemailer from "nodemailer";
+import nodemailer, { type Transporter } from "nodemailer";
 
 import { getServerEnv } from "@/lib/env";
 
 export type DigestConfig = {
   from: string;
   signingSecret: string;
-  transport: nodemailer.Transporter;
+  transport: Transporter;
 };
 
 /** Null until every digest variable is set: the weekly job then does nothing. */

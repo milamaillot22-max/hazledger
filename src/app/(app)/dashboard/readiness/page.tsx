@@ -52,6 +52,7 @@ const STATUS: Record<CheckStatus, { label: string; icon: typeof CheckCircle2; cl
 const FIX_LINKS: Record<string, { href: string; label: string }> = {
   chemical_list: { href: routes.sdsLibrary, label: "Open the SDS library" },
   full_sds_each_product: { href: routes.sdsScan, label: "Scan an SDS" },
+  ordered_chemicals_have_sds: { href: routes.orders, label: "Open supply orders" },
   sds_reviewed: { href: routes.sdsLibrary, label: "Review SDSs" },
   team_access: { href: routes.teamAccess, label: "Open Team QR" },
   initial_training: { href: routes.training, label: "Open Training" },

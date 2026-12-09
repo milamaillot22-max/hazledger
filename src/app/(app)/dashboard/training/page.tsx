@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
+import { GraduationCap } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
+import { routes } from "@/config/site";
 import { requirePlan } from "@/features/billing/server";
 import { PrintButton } from "@/features/team-access/components/print-button";
 import { TrainingView } from "@/features/training/components/training-view";
@@ -19,7 +23,12 @@ export default function TrainingPage() {
             and whenever a new chemical hazard is introduced (29 CFR 1910.1200(h)).
           </p>
         </div>
-        <div className="print:hidden">
+        <div className="flex flex-wrap items-center gap-2 print:hidden">
+          <Button asChild>
+            <Link href={routes.trainingModules}>
+              <GraduationCap /> Micro-trainings (EN / ES)
+            </Link>
+          </Button>
           <PrintButton track={false} label="Print training log" />
         </div>
       </div>

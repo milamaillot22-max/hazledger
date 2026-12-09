@@ -29,6 +29,7 @@ function ready(): ReadinessInput {
     records: [{ staff_member_id: "a", topic: "initial", trained_on: "2026-11-20" }],
     productsAddedOn: ["2026-11-10"],
     answers: RULES.filter((r) => r.kind === "manual").map((r) => yes(r.id)),
+    orders: { total: 3, toReview: 0, sdsInReview: 0, sdsMissing: [] },
     today,
   };
 }

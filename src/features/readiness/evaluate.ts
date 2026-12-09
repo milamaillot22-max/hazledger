@@ -3,6 +3,7 @@
  * manager's answers. Pure (no I/O) so every rule is unit-tested.
  */
 
+import type { OrdersSummary } from "../orders/match.ts";
 import { summarizeTraining, type StaffInput, type TrainingInput } from "../training/status.ts";
 import { ANSWER_VALID_DAYS, RULES, type Rule } from "./rules.ts";
 
@@ -31,6 +32,8 @@ export type ReadinessInput = {
   /** Dates (YYYY-MM-DD) SDSs were confirmed into the library. */
   productsAddedOn: string[];
   answers: AnswerRow[];
+  /** Imported supply orders compared with the library (absent = none imported). */
+  orders?: OrdersSummary;
   /** YYYY-MM-DD */
   today: string;
 };
@@ -109,6 +112,22 @@ export function evaluateReadiness(input: ReadinessInput): Readiness {
         if (labelsOnly.length > 0)
           return { status: "action", detail: `${plural(labelsOnly.length, "product")} ${labelsOnly.length === 1 ? "has" : "have"} only a label on file. Get the full SDS from the supplier or the manufacturer's website and scan it.` };
         return { status: "met", detail: `A full SDS is on file for all ${plural(library.length, "product")}.` };
+
+      case "ordered_chemicals_have_sds": {
+        const o = input.orders;
+        if (!o || o.total === 0)
+          return { status: "not_applicable", detail: "No supply order imported yet. Import your orders to check every purchase against your SDS library." };
+        const parts: string[] = [];
+        if (o.toReview > 0) parts.push(`${plural(o.toReview, "product")} from your orders to sort: chemical or not.`);
+        if (o.sdsMissing.length > 0) {
+          const shown = o.sdsMissing.slice(0, 5).join(", ");
+          const more = o.sdsMissing.length > 5 ? ` and ${o.sdsMissing.length - 5} more` : "";
+          parts.push(`No SDS on file yet for ${shown}${more}.`);
+        }
+        if (o.sdsInReview > 0) parts.push(`${plural(o.sdsInReview, "ordered product")} ${o.sdsInReview === 1 ? "has its" : "have their"} SDS awaiting your review.`);
+        if (parts.length > 0) return { status: "action", detail: parts.join(" ") };
+        return { status: "met", detail: `Every hazardous chemical in your ${plural(o.total, "imported order line")} has a confirmed SDS.` };
+      }
 
       case "sds_reviewed":
         if (library.length === 0) return { status: "action", detail: "No SDS on file yet. Scan the SDS of each product you use." };

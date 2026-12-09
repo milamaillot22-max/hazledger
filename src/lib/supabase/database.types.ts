@@ -111,6 +111,7 @@ export type Database = {
           created_by: string
           id: string
           name: string
+          orders_inbox_token: string
           practice_type: string
           public_access_enabled: boolean
           public_access_rotated_at: string | null
@@ -124,6 +125,7 @@ export type Database = {
           created_by: string
           id?: string
           name: string
+          orders_inbox_token?: string
           practice_type: string
           public_access_enabled?: boolean
           public_access_rotated_at?: string | null
@@ -137,6 +139,7 @@ export type Database = {
           created_by?: string
           id?: string
           name?: string
+          orders_inbox_token?: string
           practice_type?: string
           public_access_enabled?: boolean
           public_access_rotated_at?: string | null
@@ -414,6 +417,295 @@ export type Database = {
             columns: ["clinic_id"]
             isOneToOne: false
             referencedRelation: "clinics"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      supply_order_items: {
+        Row: {
+          clinic_id: string
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          decision: string | null
+          description: string
+          id: string
+          manufacturer: string | null
+          order_id: string
+          position: number
+          product_name: string | null
+          quantity: string | null
+          sds_id: string | null
+          suggestion: string
+          suggestion_reason: string | null
+          supplier_sku: string | null
+        }
+        Insert: {
+          clinic_id: string
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision?: string | null
+          description: string
+          id?: string
+          manufacturer?: string | null
+          order_id: string
+          position: number
+          product_name?: string | null
+          quantity?: string | null
+          sds_id?: string | null
+          suggestion: string
+          suggestion_reason?: string | null
+          supplier_sku?: string | null
+        }
+        Update: {
+          clinic_id?: string
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision?: string | null
+          description?: string
+          id?: string
+          manufacturer?: string | null
+          order_id?: string
+          position?: number
+          product_name?: string | null
+          quantity?: string | null
+          sds_id?: string | null
+          suggestion?: string
+          suggestion_reason?: string | null
+          supplier_sku?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "supply_order_items_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: false
+            referencedRelation: "clinics"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supply_order_items_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "supply_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supply_order_items_sds_id_fkey"
+            columns: ["sds_id"]
+            isOneToOne: false
+            referencedRelation: "sds_documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      supply_orders: {
+        Row: {
+          clinic_id: string
+          created_at: string
+          created_by: string | null
+          email_from: string | null
+          email_message_id: string | null
+          email_subject: string | null
+          error: string | null
+          extraction: Json | null
+          extraction_model: string | null
+          file_mime: string | null
+          file_name: string | null
+          file_path: string | null
+          id: string
+          order_date: string | null
+          order_number: string | null
+          source: string
+          status: string
+          supplier: string | null
+          updated_at: string
+        }
+        Insert: {
+          clinic_id: string
+          created_at?: string
+          created_by?: string | null
+          email_from?: string | null
+          email_message_id?: string | null
+          email_subject?: string | null
+          error?: string | null
+          extraction?: Json | null
+          extraction_model?: string | null
+          file_mime?: string | null
+          file_name?: string | null
+          file_path?: string | null
+          id?: string
+          order_date?: string | null
+          order_number?: string | null
+          source: string
+          status?: string
+          supplier?: string | null
+          updated_at?: string
+        }
+        Update: {
+          clinic_id?: string
+          created_at?: string
+          created_by?: string | null
+          email_from?: string | null
+          email_message_id?: string | null
+          email_subject?: string | null
+          error?: string | null
+          extraction?: Json | null
+          extraction_model?: string | null
+          file_mime?: string | null
+          file_name?: string | null
+          file_path?: string | null
+          id?: string
+          order_date?: string | null
+          order_number?: string | null
+          source?: string
+          status?: string
+          supplier?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "supply_orders_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: false
+            referencedRelation: "clinics"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      training_assignments: {
+        Row: {
+          clinic_id: string
+          completed_at: string | null
+          created_at: string
+          created_by: string
+          expires_at: string
+          id: string
+          language: string | null
+          module_id: string
+          quiz_correct: number | null
+          quiz_total: number | null
+          signature: string | null
+          staff_member_id: string
+          token: string
+          training_record_id: string | null
+        }
+        Insert: {
+          clinic_id: string
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string
+          expires_at: string
+          id?: string
+          language?: string | null
+          module_id: string
+          quiz_correct?: number | null
+          quiz_total?: number | null
+          signature?: string | null
+          staff_member_id: string
+          token: string
+          training_record_id?: string | null
+        }
+        Update: {
+          clinic_id?: string
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string
+          expires_at?: string
+          id?: string
+          language?: string | null
+          module_id?: string
+          quiz_correct?: number | null
+          quiz_total?: number | null
+          signature?: string | null
+          staff_member_id?: string
+          token?: string
+          training_record_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "training_assignments_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: false
+            referencedRelation: "clinics"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "training_assignments_module_id_fkey"
+            columns: ["module_id"]
+            isOneToOne: false
+            referencedRelation: "training_modules"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "training_assignments_staff_member_id_fkey"
+            columns: ["staff_member_id"]
+            isOneToOne: false
+            referencedRelation: "staff_members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      training_modules: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          clinic_id: string
+          content: Json
+          created_at: string
+          created_by: string
+          id: string
+          model: string | null
+          practice_notes: string | null
+          sds_id: string
+          sds_reviewed_at: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          clinic_id: string
+          content: Json
+          created_at?: string
+          created_by?: string
+          id?: string
+          model?: string | null
+          practice_notes?: string | null
+          sds_id: string
+          sds_reviewed_at: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          clinic_id?: string
+          content?: Json
+          created_at?: string
+          created_by?: string
+          id?: string
+          model?: string | null
+          practice_notes?: string | null
+          sds_id?: string
+          sds_reviewed_at?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "training_modules_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: false
+            referencedRelation: "clinics"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "training_modules_sds_id_fkey"
+            columns: ["sds_id"]
+            isOneToOne: false
+            referencedRelation: "sds_documents"
             referencedColumns: ["id"]
           },
         ]

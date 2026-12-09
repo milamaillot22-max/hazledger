@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 const ITEMS = [
   { href: routes.dashboard, label: "Overview", exact: true },
   { href: routes.sdsLibrary, label: "SDS library", exact: false },
+  { href: routes.orders, label: "Orders", exact: false },
   { href: routes.training, label: "Training", exact: false },
   { href: routes.readiness, label: "Inspection check", exact: false },
   { href: routes.teamAccess, label: "Team QR", exact: false },
