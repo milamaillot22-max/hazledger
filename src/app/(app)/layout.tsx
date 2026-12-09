@@ -10,7 +10,9 @@ import { Button } from "@/components/ui/button";
 import { routes } from "@/config/site";
 import { SignOutButton } from "@/features/auth/sign-out-button";
 import { regionName } from "@/features/clinics/constants";
+import { LanguageSwitch } from "@/components/app/language-switch";
 import { getActiveClinic, getUser } from "@/lib/auth/dal";
+import { getMessages, getUiLocale } from "@/lib/i18n/locale";
 
 export const metadata: Metadata = {
   robots: { index: false },
@@ -32,19 +34,9 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
               <ClinicBadge />
             </Suspense>
           </div>
-          <div className="flex items-center gap-1">
-            <Suspense fallback={null}>
-              <UserEmail />
-            </Suspense>
-            <Button asChild size="lg" className="ml-2 rounded-lg px-3">
-              <Link href={routes.sdsScan}>
-                <ScanLine data-icon="inline-start" />
-                <span className="sm:hidden">Scan</span>
-                <span className="hidden sm:inline">Scan SDS</span>
-              </Link>
-            </Button>
-            <SignOutButton />
-          </div>
+          <Suspense fallback={null}>
+            <HeaderActions />
+          </Suspense>
         </div>
         <div className="mx-auto flex h-11 max-w-6xl items-center px-3 sm:px-5">
           <Suspense fallback={null}>
@@ -52,15 +44,53 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           </Suspense>
         </div>
       </header>
-      <div className="flex-1">{children}</div>
+      <Suspense fallback={<div className="flex-1" />}>
+        <LangScope>{children}</LangScope>
+      </Suspense>
+    </div>
+  );
+}
+
+/** The page content, marked with the interface language. */
+async function LangScope({ children }: { children: React.ReactNode }) {
+  const locale = await getUiLocale();
+  return (
+    <div className="flex-1" lang={locale}>
+      {children}
+    </div>
+  );
+}
+
+async function HeaderActions() {
+  const [clinic, { locale, t }] = await Promise.all([getActiveClinic(), getMessages()]);
+  return (
+    <div className="flex items-center gap-1" lang={locale}>
+      <UserEmail />
+      {clinic?.country === "CA" && (
+        <span className="ml-2">
+          <LanguageSwitch locale={locale} label={t.shell.language} />
+        </span>
+      )}
+      <Button asChild size="lg" className="ml-2 rounded-lg px-3">
+        <Link href={routes.sdsScan}>
+          <ScanLine data-icon="inline-start" />
+          <span className="sm:hidden">{t.shell.scan}</span>
+          <span className="hidden sm:inline">{t.shell.scanSds}</span>
+        </Link>
+      </Button>
+      <SignOutButton label={t.shell.signOut} />
     </div>
   );
 }
 
 /** OSHA-only pages (Bloodborne) are hidden for clinics outside the United States. */
 async function ClinicNav() {
-  const clinic = await getActiveClinic();
-  return <AppNav country={clinic?.country ?? "US"} />;
+  const [clinic, { locale, t }] = await Promise.all([getActiveClinic(), getMessages()]);
+  return (
+    <div lang={locale} className="min-w-0">
+      <AppNav country={clinic?.country ?? "US"} labels={t.shell.nav} navLabel={t.shell.navLabel} />
+    </div>
+  );
 }
 
 async function ClinicBadge() {
