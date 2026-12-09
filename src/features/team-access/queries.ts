@@ -70,7 +70,7 @@ export type PublicSdsDocument = {
 };
 
 export type PublicSafetyLibrary = {
-  clinic: { name: string; state: string };
+  clinic: { name: string; state: string; country?: "US" | "CA" };
   /** True when the clinic has no live subscription: documents are withheld. */
   suspended?: boolean;
   /** The practice's rooms (room map); absent before the room map existed. */

@@ -64,7 +64,9 @@ export async function listLabelData(clinicId: string) {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("sds_documents")
-    .select("id, product_name, manufacturer, manufacturer_phone, signal_word, pictograms, hazard_statements")
+    .select(
+      "id, product_name, manufacturer, manufacturer_phone, signal_word, pictograms, hazard_statements, ppe, precautionary_statements:extraction->precautionary_statements"
+    )
     .eq("clinic_id", clinicId)
     .eq("status", "current")
     .is("archived_at", null)
@@ -74,6 +76,8 @@ export async function listLabelData(clinicId: string) {
   return data.map((d) => ({
     ...d,
     hazard_statements: (d.hazard_statements ?? []) as SdsExtraction["hazard_statements"],
+    precautionary_statements: (Array.isArray(d.precautionary_statements) ? d.precautionary_statements : []) as SdsExtraction["precautionary_statements"],
+    ppe: d.ppe ?? [],
   }));
 }
 
