@@ -16,6 +16,8 @@ import { getSdsDocument, getSourceUrl, type SdsDetail } from "@/features/sds/que
 import { ARCHIVE_REASONS, RETENTION_YEARS, type ArchiveReason, type GhsCode } from "@/features/sds/schema";
 import { requirePlan } from "@/features/billing/server";
 
+// Confirming a review also prepares the team QR emergency steps in the background (after()).
+export const maxDuration = 120;
 export const metadata: Metadata = { title: "Review SDS" };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

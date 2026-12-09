@@ -265,6 +265,9 @@ export type Database = {
           created_at: string
           created_by: string
           document_type: string | null
+          emergency_guide: Json | null
+          emergency_guide_at: string | null
+          emergency_guide_model: string | null
           emergency_phone: string | null
           error: string | null
           extraction: Json | null
@@ -303,6 +306,9 @@ export type Database = {
           created_at?: string
           created_by?: string
           document_type?: string | null
+          emergency_guide?: Json | null
+          emergency_guide_at?: string | null
+          emergency_guide_model?: string | null
           emergency_phone?: string | null
           error?: string | null
           extraction?: Json | null
@@ -341,6 +347,9 @@ export type Database = {
           created_at?: string
           created_by?: string
           document_type?: string | null
+          emergency_guide?: Json | null
+          emergency_guide_at?: string | null
+          emergency_guide_model?: string | null
           emergency_phone?: string | null
           error?: string | null
           extraction?: Json | null
@@ -769,6 +778,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      emergency_guides_pending: {
+        Args: { p_limit: number }
+        Returns: string[]
+      }
       create_clinic: {
         Args: { p_name: string; p_practice_type: string; p_state: string }
         Returns: string

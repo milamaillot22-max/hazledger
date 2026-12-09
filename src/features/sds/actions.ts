@@ -1,10 +1,12 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { z } from "zod";
 
 import { routes } from "@/config/site";
 import { canAddSds } from "@/features/billing/entitlement";
+import { buildEmergencyGuide } from "@/features/emergency/run";
 import { getBillingState } from "@/features/billing/server";
 import { extractSds, ScannerError, SDS_EXTRACTION_MODEL } from "@/features/sds/extract";
 import { normalizeExtraction } from "@/features/sds/normalize";
@@ -168,6 +170,8 @@ export async function confirmSdsReview(_prev: ReviewState, formData: FormData): 
     .is("archived_at", null);
   if (error) return { status: "error", message: "We couldn't save your review. Please try again." };
 
+  // Prepare the team QR emergency steps for this product without delaying the redirect.
+  after(() => buildEmergencyGuide(v.id));
   redirect(`${routes.sdsLibrary}?saved=1`);
 }
 
