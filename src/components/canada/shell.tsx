@@ -28,7 +28,7 @@ export function CanadaShell({
   const other: CanadaLocale = locale === "fr" ? "en" : "fr";
   const home = canadaPath(locale);
   return (
-    <div lang={t.htmlLang} className="flex min-h-full flex-1 flex-col">
+    <div className="flex min-h-full flex-1 flex-col">
       <header className="sticky top-0 z-50 border-b border-slate-200/70 bg-white/90 backdrop-blur-xl backdrop-saturate-150">
         <div className="mx-auto flex h-[68px] max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex items-center gap-6">

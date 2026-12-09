@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   // Most visitors are first-time (search, ads): inline Tailwind CSS to remove the
   // render-blocking stylesheet request and speed up FCP/LCP on mobile.
-  experimental: { inlineCss: true },
+  experimental: { inlineCss: true, globalNotFound: true },
   // One canonical host: send www traffic to the apex domain (Search Console
   // was reporting www URLs separately).
   async redirects() {

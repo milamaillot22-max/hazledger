@@ -8,6 +8,9 @@ import { canadaMetadata } from "@/features/canada/seo";
 import { canadaStructuredData } from "@/features/canada/structured-data";
 import { jsonLd } from "@/lib/seo";
 
+/** Fully static, so an unknown slug is answered with a real 404 status, not a streamed 200. */
+export const ensureStatic = "navigation";
+
 export function generateStaticParams() {
   return PROVINCE_ORDER.map((p) => ({ province: PROVINCE_SLUGS.fr[p] }));
 }

@@ -1,21 +1,23 @@
 import type { Metadata, Viewport } from "next";
+import type { ReactNode } from "react";
 import { Analytics } from "@vercel/analytics/next";
 import { Public_Sans } from "next/font/google";
 
 import { siteConfig } from "@/config/site";
 import { env } from "@/lib/env";
-import "./globals.css";
 
 // Public Sans: the US Web Design System typeface. Built for regulatory sites read by
-// everyone, it signals institutional seriousness to US practice managers. Upright only.
+// everyone, it signals institutional seriousness to practice managers. Upright only.
+// Latin-ext carries every French accent and ligature (é, è, à, ç, œ).
 const publicSans = Public_Sans({
   variable: "--font-public-sans",
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
   weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
-export const metadata: Metadata = {
+/** Site-wide metadata. Each root layout (US site, /ca, /fr) starts from it. */
+export const baseMetadata: Metadata = {
   metadataBase: new URL(env.NEXT_PUBLIC_SITE_URL),
   title: {
     default: `${siteConfig.name} — ${siteConfig.tagline}`,
@@ -42,16 +44,17 @@ export const metadata: Metadata = {
   category: "Business software",
 };
 
-export const viewport: Viewport = {
+export const baseViewport: Viewport = {
   themeColor: "#ffffff",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+/**
+ * The <html> document. One per root layout, so the language attribute is right in
+ * the server HTML of every page: en-US for the US site, en-CA for /ca, fr-CA for /fr.
+ */
+export function RootHtml({ lang, children }: { lang: "en-US" | "en-CA" | "fr-CA"; children: ReactNode }) {
   return (
-    <html
-      lang="en-US"
-      className={`${publicSans.variable} h-full antialiased`}
-    >
+    <html lang={lang} className={`${publicSans.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         {children}
         {/* Vercel Web Analytics: anonymous, cookie-free visit counts. */}
