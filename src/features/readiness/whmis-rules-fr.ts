@@ -3,7 +3,7 @@
  * that use HazLedger in French. Same rules, same ids and versions as
  * ./whmis-rules.ts: only the wording is translated. Québec rules follow the
  * terms of the Règlement sur l'information concernant les produits dangereux
- * (RLRQ c S-2.1, r 8.1), checked against its French text on WHMIS_REVIEWED_ON.
+ * (RLRQ, c. S-2.1, r. 8.1), checked against its French text on WHMIS_REVIEWED_ON.
  *
  * When a rule's English text changes (and its version is bumped), update its
  * French text here: tests/whmis-fr.test.ts fails while a rule has no French
@@ -280,9 +280,9 @@ export const WHMIS_SOURCES_FR: Record<WhmisProvince, { label: string; url: strin
     },
   ],
   QC: [
-    { label: "Loi sur la santé et la sécurité du travail, RLRQ c S-2.1", url: "https://www.legisquebec.gouv.qc.ca/fr/document/cs/S-2.1" },
+    { label: "Loi sur la santé et la sécurité du travail, RLRQ, c. S-2.1", url: "https://www.legisquebec.gouv.qc.ca/fr/document/cs/S-2.1" },
     {
-      label: "Règlement sur l'information concernant les produits dangereux, RLRQ c S-2.1, r 8.1",
+      label: "Règlement sur l'information concernant les produits dangereux, RLRQ, c. S-2.1, r. 8.1",
       url: "https://www.legisquebec.gouv.qc.ca/fr/document/cr/S-2.1,%20r.%208.1",
     },
   ],
@@ -294,7 +294,7 @@ export function citationFr(c: Citation): Citation {
     .replace(/^OHSA \(Ont\.\) /, "LSST (Ont.) ")
     .replace(/^O\. Reg\. 860 /, "Règl. 860 (Ont.) ")
     .replace(/^BC OHS Reg\. /, "OHS Reg. (C.-B.) ")
-    .replace(/^CQLR /, "RLRQ ")
+    .replace(/^CQLR c ([A-Z]-?[\d.]+)(?:, r ([\d.]+))?/, (_m, ch: string, r?: string) => `RLRQ, c. ${ch}${r ? `, r. ${r}` : ""}`)
     .replace(/\bs\. /g, "art. ");
   const url = c.url.replace("legisquebec.gouv.qc.ca/en/", "legisquebec.gouv.qc.ca/fr/");
   return { ref, url };

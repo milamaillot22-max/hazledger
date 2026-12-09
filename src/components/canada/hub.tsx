@@ -124,7 +124,10 @@ export function CanadaHub({ locale }: { locale: CanadaLocale }) {
                     className="group flex h-full flex-col rounded-2xl p-7 ring-1 ring-slate-200/80 transition-shadow hover:shadow-lg hover:shadow-slate-200/70 focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:outline-none"
                   >
                     <span className="text-xl font-semibold text-slate-950">{prov.name}</span>
-                    <span className="mt-1 text-sm font-medium text-primary">{prov.inspector}</span>
+                    <span className="mt-1 text-sm font-medium text-primary">
+                      {t.coverage.enforcedBy}
+                      {prov.inspector}
+                    </span>
                     <span className="mt-4 flex-1 text-[15px] leading-relaxed text-slate-600">{prov.highlight}</span>
                     <span className="mt-5 text-sm text-slate-500">{prov.law}</span>
                     <span className="mt-2 text-sm font-medium text-slate-700">{t.coverage.points(WHMIS_RULES[p].length)}</span>
@@ -167,10 +170,10 @@ export function CanadaHub({ locale }: { locale: CanadaLocale }) {
       ) : null}
 
       <section id="pricing" className="scroll-mt-20 border-t border-slate-200/70 bg-white py-20 sm:py-28">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2">
+        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 [&>*]:min-w-0">
           <SectionHeading eyebrow={t.pricing.eyebrow} title={t.pricing.title} description={t.pricing.note} />
           <div className="card-soft rounded-3xl p-8 sm:p-10">
-            <p className="flex items-baseline gap-3">
+            <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <span className="text-5xl font-bold tracking-tight text-slate-950">{t.pricing.price}</span>
               <span className="text-[15px] text-slate-500">{t.pricing.per}</span>
             </p>

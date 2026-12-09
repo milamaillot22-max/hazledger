@@ -33,7 +33,7 @@ export function CanadaShell({
         <div className="mx-auto flex h-[68px] max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex items-center gap-6">
             <Logo href={home} label={t.nav.home} />
-            <nav aria-label={locale === "fr" ? "Principal" : "Main"} className="hidden md:block">
+            <nav aria-label={locale === "fr" ? "Navigation principale" : "Main"} className="hidden md:block">
               <ul className="flex items-center gap-0.5">
                 <li>
                   <Link href={`${home}#demo`} className={linkClass}>
