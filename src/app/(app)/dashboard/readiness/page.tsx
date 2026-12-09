@@ -9,6 +9,7 @@ import { requirePlan } from "@/features/billing/server";
 import { AnswerButtons } from "@/features/readiness/components/answer-buttons";
 import { nextActions, type CheckResult, type CheckStatus } from "@/features/readiness/evaluate";
 import { getReadiness } from "@/features/readiness/queries";
+import { regionName } from "@/features/clinics/constants";
 import { jurisdictionOf, reviewedOn } from "@/features/readiness/jurisdiction";
 import { AREA_LABELS, NOTES, type RuleArea } from "@/features/readiness/rules";
 import { WHMIS_NOTES, WHMIS_SOURCES } from "@/features/readiness/whmis-rules";
@@ -22,10 +23,9 @@ export default function ReadinessPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold text-slate-900 sm:text-3xl">Inspection check</h1>
-          <p className="mt-1 max-w-2xl text-[15px] text-slate-600">
-            Every point an inspector checks under your hazard communication rules, with the article of law it comes from.
-            HazLedger verifies what your records show; you confirm what only you can see.
-          </p>
+          <Suspense fallback={<p className="mt-1 h-12 max-w-2xl" aria-hidden="true" />}>
+            <Intro />
+          </Suspense>
         </div>
         <div className="flex flex-wrap items-center gap-2 print:hidden">
           <Suspense fallback={null}>
@@ -38,6 +38,19 @@ export default function ReadinessPage() {
         <Readiness />
       </Suspense>
     </div>
+  );
+}
+
+async function Intro() {
+  const { clinic } = await requirePlan();
+  const j = jurisdictionOf(clinic.country, clinic.state);
+  return (
+    <p className="mt-1 max-w-2xl text-[15px] text-slate-600">
+      {j.kind === "whmis"
+        ? `Every point a ${regionName("CA", j.province)} inspector checks under WHMIS, with the article of law it comes from.`
+        : "Every point an OSHA inspector checks under the Hazard Communication Standard, with the paragraph it comes from."}{" "}
+      HazLedger verifies what your records show; you confirm what only you can see.
+    </p>
   );
 }
 
@@ -256,7 +269,11 @@ function CheckCard({ check: c, canEdit }: { check: CheckResult; canEdit: boolean
               />
             )}
             {c.canConfirmNoNewHazard && canEdit && (
-              <AnswerButtons ruleId={rule.id} current={null} options={[{ value: "yes", label: "No new hazard: confirm" }]} />
+              <AnswerButtons
+                ruleId={rule.id}
+                current={null}
+                options={[{ value: "yes", label: rule.newProduct === "informed" ? "Workers informed: confirm" : "No new hazard: confirm" }]}
+              />
             )}
             {c.canConfirmSupplierUnchanged && canEdit && (
               <AnswerButtons

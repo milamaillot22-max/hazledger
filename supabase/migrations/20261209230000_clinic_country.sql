@@ -7,7 +7,8 @@
 -- two-letter province code and `country` selects the rule set.
 --
 -- 1. clinics.country: 'US' (default, every existing clinic) or 'CA'.
--- 2. A Canadian clinic's `state` must be a Canadian province or territory.
+-- 2. A Canadian clinic's `state` must be a province with a verified rule
+--    set (ON, BC, QC). Alberta and others are added with their rules.
 -- 3. create_clinic takes the country (defaults to 'US').
 --
 -- Strictly additive for existing clinics.
@@ -20,7 +21,7 @@ alter table public.clinics
 alter table public.clinics
   add constraint clinics_ca_province_check check (
     country <> 'CA'
-    or state in ('AB', 'BC', 'MB', 'NB', 'NL', 'NS', 'NT', 'NU', 'ON', 'PE', 'QC', 'SK', 'YT')
+    or state in ('BC', 'ON', 'QC')
   );
 
 comment on column public.clinics.country is

@@ -42,6 +42,8 @@ export type ReadinessInput = {
   rules?: readonly Rule[];
   /** Date that rule set was last checked against the law. */
   reviewedOn?: string;
+  /** How dates read in details: MM/DD/YYYY (US) or YYYY-MM-DD (Canada). */
+  dateStyle?: "us" | "iso";
 };
 
 /**
@@ -74,7 +76,7 @@ const STALE_YEARS = 5;
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
-function usDate(iso: string) {
+function formatUsDate(iso: string) {
   const [y, m, d] = iso.slice(0, 10).split("-");
   return `${m}/${d}/${y}`;
 }
@@ -99,6 +101,7 @@ export function validAnswer(rule: Rule, answers: AnswerRow[], today: string): { 
 
 export function evaluateReadiness(input: ReadinessInput): Readiness {
   const { today } = input;
+  const usDate = (iso: string) => (input.dateStyle === "iso" ? iso.slice(0, 10) : formatUsDate(iso));
   const library = input.docs.filter((d) => d.archived_at === null && (d.status === "current" || d.status === "needs_review"));
   const confirmed = library.filter((d) => d.status === "current");
   const awaiting = library.filter((d) => d.status === "needs_review");
@@ -156,7 +159,7 @@ export function evaluateReadiness(input: ReadinessInput): Readiness {
 
       case "initial_training": {
         if (active.length === 0)
-          return { status: "action", detail: "Add your employees on the Training page and record their initial HazCom training." };
+          return { status: "action", detail: "Add your employees on the Training page and record their initial training." };
         const missing = names("needs_initial");
         if (missing.length > 0)
           return { status: "action", detail: `No initial training on record for ${missing.join(", ")}.` };
@@ -170,15 +173,27 @@ export function evaluateReadiness(input: ReadinessInput): Readiness {
         if (behind.length === 0)
           return { status: "met", detail: "Every employee was trained after the latest product was added." };
         const latestProduct = input.productsAddedOn.reduce((a, b) => (b > a ? b : a), "");
+        const mode = rule.newProduct ?? "no_new_hazard";
+        if (mode === "training_required")
+          return {
+            status: "action",
+            detail: `Products were added after the last training of ${behind.join(", ")}. Train them on these products before they use them, then record the session.`,
+          };
         const { valid } = validAnswer(rule, input.answers, today);
         if (valid?.answer === "yes" && valid.answered_at.slice(0, 10) >= latestProduct)
           return {
             status: "met",
-            detail: `You confirmed on ${usDate(valid.answered_at)} that the products added since the last training bring no hazard your team was not trained on.`,
+            detail:
+              mode === "informed"
+                ? `You confirmed on ${usDate(valid.answered_at)} that your workers were informed of the hazards of the products added since the last training, shown their labels and SDSs, and instructed on any new handling or emergency procedure.`
+                : `You confirmed on ${usDate(valid.answered_at)} that the products added since the last training bring no hazard your team was not trained on.`,
           };
         return {
           status: "action",
-          detail: `Products were added after the last training of ${behind.join(", ")}. Record a new-hazard training, or confirm that these products bring no hazard your team was not trained on.`,
+          detail:
+            mode === "informed"
+              ? `Products were added after the last training of ${behind.join(", ")}. Record a training, or confirm that your workers were informed of these products' hazards, shown their labels and SDSs, and instructed on any new handling or emergency procedure.`
+              : `Products were added after the last training of ${behind.join(", ")}. Record a new-hazard training, or confirm that these products bring no hazard your team was not trained on.`,
           canConfirmNoNewHazard: true,
         };
       }

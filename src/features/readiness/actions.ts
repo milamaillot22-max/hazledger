@@ -25,7 +25,8 @@ export async function answerReadinessCheck(_prev: AnswerState, formData: FormDat
   if (!parsed.success) return { status: "error", message: "Choose an answer." };
 
   const rule = rulesFor(jurisdictionOf(clinic.country, clinic.state)).find((r) => r.id === parsed.data.rule_id);
-  const confirmable = !!rule && CONFIRMABLE_AUTO_RULES.has(rule.id) && parsed.data.answer === "yes";
+  const confirmable =
+    !!rule && CONFIRMABLE_AUTO_RULES.has(rule.id) && rule.newProduct !== "training_required" && parsed.data.answer === "yes";
   if (!rule || (rule.kind !== "manual" && !confirmable)) return { status: "error", message: "This check can't be answered." };
   if (parsed.data.answer === "na" && !(rule.kind === "manual" && rule.allowNotApplicable)) {
     return { status: "error", message: "This requirement applies to every clinic." };

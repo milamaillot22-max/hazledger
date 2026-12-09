@@ -52,6 +52,7 @@ export async function loadReadinessInput(supabase: Db, clinicId: string, today: 
     today,
     rules: rulesFor(jurisdiction),
     reviewedOn: reviewedOn(jurisdiction),
+    dateStyle: jurisdiction.kind === "whmis" ? "iso" : "us",
   };
 }
 

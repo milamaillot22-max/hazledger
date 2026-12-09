@@ -54,6 +54,12 @@ type BaseRule = {
   /** What the regulation requires, in plain words. */
   requirement: string;
   citations: Citation[];
+  /**
+   * new_hazard_training only: what the manager may confirm instead of a new
+   * training record when products were added. Default "no_new_hazard"
+   * (29 CFR 1910.1200(h)(1) turns on a new hazard, not a new product).
+   */
+  newProduct?: "no_new_hazard" | "informed" | "training_required";
 };
 
 /** Verified by HazLedger from the clinic's own records. */

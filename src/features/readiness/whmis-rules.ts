@@ -155,6 +155,7 @@ const ONTARIO: Rule[] = [
   },
   {
     id: "new_hazard_training",
+    newProduct: "informed",
     version: 1,
     kind: "auto",
     area: "training",
@@ -173,7 +174,7 @@ const ONTARIO: Rule[] = [
       "Workers are instructed on the contents and purpose of labels and SDSs, procedures for safe use, storage, handling and disposal, procedures for fugitive emissions, and emergency procedures.",
     question:
       "Did your training cover: reading labels and SDSs, safe use, storage, handling and disposal, fugitive emissions, and emergency procedures?",
-    fix: "Use the WHMIS training module in HazLedger and record the session on the Training page.",
+    fix: "Cover the missing topics in your next session and record it on the Training page.",
     citations: [reg860("s. 7(1)"), reg860("s. 7(3)")],
   },
   {
@@ -292,6 +293,7 @@ const BRITISH_COLUMBIA: Rule[] = [
   },
   {
     id: "new_hazard_training",
+    newProduct: "informed",
     version: 1,
     kind: "auto",
     area: "training",
@@ -310,7 +312,7 @@ const BRITISH_COLUMBIA: Rule[] = [
       "Training covers the contents of labels and SDSs, procedures for safe use, storage, handling and disposal, and emergency procedures, specific to the workplace.",
     question:
       "Did your training cover: reading labels and SDSs, safe use, storage, handling and disposal of your products, and your emergency procedures?",
-    fix: "Use the WHMIS training module in HazLedger and record the session on the Training page.",
+    fix: "Cover the missing topics in your next session and record it on the Training page.",
     citations: [bc("s. 5.7")],
   },
   {
@@ -442,6 +444,7 @@ const QUEBEC: Rule[] = [
   },
   {
     id: "new_hazard_training",
+    newProduct: "training_required",
     version: 1,
     kind: "auto",
     area: "training",
@@ -460,7 +463,7 @@ const QUEBEC: Rule[] = [
       "The program covers the meaning of labels and SDSs, the hazards of each product, safe use, handling, storage and disposal, fugitive emissions where relevant, emergency procedures, and where the SDSs are, how to reach them and how to print them.",
     question:
       "Did your training cover: labels and SDSs, the hazards of each product, safe use and disposal, emergency procedures, and how to reach and print the SDSs?",
-    fix: "Use the WHMIS training module in HazLedger and record the session on the Training page.",
+    fix: "Cover the missing topics in your next session and record it on the Training page.",
     citations: [qc("s. 30")],
   },
   {

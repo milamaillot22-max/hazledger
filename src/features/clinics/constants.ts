@@ -102,7 +102,7 @@ export const COUNTRY_CODES = COUNTRIES.map((c) => c.code) as [Country, ...Countr
  * checked article by article against the text in force:
  * ON: OHSA R.S.O. 1990 c O.1 + R.R.O. 1990, Reg. 860;
  * BC: OHS Regulation Part 5; QC: CQLR c S-2.1, r 8.1.
- * The database accepts every province and territory (clinics_ca_province_check).
+ * The database accepts exactly these (clinics_ca_province_check).
  */
 export const CA_PROVINCES = [
   { code: "BC", name: "British Columbia" },

@@ -133,3 +133,32 @@ test("jurisdiction: US clinics keep OSHA HazCom, Canadian clinics get their prov
   assert.equal(rulesFor(jurisdictionOf("CA", "QC")), WHMIS_RULES.QC);
   assert.throws(() => jurisdictionOf("CA", "AB"));
 });
+
+test("Québec: a new product needs training before use, no confirmation can replace it (r 8.1, s. 32)", () => {
+  const input = ready("QC");
+  input.productsAddedOn = ["2026-12-05"];
+  input.answers.push(yes("new_hazard_training", "2026-12-06T10:00:00Z"));
+  const c = check(input, "new_hazard_training");
+  assert.equal(c.status, "action");
+  assert.ok(!c.canConfirmNoNewHazard);
+  assert.match(c.detail, /before they use them/);
+});
+
+test("Ontario and BC: workers informed of a new product's hazards can be confirmed", () => {
+  for (const p of ["ON", "BC"] as const) {
+    const input = ready(p);
+    input.productsAddedOn = ["2026-12-05"];
+    const before = check(input, "new_hazard_training");
+    assert.equal(before.status, "action");
+    assert.equal(before.canConfirmNoNewHazard, true);
+    assert.match(before.detail, /informed/);
+    input.answers.push(yes("new_hazard_training", "2026-12-06T10:00:00Z"));
+    assert.equal(check(input, "new_hazard_training").status, "met");
+  }
+});
+
+test("Canadian details show dates as YYYY-MM-DD", () => {
+  const input = { ...ready("ON"), dateStyle: "iso" as const };
+  assert.match(check(input, "team_access").detail, /2026-11-15/);
+  assert.match(check(input, "on_updated_sds").detail, /2026-12-01/);
+});
