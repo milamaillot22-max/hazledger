@@ -117,12 +117,14 @@ export const CA_PROVINCE_CODES = CA_PROVINCES.map((p) => p.code) as [
 ];
 
 /**
- * Canadian sign-up opens once the WHMIS rule set, the Canadian emergency
- * numbers and the French interface are live (Québec requires French:
- * labels and SDSs, CQLR c S-2.1, s. 62.4; staff communications and training
- * documents, CQLR c C-11, s. 41).
+ * Canadian sign-up, open since 2026-12-09: the WHMIS rule set, the Canadian
+ * emergency numbers, the French interface and the French Terms and Privacy
+ * Policy are live (Québec requires French: labels and SDSs, CQLR c S-2.1,
+ * s. 62.4; staff communications and training documents, CQLR c C-11, s. 41;
+ * contracts of adhesion, CQLR c C-11, s. 55). Also makes the Canadian pages
+ * indexable (CANADA_PAGES_LIVE).
  */
-export const CANADA_SIGNUP_OPEN = false;
+export const CANADA_SIGNUP_OPEN = true;
 
 export function practiceTypeLabel(value: string) {
   return PRACTICE_TYPES.find((p) => p.value === value)?.label ?? value;
