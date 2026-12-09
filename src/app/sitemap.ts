@@ -14,7 +14,7 @@ import { absoluteUrl } from "@/lib/seo";
  * not on every deploy.
  */
 const PAGES_UPDATED = "2026-12-02";
-const LEGAL_UPDATED = "2026-11-13";
+const LEGAL_UPDATED = "2026-12-09";
 const CANADA_UPDATED = "2026-12-09";
 
 const latestPost = POSTS.map((p) => p.updatedAt ?? p.publishedAt).sort().at(-1) ?? PAGES_UPDATED;
@@ -43,6 +43,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: absoluteUrl(routes.terms), lastModified: LEGAL_UPDATED, changeFrequency: "yearly", priority: 0.2 },
     { url: absoluteUrl(routes.privacy), lastModified: LEGAL_UPDATED, changeFrequency: "yearly", priority: 0.2 },
     ...(CANADA_PAGES_LIVE ? canadaEntries() : []),
+    ...(CANADA_PAGES_LIVE
+      ? [
+          { url: absoluteUrl(routes.termsFr), lastModified: LEGAL_UPDATED, changeFrequency: "yearly" as const, priority: 0.2 },
+          { url: absoluteUrl(routes.privacyFr), lastModified: LEGAL_UPDATED, changeFrequency: "yearly" as const, priority: 0.2 },
+        ]
+      : []),
   ];
 }
 

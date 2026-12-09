@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 
 import { LegalPage, type LegalSection } from "@/components/marketing/legal-page";
 import { routes, siteConfig } from "@/config/site";
+import { CANADA_PAGES_LIVE } from "@/features/canada/seo";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description: `What data ${siteConfig.name} collects, why, who processes it and your choices.`,
-  alternates: { canonical: routes.privacy },
+  alternates: { canonical: routes.privacy, ...(CANADA_PAGES_LIVE ? { languages: { en: routes.privacy, "fr-CA": routes.privacyFr } } : {}) },
 };
 
 const operator = siteConfig.legalEntity
@@ -25,7 +26,8 @@ const SECTIONS: LegalSection[] = [
     body: [
       [
         "Account data: your email address and, if you sign in with Google, your name and profile basics provided by Google.",
-        "Clinic data: clinic name, US state, practice type and team roles.",
+        "Clinic data: clinic name, country, state or province, practice type and team roles.",
+        "Training records: names of trained workers, modules completed, dates and signatures.",
         "Documents you upload: SDS PDFs, label photos and the records extracted from them.",
         "Billing data: plan, billing status and your billing name and address. Card details are collected and stored by Stripe, never by us.",
         "Technical data: basic logs needed to run and secure the service (for example IP address and request times).",
@@ -67,7 +69,7 @@ const SECTIONS: LegalSection[] = [
   {
     title: "Cookies",
     body: [
-      "We use only the cookies needed to keep you signed in and secure. We do not use advertising or cross-site tracking cookies. To count visits to our website we use Vercel Web Analytics, which sets no cookies and does not identify individual visitors.",
+      "We use only the cookies needed to keep you signed in and secure, and to remember your display language. We do not use advertising or cross-site tracking cookies. To count visits to our website we use Vercel Web Analytics, which sets no cookies and does not identify individual visitors.",
     ],
   },
   {
@@ -85,7 +87,15 @@ const SECTIONS: LegalSection[] = [
   {
     title: "Your choices and rights",
     body: [
-      "You can access, correct, export or delete your data by emailing us. Depending on where you live, you may have additional rights under laws such as the CCPA, the Swiss Federal Act on Data Protection (FADP) or the GDPR; we honor these requests and answer within 30 days.",
+      "You can access, correct, export or delete your data by emailing us. Depending on where you live, you may have additional rights under laws such as the CCPA, PIPEDA, Québec's private sector privacy act, the Swiss Federal Act on Data Protection (FADP) or the GDPR, including data portability; we honor these requests and answer within 30 days.",
+    ],
+  },
+  {
+    title: "Canada and Québec",
+    body: [
+      `For clinics in Canada, this policy also reflects the Personal Information Protection and Electronic Documents Act (PIPEDA), British Columbia's Personal Information Protection Act and Québec's Act respecting the protection of personal information in the private sector. The person in charge of the protection of personal information is ${siteConfig.legalEntity ? siteConfig.legalEntity.name.replace(" (sole proprietor)", "") : siteConfig.name}, operator of ${siteConfig.name}, reachable at ${siteConfig.contactEmail}.`,
+      "Worker information, such as names in training records, is processed on behalf of the clinic, which remains responsible for it. Before communicating personal information outside Québec, a Québec business must conduct a privacy impact assessment (s. 17 of the Québec Act); we provide the information needed for that assessment on request. We notify affected clinics promptly of any confidentiality incident presenting a risk of serious injury.",
+      "You may also file a complaint with the Commission d'accès à l'information du Québec, the Office of the Privacy Commissioner of Canada or the Office of the Information and Privacy Commissioner for British Columbia, as applicable.",
     ],
   },
   {
@@ -98,9 +108,10 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy Policy"
-      updated="November 13, 2026"
+      updated="December 9, 2026"
       intro={`This policy explains how ${siteConfig.name} handles information when you use our website and service.`}
       sections={SECTIONS}
+      translation={{ href: routes.privacyFr, label: "Version française", lang: "fr-CA" }}
     />
   );
 }

@@ -12,6 +12,9 @@ import { SOLUTIONS } from "@/features/solutions/data";
 import { articleStructuredData, jsonLd } from "@/lib/seo";
 import { PageBackdrop } from "@/components/marketing/page-backdrop";
 
+/** Fully static, so an unknown slug is answered with a real 404 status, not a streamed 200. */
+export const ensureStatic = "navigation";
+
 export function generateStaticParams() {
   return POSTS.map((p) => ({ slug: p.slug }));
 }

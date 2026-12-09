@@ -3,11 +3,12 @@ import type { Metadata } from "next";
 import { LegalPage, type LegalSection } from "@/components/marketing/legal-page";
 import { getPlan } from "@/config/pricing";
 import { routes, siteConfig } from "@/config/site";
+import { CANADA_PAGES_LIVE } from "@/features/canada/seo";
 
 export const metadata: Metadata = {
   title: "Terms of Service",
   description: `Terms that govern your ${siteConfig.name} subscription: trial, billing, cancellation, refunds and acceptable use.`,
-  alternates: { canonical: routes.terms },
+  alternates: { canonical: routes.terms, ...(CANADA_PAGES_LIVE ? { languages: { en: routes.terms, "fr-CA": routes.termsFr } } : {}) },
 };
 
 const pro = getPlan("pro");
@@ -28,7 +29,7 @@ const SECTIONS: LegalSection[] = [
     title: "The service",
     body: [
       `${siteConfig.name} is online software that helps dental, veterinary and medical practices organize Safety Data Sheets (SDSs), extract their content with AI-assisted scanning, and give staff access to them through a QR code.`,
-      `${siteConfig.name} is a tool. It does not provide legal, safety or regulatory advice, and using it does not by itself make a workplace compliant with OSHA's Hazard Communication Standard (29 CFR 1910.1200) or any state plan. You remain responsible for your hazard communication program, labels, training and for reviewing every SDS record before relying on it. OSHA does not certify or endorse software.`,
+      `${siteConfig.name} is a tool. It does not provide legal, safety or regulatory advice, and using it does not by itself make a workplace compliant with OSHA's Hazard Communication Standard (29 CFR 1910.1200), any state plan, WHMIS or any provincial occupational health and safety regulation. You remain responsible for your hazard communication or WHMIS program, labels, training and for reviewing every SDS record before relying on it. No regulator, including OSHA, certifies or endorses software.`,
     ],
   },
   {
@@ -60,7 +61,7 @@ const SECTIONS: LegalSection[] = [
       "You can cancel at any time from Billing in your dashboard. Cancellation takes effect at the end of the current paid period; you keep full access until then and are not charged again.",
       "Fees already paid are non-refundable, including for partially used periods, except where a refund is required by law. If you were charged in error, contact us within 30 days and we will refund the erroneous charge.",
       "After a subscription or trial ends, your library is kept and stays readable by owners and admins, but adding new SDSs requires an active plan. Your team's QR access keeps working for 14 days after the end date, then pauses until you choose a plan again; scanning the poster then shows that access is paused.",
-      "Keeping Safety Data Sheets accessible to your employees remains your responsibility under OSHA's Hazard Communication Standard. Before cancelling, or before access pauses, make sure your team has another way to reach them.",
+      "Keeping Safety Data Sheets accessible to your employees remains your responsibility under OSHA's Hazard Communication Standard or, in Canada, under WHMIS and provincial regulations. Before cancelling, or before access pauses, make sure your team has another way to reach them.",
     ],
   },
   {
@@ -120,7 +121,7 @@ const SECTIONS: LegalSection[] = [
         "We are not liable for delays or failures caused by events beyond our reasonable control (for example outages of internet or hosting providers).",
         "You may not transfer your account without our consent; we may transfer these terms as part of a reorganization or sale of the business, with notice to you.",
         "Notices are sent by email: ours to the clinic owner's email address, yours to our contact address.",
-        "These terms are written in English; any translation is for convenience only.",
+        "These terms are available in English and in French. Clinics located in Québec receive the French version first and are bound by the English version only at their express wish.",
       ],
     ],
   },
@@ -136,9 +137,10 @@ export default function TermsPage() {
   return (
     <LegalPage
       title="Terms of Service"
-      updated="November 13, 2026"
+      updated="December 9, 2026"
       intro={`These terms are an agreement between you (the clinic and its users) and ${siteConfig.name}. By starting a trial or subscribing, you agree to them.`}
       sections={SECTIONS}
+      translation={{ href: routes.termsFr, label: "Version française", lang: "fr-CA" }}
     />
   );
 }
