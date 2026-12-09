@@ -14,6 +14,11 @@ async function requireEditor() {
   if (ctx.clinic.role !== "owner" && ctx.clinic.role !== "admin") {
     throw new Error("Only clinic owners and admins can change bloodborne pathogens records.");
   }
+  // OSHA-only module: it records hepatitis B vaccination status (health
+  // information). Canadian clinics never store it (privacy assessment, s. 17).
+  if (ctx.clinic.country !== "US") {
+    throw new Error("The bloodborne pathogens module is available to US clinics only.");
+  }
   return ctx;
 }
 
