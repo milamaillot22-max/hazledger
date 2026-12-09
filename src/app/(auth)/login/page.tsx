@@ -2,13 +2,21 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { AuthForm, AuthFormSkeleton } from "@/features/auth/auth-form";
+import { getMessages, getUiLocale } from "@/lib/i18n/locale";
 
-export const metadata: Metadata = { title: "Sign in" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getMessages();
+  return { title: t.auth.signInTitle };
+}
 
 export default function LoginPage() {
   return (
     <Suspense fallback={<AuthFormSkeleton />}>
-      <AuthForm mode="login" />
+      <LocalizedForm />
     </Suspense>
   );
+}
+
+async function LocalizedForm() {
+  return <AuthForm mode="login" locale={await getUiLocale()} />;
 }

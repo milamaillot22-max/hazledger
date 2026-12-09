@@ -7,18 +7,23 @@ import { getActiveClinic } from "@/lib/auth/dal";
 
 import { messagesFor, type Messages, type UiLocale } from "./messages";
 
+import { UI_LOCALE_COOKIE } from "./cookie";
+
 export type { UiLocale };
-export const UI_LOCALE_COOKIE = "hz_lang";
+export { UI_LOCALE_COOKIE };
 
 /**
  * Interface language: English, or French for Canadian clinics. Québec
  * clinics open in French (Charter of the French language, CQLR c C-11,
  * s. 41: written communications to staff); any Canadian user can switch.
+ * Before a clinic exists (sign-in, onboarding), the language chosen on this
+ * device applies, set by a French page's link (?lang=fr, see proxy.ts).
  */
 export const getUiLocale = cache(async (): Promise<UiLocale> => {
   const clinic = await getActiveClinic();
-  if (!clinic || clinic.country !== "CA") return "en";
   const chosen = (await cookies()).get(UI_LOCALE_COOKIE)?.value;
+  if (!clinic) return chosen === "fr" ? "fr" : "en";
+  if (clinic.country !== "CA") return "en";
   if (chosen === "en" || chosen === "fr") return chosen;
   return clinic.state === "QC" ? "fr" : "en";
 });

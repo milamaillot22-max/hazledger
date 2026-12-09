@@ -16,34 +16,17 @@ import {
   type MagicLinkState,
 } from "@/features/auth/actions";
 import { GoogleIcon } from "@/features/auth/google-icon";
-
-const URL_ERRORS: Record<string, string> = {
-  link_invalid:
-    "That sign-in link is invalid or has expired. Request a new one below.",
-  oauth: "Google sign-in couldn't be started. Try again or use your email.",
-};
+import { messagesFor, type Messages, type UiLocale } from "@/lib/i18n/messages";
 
 type Mode = "login" | "signup";
 
-const COPY: Record<Mode, { title: string; subtitle: string; cta: string }> = {
-  login: {
-    title: "Sign in to your account",
-    subtitle: "Welcome back. We'll email you a secure sign-in link.",
-    cta: "Email me a sign-in link",
-  },
-  signup: {
-    title: "Start your free trial",
-    subtitle: `${siteConfig.trialDays} days free, everything included · $0 today · cancel anytime before the trial ends.`,
-    cta: "Create my account",
-  },
-};
-
-export function AuthForm({ mode }: { mode: Mode }) {
+export function AuthForm({ mode, locale = "en" }: { mode: Mode; locale?: UiLocale }) {
+  const m = messagesFor(locale).auth;
   // Remounting the form resets the action state ("use a different email").
   const [formKey, setFormKey] = useState(0);
   const searchParams = useSearchParams();
   const next = searchParams.get("next") ?? routes.dashboard;
-  const urlError = URL_ERRORS[searchParams.get("error") ?? ""];
+  const urlError = m.urlErrors[searchParams.get("error") ?? ""];
   const prefillEmail = searchParams.get("email") ?? undefined;
   const source = searchParams.get("source") ?? undefined;
   const plan = searchParams.get("plan") ?? undefined;
@@ -53,6 +36,8 @@ export function AuthForm({ mode }: { mode: Mode }) {
     <EmailFlow
       key={formKey}
       mode={mode}
+      m={m}
+      locale={locale}
       next={next}
       urlError={urlError}
       prefillEmail={prefillEmail}
@@ -66,6 +51,8 @@ export function AuthForm({ mode }: { mode: Mode }) {
 
 function EmailFlow({
   mode,
+  m,
+  locale,
   next,
   urlError,
   prefillEmail,
@@ -75,6 +62,8 @@ function EmailFlow({
   onReset,
 }: {
   mode: Mode;
+  m: Messages["auth"];
+  locale: UiLocale;
   next: string;
   urlError?: string;
   prefillEmail?: string;
@@ -87,10 +76,11 @@ function EmailFlow({
     sendMagicLink,
     { status: "idle" }
   );
-  const copy = COPY[mode];
+  const copy =
+    mode === "login" ? m.login : { ...m.signup, subtitle: m.signup.subtitle(siteConfig.trialDays) };
 
   if (state.status === "sent") {
-    return <CheckInbox email={state.email} onReset={onReset} />;
+    return <CheckInbox email={state.email} onReset={onReset} m={m} />;
   }
 
   const error = state.status === "error" ? state.message : urlError;
@@ -114,12 +104,12 @@ function EmailFlow({
         <>
           <form action={signInWithGoogle} className="mt-8">
             <input type="hidden" name="next" value={next} />
-            <GoogleButton />
+            <GoogleButton label={m.google} />
           </form>
 
           <div className="my-7 flex items-center gap-3 text-xs font-medium text-slate-400">
             <span className="h-px flex-1 bg-slate-200" />
-            or continue with email
+            {m.orEmail}
             <span className="h-px flex-1 bg-slate-200" />
           </div>
         </>
@@ -127,18 +117,19 @@ function EmailFlow({
 
       <form action={formAction} className={siteConfig.googleSignIn ? "space-y-5" : "mt-8 space-y-5"} noValidate>
         <input type="hidden" name="next" value={next} />
+        <input type="hidden" name="lang" value={locale} />
         {source ? <input type="hidden" name="source" value={source} /> : null}
         {plan ? <input type="hidden" name="plan" value={plan} /> : null}
         {billing ? <input type="hidden" name="billing" value={billing} /> : null}
         <div className="space-y-1.5">
-          <Label htmlFor="email" className="text-slate-700">Work email</Label>
+          <Label htmlFor="email" className="text-slate-700">{m.workEmail}</Label>
           <Input
             id="email"
             name="email"
             type="email"
             autoComplete="email"
             inputMode="email"
-            placeholder="you@yourclinic.com"
+            placeholder={m.emailPlaceholder}
             defaultValue={state.status === "error" ? state.email : prefillEmail}
             aria-invalid={state.status === "error" || undefined}
             className="h-12 rounded-xl border-slate-200 bg-white px-4 text-[15px] shadow-xs placeholder:text-slate-400 focus-visible:border-primary focus-visible:ring-sky-100"
@@ -146,37 +137,37 @@ function EmailFlow({
             autoFocus
           />
         </div>
-        <SubmitButton label={copy.cta} />
+        <SubmitButton label={copy.cta} sending={m.sending} />
       </form>
 
       {mode === "signup" ? (
         <p className="mt-4 text-center text-xs leading-relaxed text-slate-500">
-          By creating an account you agree to the {siteConfig.name}{" "}
+          {m.agreePrefix(siteConfig.name)}
           <Link href={routes.terms} className="underline underline-offset-2 hover:text-slate-700">
-            Terms of Service
-          </Link>{" "}
-          and{" "}
+            {m.terms}
+          </Link>
+          {m.and}
           <Link href={routes.privacy} className="underline underline-offset-2 hover:text-slate-700">
-            Privacy Policy
+            {m.privacy}
           </Link>
           .
         </p>
       ) : null}
 
       <p className="mt-8 border-t border-slate-100 pt-6 text-center text-sm text-slate-600">
-        {mode === "signup" ? "Already have an account? " : `New to ${siteConfig.name}? `}
+        {mode === "signup" ? m.haveAccount : m.newTo(siteConfig.name)}
         <Link
           href={mode === "signup" ? routes.login : routes.signup}
           className="font-semibold text-primary underline-offset-4 hover:underline"
         >
-          {mode === "signup" ? "Sign in" : "Start a free trial"}
+          {mode === "signup" ? m.signIn : m.startTrial}
         </Link>
       </p>
     </div>
   );
 }
 
-function GoogleButton() {
+function GoogleButton({ label }: { label: string }) {
   const { pending } = useFormStatus();
   return (
     <Button
@@ -191,19 +182,19 @@ function GoogleButton() {
       ) : (
         <GoogleIcon className="size-4" />
       )}
-      Continue with Google
+      {label}
     </Button>
   );
 }
 
-function SubmitButton({ label }: { label: string }) {
+function SubmitButton({ label, sending }: { label: string; sending: string }) {
   const { pending } = useFormStatus();
   return (
     <Button type="submit" size="xl" disabled={pending} className="w-full">
       {pending ? (
         <>
           <Loader2 data-icon="inline-start" className="animate-spin" />
-          Sending link…
+          {sending}
         </>
       ) : (
         <>
@@ -215,21 +206,19 @@ function SubmitButton({ label }: { label: string }) {
   );
 }
 
-function CheckInbox({ email, onReset }: { email: string; onReset: () => void }) {
+function CheckInbox({ email, onReset, m }: { email: string; onReset: () => void; m: Messages["auth"] }) {
   return (
     <div role="status" aria-live="polite">
       <span className="flex size-12 items-center justify-center rounded-2xl bg-success-soft ring-1 ring-emerald-100">
         <MailCheck className="size-6 text-success" />
       </span>
-      <h1 className="mt-6 text-2xl font-semibold text-slate-900">Check your inbox</h1>
+      <h1 className="mt-6 text-2xl font-semibold text-slate-900">{m.checkInbox}</h1>
       <p className="mt-2 text-[15px] leading-relaxed text-slate-600">
-        We sent a secure sign-in link to{" "}
-        <span className="font-semibold text-slate-900">{email}</span>. It expires
-        in 1 hour and can only be used once.
+        {m.sentTo} <span className="font-semibold text-slate-900">{email}</span>
+        {m.expires}
       </p>
       <div className="mt-8 rounded-xl bg-brand-soft p-4 text-sm leading-relaxed text-sky-900 ring-1 ring-sky-100">
-        Not there? Check spam or quarantine — clinic email filters often hold
-        automated messages.
+        {m.notThere}
       </div>
       <Button
         type="button"
@@ -238,7 +227,7 @@ function CheckInbox({ email, onReset }: { email: string; onReset: () => void }) 
         onClick={onReset}
         className="mt-6 -ml-2.5 text-muted-foreground"
       >
-        Use a different email
+        {m.differentEmail}
       </Button>
     </div>
   );
