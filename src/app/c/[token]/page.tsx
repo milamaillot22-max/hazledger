@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import Link from "next/link";
 import { Suspense } from "react";
 import { MapPin, Phone, QrCode, ShieldAlert } from "lucide-react";
 
 import { LogoMark } from "@/components/brand/logo";
 import { POISON_HELP_LINE, siteConfig } from "@/config/site";
 import { EmergencyAssistant } from "@/features/emergency/components/emergency-assistant";
+import { productsForArea, validArea } from "@/features/sds/rooms";
 import { stateName } from "@/features/clinics/constants";
 import { PublicLibrary } from "@/features/team-access/components/public-library";
 import { getPublicSafetyLibrary } from "@/features/team-access/queries";
@@ -18,12 +20,12 @@ export const metadata: Metadata = {
 };
 
 /** Login-free staff view opened by the team QR poster. */
-export default function PublicSafetyPage({ params }: PageProps<"/c/[token]">) {
+export default function PublicSafetyPage({ params, searchParams }: PageProps<"/c/[token]">) {
   return (
     <div className="min-h-dvh bg-background">
       <div className="mx-auto max-w-2xl px-4 pt-6 pb-16">
         <Suspense fallback={<PageSkeleton />}>
-          <Library params={params} />
+          <Library params={params} searchParams={searchParams} />
         </Suspense>
         <footer className="mt-12 flex items-center justify-center gap-1.5 text-xs text-slate-400">
           <LogoMark className="size-4" />
@@ -34,8 +36,14 @@ export default function PublicSafetyPage({ params }: PageProps<"/c/[token]">) {
   );
 }
 
-async function Library({ params }: { params: PageProps<"/c/[token]">["params"] }) {
-  const { token } = await params;
+async function Library({
+  params,
+  searchParams,
+}: {
+  params: PageProps<"/c/[token]">["params"];
+  searchParams: PageProps<"/c/[token]">["searchParams"];
+}) {
+  const [{ token }, sp] = await Promise.all([params, searchParams]);
   const library = await getPublicSafetyLibrary(token);
 
   if (!library) {
@@ -67,6 +75,10 @@ async function Library({ params }: { params: PageProps<"/c/[token]">["params"] }
     );
   }
 
+  const areas = library.areas ?? [];
+  const room = validArea(areas, sp.area);
+  const documents = productsForArea(library.documents, room?.id ?? null);
+
   return (
     <>
       <header>
@@ -76,15 +88,36 @@ async function Library({ params }: { params: PageProps<"/c/[token]">["params"] }
         </p>
         <h1 className="mt-1 text-2xl font-semibold text-slate-900">{library.clinic.name}</h1>
         <p className="text-[15px] text-slate-600">Safety Data Sheets &amp; emergency procedures</p>
+        {areas.length > 0 && (
+          <nav aria-label="Rooms" className="mt-3 flex flex-wrap gap-1.5">
+            <Link
+              href={`/c/${token}`}
+              aria-current={room ? undefined : "page"}
+              className={`rounded-full px-3 py-1 text-xs font-semibold ${room ? "bg-slate-100 text-slate-600" : "bg-primary text-white"}`}
+            >
+              All rooms
+            </Link>
+            {areas.map((a) => (
+              <Link
+                key={a.id}
+                href={`/c/${token}?area=${a.id}`}
+                aria-current={room?.id === a.id ? "page" : undefined}
+                className={`rounded-full px-3 py-1 text-xs font-semibold ${room?.id === a.id ? "bg-primary text-white" : "bg-slate-100 text-slate-600"}`}
+              >
+                {a.name}
+              </Link>
+            ))}
+          </nav>
+        )}
       </header>
 
       <EmergencyCard className="mt-5" />
 
-      {library.documents.length > 0 && (
+      {documents.length > 0 && (
         <div className="mt-4">
           <EmergencyAssistant
             token={token}
-            documents={library.documents}
+            documents={documents}
             canOpenFiles={hasAdminClient()}
             initialLang={/^\s*es\b/i.test((await headers()).get("accept-language") ?? "") ? "es" : "en"}
           />
@@ -97,7 +130,7 @@ async function Library({ params }: { params: PageProps<"/c/[token]">["params"] }
             No Safety Data Sheets have been published yet. Ask your practice manager.
           </p>
         ) : (
-          <PublicLibrary token={token} documents={library.documents} canOpenFiles={hasAdminClient()} />
+          <PublicLibrary token={token} documents={documents} canOpenFiles={hasAdminClient()} />
         )}
       </div>
     </>

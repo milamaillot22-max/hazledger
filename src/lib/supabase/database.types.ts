@@ -17,6 +17,48 @@ export type Database = {
   }
   public: {
     Tables: {
+      sds_work_areas: {
+        Row: {
+          sds_id: string
+          area_id: string
+          clinic_id: string
+        }
+        Insert: {
+          sds_id: string
+          area_id: string
+          clinic_id: string
+        }
+        Update: {
+          sds_id?: string
+          area_id?: string
+          clinic_id?: string
+        }
+        Relationships: []
+      }
+      work_areas: {
+        Row: {
+          id: string
+          clinic_id: string
+          name: string
+          created_by: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          clinic_id: string
+          name: string
+          created_by?: string
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          clinic_id?: string
+          name?: string
+          created_by?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
       bbp_device_reviews: {
         Row: {
           id: string

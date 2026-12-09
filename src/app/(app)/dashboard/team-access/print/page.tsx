@@ -9,10 +9,11 @@ import { PrintDurabilityTips } from "@/features/team-access/components/print-dur
 import { QrPoster } from "@/features/team-access/components/qr-poster";
 import { getTeamAccess, renderQrSvg } from "@/features/team-access/queries";
 import { requirePlan } from "@/features/billing/server";
+import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Print team QR poster" };
 
-export default function PrintPosterPage() {
+export default function PrintPosterPage({ searchParams }: PageProps<"/dashboard/team-access/print">) {
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 print:max-w-none print:p-0">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3 print:hidden">
@@ -27,15 +28,23 @@ export default function PrintPosterPage() {
       </div>
       <PrintDurabilityTips className="mb-6 print:hidden" />
       <Suspense fallback={<div className="aspect-[8.5/11] animate-pulse rounded-2xl bg-slate-100" />}>
-        <Poster />
+        <Poster searchParams={searchParams} />
       </Suspense>
     </div>
   );
 }
 
-async function Poster() {
+async function Poster({ searchParams }: { searchParams: PageProps<"/dashboard/team-access/print">["searchParams"] }) {
   const { clinic } = await requirePlan();
-  const access = await getTeamAccess(clinic.id);
-  const svg = await renderQrSvg(access.url);
-  return <QrPoster clinicName={clinic.name} qrSvg={svg} url={access.url} />;
+  const [access, { area: rawArea }] = await Promise.all([getTeamAccess(clinic.id), searchParams]);
+  let room: { id: string; name: string } | null = null;
+  if (typeof rawArea === "string" && /^[0-9a-f-]{36}$/i.test(rawArea)) {
+    const supabase = await createClient();
+    const { data } = await supabase.from("work_areas").select("id, name").eq("clinic_id", clinic.id).eq("id", rawArea).maybeSingle();
+    room = data;
+  }
+  // A room poster opens the same page on that room's products.
+  const url = room ? `${access.url}?area=${room.id}` : access.url;
+  const svg = await renderQrSvg(url);
+  return <QrPoster clinicName={clinic.name} qrSvg={svg} url={url} room={room?.name} />;
 }
