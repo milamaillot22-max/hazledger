@@ -4,8 +4,8 @@ import { LogoMark } from "@/components/brand/logo";
 import { POISON_HELP_LINE, siteConfig } from "@/config/site";
 
 /** US Letter poster for the team QR. Pure presentation — data comes from the page. */
-export function QrPoster({ clinicName, qrSvg, url }: { clinicName: string; qrSvg: string; url: string }) {
-  const shortUrl = url.replace(/^https?:\/\//, "");
+export function QrPoster({ clinicName, qrSvg, url, room }: { clinicName: string; qrSvg: string; url: string; room?: string }) {
+  const shortUrl = url.replace(/^https?:\/\//, "").replace(/\?.*$/, "");
   return (
     <article className="poster mx-auto flex aspect-[8.5/11] w-full max-w-[8.5in] flex-col rounded-2xl border border-slate-200 bg-white px-[7%] py-[6%] text-center shadow-xl shadow-slate-200/60 print:aspect-auto print:h-[10in] print:max-w-none print:rounded-none print:border-0 print:shadow-none">
       <header className="flex items-center justify-center gap-2">
@@ -17,6 +17,9 @@ export function QrPoster({ clinicName, qrSvg, url }: { clinicName: string; qrSvg
       <h1 className="mt-[5%] text-[clamp(22px,5vw,44px)] leading-tight font-bold text-slate-900 print:text-[40px]">
         {clinicName}
       </h1>
+      {room && (
+        <p className="mt-1 text-[clamp(15px,3vw,28px)] font-semibold text-slate-700 print:text-[26px]">{room}</p>
+      )}
       <p className="mt-2 text-[clamp(13px,2.4vw,22px)] font-semibold text-primary print:text-[20px]">
         Safety Data Sheets &amp; emergency procedures
       </p>

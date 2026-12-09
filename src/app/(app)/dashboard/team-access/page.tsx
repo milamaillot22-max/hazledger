@@ -112,7 +112,14 @@ async function TeamAccess({ searchParams }: { searchParams: PageProps<"/dashboar
             </div>
           </div>
 
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+          <p className="mt-6 text-sm text-slate-600">
+            One poster per room? Set up the{" "}
+            <Link href={routes.sdsRooms} className="font-medium text-primary underline">
+              room map
+            </Link>
+            : each room gets its own poster that opens on its products.
+          </p>
+          <div className="mt-3 flex flex-col gap-3 sm:flex-row">
             <Button asChild size="xl" className="flex-1">
               <Link href={routes.teamAccessPrint}>
                 <Printer data-icon="inline-start" />

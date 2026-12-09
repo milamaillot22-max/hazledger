@@ -183,6 +183,15 @@ phone's language), with 911, Poison Help and the manufacturer's emergency number
 - Basis: 1910.1200(g)(2) (Sections 4–6), (g)(10) (SDS information may be kept as operating
   procedures), (h)(3)(iii) (emergency procedures). Tested in `tests/emergency.test.ts`.
 
+## Room map
+
+`/dashboard/sds/rooms`: the practice's rooms and a product × room grid (`work_areas`,
+`sds_work_areas`). Each room prints its own QR poster (`/dashboard/team-access/print?area=<id>`)
+that opens the staff page on that room (`/c/<token>?area=<id>`): the emergency assistant and the
+library show that room's products, plus any product not yet placed (nothing is ever hidden).
+Basis: 1910.1200(g)(8) (SDSs accessible in the work area), (e)(1)(i) (list by work area).
+Tested in `tests/rooms.test.ts`.
+
 ## Bloodborne pathogens (29 CFR 1910.1030)
 
 `/dashboard/bloodborne`: the Exposure Control Plan inputs (exposure determination by job, controls,

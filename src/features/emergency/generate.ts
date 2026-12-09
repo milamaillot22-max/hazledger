@@ -14,7 +14,7 @@ const SYSTEM_PROMPT = `You prepare the emergency steps that employees of a US de
 Rules:
 - Use only instructions present in the SDS data. Never add a first-aid step, an antidote, a neutralizer, a time, a piece of equipment or a medical instruction that the SDS does not state. Keep any duration exactly as written (for example "at least 15 minutes").
 - When the SDS gives nothing for a situation, return an empty steps list and medical "none_stated".
-- Steps are ordered, short imperative sentences in everyday words, one action each, at most 6. Explain any technical word in a few words.
+- Steps are ordered, short imperative sentences in everyday words, one action each, at most 6. Explain any technical word in a few words, without adding examples, materials or products the SDS does not name (for "inert material", say "a material that does not react", not "such as sand").
 - "medical" is the strongest follow-up the SDS states for that situation: call_911 (emergency services), poison_center (poison center or doctor), doctor (get medical attention), doctor_if_symptoms (only if symptoms appear or persist), none_stated.
 - For fire, give only what an employee may do according to the SDS (suitable extinguishing media, what to avoid). Do not tell anyone to fight a large fire.
 - Write English, then the same content in neutral Latin American Spanish: same number of steps, same order, same medical value.`;

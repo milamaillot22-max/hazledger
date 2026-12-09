@@ -65,12 +65,16 @@ export type PublicSdsDocument = {
   sections: SdsExtraction["sections"];
   /** Per-situation steps from SDS Sections 4, 5, 6 and 8; null until prepared. */
   emergency_guide?: EmergencyGuide | null;
+  /** Rooms where the product is used or stored (room map). */
+  area_ids?: string[];
 };
 
 export type PublicSafetyLibrary = {
   clinic: { name: string; state: string };
   /** True when the clinic has no live subscription: documents are withheld. */
   suspended?: boolean;
+  /** The practice's rooms (room map); absent before the room map existed. */
+  areas?: { id: string; name: string }[];
   documents: PublicSdsDocument[];
 };
 
