@@ -183,6 +183,21 @@ phone's language), with 911, Poison Help and the manufacturer's emergency number
 - Basis: 1910.1200(g)(2) (Sections 4–6), (g)(10) (SDS information may be kept as operating
   procedures), (h)(3)(iii) (emergency procedures). Tested in `tests/emergency.test.ts`.
 
+## Bloodborne pathogens (29 CFR 1910.1030)
+
+`/dashboard/bloodborne`: the Exposure Control Plan inputs (exposure determination by job, controls,
+vaccination and post-exposure providers, where the plan is kept), per-employee exposure and hepatitis B
+status, BBP training sessions with the (h)(2)(i) fields, the annual safer-device review with front-line
+input, and the sharps injury log (no names). `/dashboard/bloodborne/plan` prints the plan.
+
+- `src/features/bloodborne/check.ts`: 10 points, each cited to 1910.1030 (pure, `tests/bloodborne.test.ts`).
+  The sharps log is informative: offices of physicians and dentists, and employers with 10 or fewer
+  employees, are exempt from Part 1904 (Subpart B, App. A; 1904.1), so (h)(5)(ii) does not require it.
+- Veterinary practices: off by default (the standard covers human blood and OPIM; OSHA letter of
+  Oct 15, 2002) until the practice says its team can be exposed to human blood.
+- HBV status and the sharps log are readable by owners and admins only (RLS), (h)(1)(iii), (h)(5)(i).
+- BBP training lives in its own tables so it never counts as HazCom training, and vice versa.
+
 ## Weekly digest (Monday email)
 
 Vercel Cron (`vercel.json`) calls `/api/cron/weekly-digest` every Monday at 13:00 UTC

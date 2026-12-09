@@ -17,6 +17,219 @@ export type Database = {
   }
   public: {
     Tables: {
+      bbp_device_reviews: {
+        Row: {
+          id: string
+          clinic_id: string
+          reviewed_on: string
+          devices_considered: string
+          devices_selected: string | null
+          employee_input: string
+          notes: string | null
+          created_by: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          clinic_id: string
+          reviewed_on: string
+          devices_considered: string
+          devices_selected?: string | null
+          employee_input: string
+          notes?: string | null
+          created_by?: string
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          clinic_id?: string
+          reviewed_on?: string
+          devices_considered?: string
+          devices_selected?: string | null
+          employee_input?: string
+          notes?: string | null
+          created_by?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
+      bbp_hbv_status: {
+        Row: {
+          staff_member_id: string
+          clinic_id: string
+          status: string
+          offered_on: string | null
+          declination_signed_on: string | null
+          updated_by: string
+          updated_at: string
+        }
+        Insert: {
+          staff_member_id: string
+          clinic_id: string
+          status: string
+          offered_on?: string | null
+          declination_signed_on?: string | null
+          updated_by?: string
+          updated_at?: string
+        }
+        Update: {
+          staff_member_id?: string
+          clinic_id?: string
+          status?: string
+          offered_on?: string | null
+          declination_signed_on?: string | null
+          updated_by?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      bbp_programs: {
+        Row: {
+          clinic_id: string
+          applies: boolean
+          exposure_jobs: Json
+          engineering_controls: string | null
+          work_practices: string | null
+          ppe: string | null
+          housekeeping: string | null
+          hbv_provider: string | null
+          post_exposure_provider: string | null
+          plan_location: string | null
+          reviewed_on: string | null
+          reviewed_by: string | null
+          updated_by: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          clinic_id: string
+          applies?: boolean
+          exposure_jobs?: Json
+          engineering_controls?: string | null
+          work_practices?: string | null
+          ppe?: string | null
+          housekeeping?: string | null
+          hbv_provider?: string | null
+          post_exposure_provider?: string | null
+          plan_location?: string | null
+          reviewed_on?: string | null
+          reviewed_by?: string | null
+          updated_by?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          clinic_id?: string
+          applies?: boolean
+          exposure_jobs?: Json
+          engineering_controls?: string | null
+          work_practices?: string | null
+          ppe?: string | null
+          housekeeping?: string | null
+          hbv_provider?: string | null
+          post_exposure_provider?: string | null
+          plan_location?: string | null
+          reviewed_on?: string | null
+          reviewed_by?: string | null
+          updated_by?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      bbp_sharps_injuries: {
+        Row: {
+          id: string
+          clinic_id: string
+          occurred_on: string
+          device_type: string
+          device_brand: string | null
+          work_area: string
+          description: string
+          created_by: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          clinic_id: string
+          occurred_on: string
+          device_type: string
+          device_brand?: string | null
+          work_area: string
+          description: string
+          created_by?: string
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          clinic_id?: string
+          occurred_on?: string
+          device_type?: string
+          device_brand?: string | null
+          work_area?: string
+          description?: string
+          created_by?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
+      bbp_training_attendees: {
+        Row: {
+          session_id: string
+          staff_member_id: string
+          clinic_id: string
+          job_title: string | null
+        }
+        Insert: {
+          session_id: string
+          staff_member_id: string
+          clinic_id: string
+          job_title?: string | null
+        }
+        Update: {
+          session_id?: string
+          staff_member_id?: string
+          clinic_id?: string
+          job_title?: string | null
+        }
+        Relationships: []
+      }
+      bbp_training_sessions: {
+        Row: {
+          id: string
+          clinic_id: string
+          trained_on: string
+          kind: string
+          content_summary: string
+          trainer_name: string
+          trainer_qualifications: string
+          created_by: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          clinic_id: string
+          trained_on: string
+          kind: string
+          content_summary: string
+          trainer_name: string
+          trainer_qualifications: string
+          created_by?: string
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          clinic_id?: string
+          trained_on?: string
+          kind?: string
+          content_summary?: string
+          trainer_name?: string
+          trainer_qualifications?: string
+          created_by?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
       clinic_billing: {
         Row: {
           billing_cycle: string | null
@@ -388,6 +601,7 @@ export type Database = {
       }
       staff_members: {
         Row: {
+          bbp_exposure: boolean | null
           clinic_id: string
           created_at: string
           created_by: string
@@ -399,6 +613,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          bbp_exposure?: boolean | null
           clinic_id: string
           created_at?: string
           created_by?: string
@@ -410,6 +625,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          bbp_exposure?: boolean | null
           clinic_id?: string
           created_at?: string
           created_by?: string
