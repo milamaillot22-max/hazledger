@@ -7,7 +7,7 @@ import { ArrowLeft, CheckCircle2 } from "lucide-react";
 import { routes } from "@/config/site";
 import { requirePlan } from "@/features/billing/server";
 import { ApproveModule, AssignModule, GenerateModuleButton, WithdrawLink } from "@/features/training/components/module-controls";
-import { assignmentOpen, moduleOutdated, type ModuleLanguage } from "@/features/training/module";
+import { assignmentOpen, moduleOutdated, UI_TEXT, type ModuleLanguage } from "@/features/training/module";
 import { getTrainingModule } from "@/features/training/module-queries";
 
 export const metadata: Metadata = { title: "Micro-training" };
@@ -133,17 +133,18 @@ function Preview({ lang, m }: { lang: string; m: ModuleLanguage }) {
         </ul>
       </div>
     );
+  const t = UI_TEXT[lang === "Español" ? "es" : "en"];
   return (
     <article className="rounded-2xl border border-slate-200/80 bg-white p-5" lang={lang === "Español" ? "es" : "en"}>
       <p className="text-xs font-semibold text-primary">{lang}</p>
       <h3 className="mt-1 text-base font-semibold text-slate-900">{m.title}</h3>
       <p className="mt-1 text-sm text-slate-700">{m.summary}</p>
-      {list("Hazards", m.hazards)}
-      {list("How to notice it", m.signs)}
-      {list("Protection", m.protect)}
-      {list("Emergency", m.emergency)}
+      {list(t.hazards, m.hazards)}
+      {list(t.signs, m.signs)}
+      {list(t.protect, m.protect)}
+      {list(t.emergency, m.emergency)}
       <div className="mt-3">
-        <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase">Quiz</p>
+        <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase">{t.quiz}</p>
         <ol className="mt-1 space-y-2 text-sm text-slate-700">
           {m.quiz.map((q, i) => (
             <li key={i}>
