@@ -20,7 +20,27 @@ export const metadata: Metadata = {
   openGraph: { url: routes.pricing, title: `${TITLE} | ${siteConfig.name}`, description: DESCRIPTION, siteName: siteConfig.name, type: "website" },
 };
 
+/** What the flat price replaces. Generic and defensible: no competitor names, no invented figures. */
+const REPLACES = [
+  {
+    title: "The once-a-year mock inspection",
+    body: "A consultant checks your HazCom records on the day of the visit. HazLedger checks them against each HazCom requirement an inspector looks at, all year, and cites the paragraph for every point.",
+  },
+  {
+    title: "The binder nobody keeps current",
+    body: "New products, revised SDSs and retired products are tracked as they happen, with a 30-year archive and a QR poster your team uses on every shift.",
+  },
+  {
+    title: "The follow-up list",
+    body: "Every Monday your manager gets the score, what changed and the next steps by email, and Inspection day mode lays out what to show when an inspector walks in.",
+  },
+];
+
 const FAQ = [
+  {
+    q: "Why $149 when some SDS tools cost less?",
+    a: "An SDS tool stores documents. HazLedger also checks your records against each requirement of the Hazard Communication Standard, cites the paragraph for every point, shows you what to hand an inspector, and emails you the next steps every Monday. Compare it with your manager's time and a consultant's visit, not with a document folder.",
+  },
   {
     q: "Do I need a credit card to start the trial?",
     a: `Yes, a card is required to start, but you pay $0 today. You get a ${siteConfig.trialDays}-day free trial (up to 15 SDSs). Cancel from Billing before the trial ends and you're never charged.`,
@@ -54,6 +74,22 @@ export default function PricingPage() {
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={jsonLd(d)} />
       ))}
       <Pricing headingLevel="h1" />
+
+      <section aria-labelledby="pricing-replaces" className="border-t border-slate-200/70 bg-white">
+        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+          <h2 id="pricing-replaces" className="max-w-2xl font-heading text-3xl leading-tight font-semibold tracking-[-0.03em] text-slate-900">
+            Other tools store your SDSs. HazLedger keeps your HazCom inspection-ready.
+          </h2>
+          <ul className="mt-10 grid gap-5 md:grid-cols-3">
+            {REPLACES.map((r) => (
+              <li key={r.title} className="card-soft rounded-3xl p-7">
+                <p className="font-heading text-base font-semibold tracking-tight text-slate-900">{r.title}</p>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">{r.body}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
 
       <RiskCalculator />
 

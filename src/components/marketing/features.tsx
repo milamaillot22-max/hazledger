@@ -3,7 +3,9 @@ import {
   ClipboardList,
   FileSearch,
   FileText,
+  Gauge,
   LockKeyhole,
+  MailCheck,
   QrCode,
   Siren,
   Tags,
@@ -15,6 +17,16 @@ import { SectionHeading } from "@/components/marketing/section-heading";
 
 /** Shipped capabilities only; anything unreleased carries `soon`. */
 const FEATURES: { icon: LucideIcon; title: string; body: string; soon?: boolean }[] = [
+  {
+    icon: Gauge,
+    title: "Inspection check",
+    body: "A readiness score built from every HazCom point an inspector checks, each one cited to its paragraph of 29 CFR 1910.1200, with the next step to fix it.",
+  },
+  {
+    icon: MailCheck,
+    title: "Monday progress email",
+    body: "Every Monday: your score and its trend, what changed in your records this week, and the next steps for the practice.",
+  },
   {
     icon: FileSearch,
     title: "AI SDS scanner",

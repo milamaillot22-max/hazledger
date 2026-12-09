@@ -34,9 +34,12 @@ export const PLANS: Plan[] = [
     name: "HazLedger",
     monthly: 149,
     featured: true,
-    tagline: "Everything your practice needs to keep every SDS current and one scan away.",
+    tagline: "Your HazCom records kept current, checked point by point against the OSHA text, with a progress report every Monday.",
     limits: ["1 location", "Unlimited SDSs", "Unlimited AI scans (fair use)"],
     features: [
+      { label: "Inspection check: a readiness score, every point cited to 29 CFR 1910.1200" },
+      { label: "Inspection day mode: the documents to show, in the order an inspector asks" },
+      { label: "Monday email: what changed this week and what's left to do" },
       { label: "AI SDS scanner — PDFs and label photos" },
       { label: "Human review with CAS-number validation" },
       { label: "Team QR poster & login-free staff view" },

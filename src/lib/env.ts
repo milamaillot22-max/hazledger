@@ -42,7 +42,8 @@ const serverSchema = z.object({
   SMTP_PORT: z.preprocess((v) => (compact(v) === "" ? undefined : compact(v)), z.coerce.number().int().default(587)),
   /** Full mailbox address used to sign in to SMTP. */
   SMTP_USER: optionalSecret(),
-  SMTP_PASSWORD: z.preprocess((v) => (typeof v === "string" && v === "" ? undefined : v), z.string().min(1).optional()),
+  /** Trimmed: a space or line break pasted around the password makes the server refuse the sign-in. */
+  SMTP_PASSWORD: z.preprocess((v) => (typeof v === "string" ? (v.trim() === "" ? undefined : v.trim()) : v), z.string().min(1).optional()),
   /** Sender shown to clinics, e.g. "HazLedger <weekly@gethazledger.com>" (an address or alias of SMTP_USER's mailbox). */
   DIGEST_FROM: z.preprocess((v) => (clean(v) === "" ? undefined : clean(v)), z.string().min(3).optional()),
   /** Vercel sends it as "Authorization: Bearer <CRON_SECRET>" to /api/cron/*. */

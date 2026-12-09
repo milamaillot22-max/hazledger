@@ -130,6 +130,11 @@ Each rule lives in `src/features/readiness/rules.ts` with the paragraph it comes
   (review each rule against osha.gov every January, with `src/config/compliance.ts`). When a
   requirement changes, bump the rule's `version`: earlier answers stop counting and the manager
   is asked again. Every answer also expires after a year.
+- **Inspection day** (`/dashboard/readiness/inspection-day`): the documents to hand an inspector
+  ((e)(1), (e)(4), (e)(1)(i), (g)(11), (g)(8), (h), (f)(6)), each marked ready when the readiness
+  rules behind it are in order, and how the visit runs under 29 CFR 1903.7(a)–(d), 1903.8(a) and
+  1903.9(c). Data in `src/features/readiness/inspection-day.ts`, tested in
+  `tests/inspection-day.test.ts`; reviewed together with the rules.
 
 ## Weekly digest (Monday email)
 

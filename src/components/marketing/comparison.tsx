@@ -42,6 +42,10 @@ const ROWS: { label: string; cells: [Cell, Cell, Cell, Cell] }[] = [
     cells: [{ kind: "yes", text: "Generated from your library" }, { kind: "no" }, { kind: "no" }, { kind: "partial", text: "Varies" }],
   },
   {
+    label: "Readiness score, cited to the OSHA text",
+    cells: [{ kind: "yes", text: "Every point, every week" }, { kind: "no" }, { kind: "no" }, { kind: "partial", text: "Varies" }],
+  },
+  {
     label: "Emergency-first view for staff",
     cells: [{ kind: "yes", text: "First aid, spills, PPE first" }, { kind: "no" }, { kind: "no" }, { kind: "partial", text: "Varies" }],
   },

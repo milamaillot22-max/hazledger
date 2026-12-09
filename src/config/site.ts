@@ -17,6 +17,7 @@ export const routes = {
   training: "/dashboard/training",
   hazcomProgram: "/dashboard/sds/program",
   readiness: "/dashboard/readiness",
+  inspectionDay: "/dashboard/readiness/inspection-day",
   billing: "/dashboard/billing",
   teamAccess: "/dashboard/team-access",
   teamAccessPrint: "/dashboard/team-access/print",

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { AlertCircle, CheckCircle2, CircleDashed, MinusCircle } from "lucide-react";
+import { AlertCircle, CheckCircle2, CircleDashed, MinusCircle, Siren } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { routes } from "@/config/site";
 import { requirePlan } from "@/features/billing/server";
 import { AnswerButtons } from "@/features/readiness/components/answer-buttons";
@@ -24,7 +25,12 @@ export default function ReadinessPage() {
             HazLedger verifies what your records show; you confirm what only you can see.
           </p>
         </div>
-        <div className="print:hidden">
+        <div className="flex flex-wrap items-center gap-2 print:hidden">
+          <Button asChild>
+            <Link href={routes.inspectionDay}>
+              <Siren /> Inspection day
+            </Link>
+          </Button>
           <PrintButton track={false} label="Print / save as PDF" />
         </div>
       </div>
