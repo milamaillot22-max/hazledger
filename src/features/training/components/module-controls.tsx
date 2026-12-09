@@ -10,6 +10,7 @@ import {
   approveTrainingModule,
   assignTrainingModule,
   generateTrainingModule,
+  startWhmisCourse,
   withdrawAssignment,
 } from "@/features/training/module-actions";
 
@@ -39,7 +40,43 @@ export function GenerateModuleButton({ sdsId, label = "Write the training", disa
   );
 }
 
-export function ApproveModule({ id, notes, approved, disabled }: { id: string; notes: string; approved: boolean; disabled?: boolean }) {
+export function StartWhmisCourseButton({ disabled }: { disabled?: boolean }) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <span className="inline-flex flex-wrap items-center gap-2">
+      <Button
+        disabled={disabled || pending}
+        onClick={() =>
+          start(async () => {
+            setError(null);
+            const r = await startWhmisCourse();
+            if (!r.ok) setError(r.error);
+            else router.refresh();
+          })
+        }
+      >
+        {pending ? <Loader2 className="animate-spin" /> : <Sparkles />} Open the course for my clinic
+      </Button>
+      {error && <span className="text-xs text-red-600">{error}</span>}
+    </span>
+  );
+}
+
+export function ApproveModule({
+  id,
+  notes,
+  approved,
+  disabled,
+  placeholder = "Where this product is used and stored, who to tell after a spill, where the eyewash station is.",
+}: {
+  id: string;
+  notes: string;
+  approved: boolean;
+  disabled?: boolean;
+  placeholder?: string;
+}) {
   const [value, setValue] = useState(notes);
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -53,7 +90,7 @@ export function ApproveModule({ id, notes, approved, disabled }: { id: string; n
           maxLength={1000}
           rows={3}
           disabled={disabled}
-          placeholder="Where this product is used and stored, who to tell after a spill, where the eyewash station is."
+          placeholder={placeholder}
           className="mt-1 block w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800"
         />
       </label>

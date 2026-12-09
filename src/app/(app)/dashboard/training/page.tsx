@@ -43,7 +43,14 @@ async function Training() {
           <p className="mt-1 max-w-2xl text-[15px] text-slate-600">{intro}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2 print:hidden">
-          <Button asChild>
+          {ca && (
+            <Button asChild>
+              <Link href={routes.trainingWhmis}>
+                <GraduationCap /> WHMIS course (EN / FR)
+              </Link>
+            </Button>
+          )}
+          <Button asChild variant={ca ? "outline" : "default"}>
             <Link href={routes.trainingModules}>
               <GraduationCap /> Micro-trainings ({ca ? "EN / FR" : "EN / ES"})
             </Link>

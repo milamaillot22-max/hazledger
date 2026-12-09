@@ -7,6 +7,7 @@ import { LogoMark } from "@/components/brand/logo";
 import { siteConfig } from "@/config/site";
 import { pickStaffLanguage } from "@/features/team-access/staff-text";
 import { TrainingFlow } from "@/features/training/components/training-flow";
+import { WhmisCourseFlow } from "@/features/training/components/whmis-course-flow";
 import { contentLanguages, UI_TEXT } from "@/features/training/module";
 import { getPublicTraining } from "@/features/training/module-queries";
 
@@ -60,15 +61,38 @@ async function Training({ params }: { params: PageProps<"/t/[token]">["params"] 
       </>
     );
   }
-  const { region, cite, ...rest } = training;
-  const initialLanguage = pickStaffLanguage(contentLanguages(training.content), {
-    province: region,
-    acceptLanguage: (await headers()).get("accept-language"),
-  });
+  const acceptLanguage = (await headers()).get("accept-language");
+  if (training.kind === "whmis_general") {
+    const initialLanguage = pickStaffLanguage(["en", "fr"], { province: training.province, acceptLanguage }) === "fr" ? "fr" : "en";
+    return (
+      <>
+        <WhmisCourseFlow
+          token={token}
+          initialLanguage={initialLanguage}
+          clinicName={training.clinicName}
+          staffName={training.staffName}
+          practiceNotes={training.practiceNotes}
+          province={training.province}
+        />
+        <Footer cite={training.cite} />
+      </>
+    );
+  }
+  const initialLanguage = pickStaffLanguage(contentLanguages(training.content), { province: training.region, acceptLanguage });
   return (
     <>
-      <TrainingFlow token={token} initialLanguage={initialLanguage} {...rest} />
-      <Footer cite={cite} />
+      <TrainingFlow
+        token={token}
+        initialLanguage={initialLanguage}
+        content={training.content}
+        practiceNotes={training.practiceNotes}
+        productName={training.productName}
+        clinicName={training.clinicName}
+        staffName={training.staffName}
+        signalWord={training.signalWord}
+        pictograms={training.pictograms}
+      />
+      <Footer cite={training.cite} />
     </>
   );
 }

@@ -99,7 +99,7 @@ export function moduleProblems(c: ModuleContent): string[] {
 }
 
 /** Every answer must be right; the employee may retry a wrong one after reading the explanation. */
-export function gradeQuiz(mod: ModuleLanguage, answers: number[]) {
+export function gradeQuiz(mod: { quiz: { answer: number }[] }, answers: number[]) {
   const correct = mod.quiz.filter((q, i) => answers[i] === q.answer).length;
   return { correct, total: mod.quiz.length, passed: answers.length === mod.quiz.length && correct === mod.quiz.length };
 }

@@ -8,6 +8,7 @@ import { z } from "zod";
 import { publicTrainingPath, routes } from "@/config/site";
 import { ScannerError } from "@/features/sds/extract";
 import { jurisdictionOf } from "@/features/readiness/jurisdiction";
+import { WHMIS_COURSE_VERSION, whmisCourse } from "@/features/training/whmis-course";
 import { generateModuleContent, MODULE_MODEL } from "@/features/training/generate";
 import {
   ASSIGNMENT_VALID_DAYS,
@@ -89,6 +90,33 @@ export async function generateTrainingModule(input: { sdsId: string }): Promise<
   }
 }
 
+/** Opens the clinic's general WHMIS course (Canadian clinics), as a draft to read and approve. */
+export async function startWhmisCourse(): Promise<Result> {
+  const { user, clinic } = await requireEditor();
+  if (clinic.country !== "CA") return { ok: false, error: "The WHMIS course is for Canadian clinics." };
+  const supabase = await createClient();
+  const { data: existing } = await supabase
+    .from("training_modules")
+    .select("id")
+    .eq("clinic_id", clinic.id)
+    .eq("kind", "whmis_general")
+    .maybeSingle();
+  if (!existing) {
+    const { error } = await supabase.from("training_modules").insert({
+      clinic_id: clinic.id,
+      kind: "whmis_general",
+      course_version: WHMIS_COURSE_VERSION,
+      // The course text lives in the application (whmis-course.ts), by version.
+      content: { course: "whmis_general", version: WHMIS_COURSE_VERSION },
+      status: "draft",
+      created_by: user.id,
+    });
+    if (error) return { ok: false, error: "We couldn't open the course. Please try again." };
+  }
+  revalidatePath(routes.trainingWhmis);
+  return { ok: true };
+}
+
 const approveSchema = z.object({ id: z.uuid(), practiceNotes: z.string().trim().max(1000) });
 
 /** The manager read both languages and approves the module for the team. */
@@ -104,6 +132,7 @@ export async function approveTrainingModule(input: z.input<typeof approveSchema>
     .eq("id", parsed.data.id);
   if (error) return { ok: false, error: "We couldn't approve this training. Please try again." };
   revalidatePath(routes.trainingModules);
+  revalidatePath(routes.trainingWhmis);
   return { ok: true };
 }
 
@@ -145,6 +174,7 @@ export async function assignTrainingModule(input: z.input<typeof assignSchema>):
   const { error } = await supabase.from("training_assignments").insert(rows);
   if (error) return { ok: false, error: "We couldn't create the links. Please try again." };
   revalidatePath(routes.trainingModules);
+  revalidatePath(routes.trainingWhmis);
   const base = env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
   return { ok: true, links: active.map((s, i) => ({ name: s.full_name, url: `${base}${publicTrainingPath(rows[i].token)}` })) };
 }
@@ -157,6 +187,7 @@ export async function withdrawAssignment(input: { id: string }): Promise<Result>
   const { error } = await supabase.from("training_assignments").delete().eq("clinic_id", clinic.id).eq("id", id.data).is("completed_at", null);
   if (error) return { ok: false, error: "We couldn't withdraw this link." };
   revalidatePath(routes.trainingModules);
+  revalidatePath(routes.trainingWhmis);
   return { ok: true };
 }
 
@@ -187,31 +218,51 @@ export async function completeTraining(input: z.input<typeof completeSchema>): P
     .maybeSingle();
   if (!a || !assignmentOpen(a)) return { ok: false, error: t.expired };
 
-  const [{ data: mod }, { data: person }] = await Promise.all([
-    admin.from("training_modules").select("id, status, content, sds_id").eq("id", a.module_id).maybeSingle(),
+  const [{ data: mod }, { data: person }, { data: clinic }] = await Promise.all([
+    admin.from("training_modules").select("id, kind, status, content, sds_id, course_version").eq("id", a.module_id).maybeSingle(),
     admin.from("staff_members").select("full_name").eq("id", a.staff_member_id).maybeSingle(),
+    admin.from("clinics").select("country, state").eq("id", a.clinic_id).maybeSingle(),
   ]);
-  if (!mod || mod.status !== "approved" || !person) return { ok: false, error: t.expired };
-  const content = StoredModuleSchema.safeParse(mod.content);
-  if (!content.success) return { ok: false, error: t.expired };
-  const version = content.data[language];
-  if (!version) return { ok: false, error: t.expired };
+  if (!mod || mod.status !== "approved" || !person || !clinic) return { ok: false, error: t.expired };
 
-  const grade = gradeQuiz(version, answers);
+  // What was taken: the general WHMIS course (initial training) or a product's micro-training (new hazard).
+  let quiz: { quiz: { answer: number }[] };
+  let topic: "initial" | "new_hazard";
+  let subject: string;
+  let trainer: string;
+  if (mod.kind === "whmis_general") {
+    const j = jurisdictionOf(clinic.country, clinic.state);
+    if (j.kind !== "whmis" || mod.course_version !== WHMIS_COURSE_VERSION || (language !== "en" && language !== "fr")) return { ok: false, error: t.expired };
+    quiz = whmisCourse(language, j.province);
+    topic = "initial";
+    subject = `WHMIS general course v${WHMIS_COURSE_VERSION}`;
+    trainer = "HazLedger WHMIS course";
+  } else {
+    const content = StoredModuleSchema.safeParse(mod.content);
+    if (!content.success || !mod.sds_id) return { ok: false, error: t.expired };
+    const version = content.data[language];
+    if (!version) return { ok: false, error: t.expired };
+    quiz = version;
+    topic = "new_hazard";
+    const { data: sds } = await admin.from("sds_documents").select("product_name").eq("id", mod.sds_id).maybeSingle();
+    subject = sds?.product_name ?? "Product";
+    trainer = "HazLedger micro-training";
+  }
+
+  const grade = gradeQuiz(quiz, answers);
   if (!grade.passed) return { ok: false, error: t.retry };
   if (!signatureMatches(signature, person.full_name)) return { ok: false, error: t.nameMismatch };
 
-  const { data: sds } = await admin.from("sds_documents").select("product_name").eq("id", mod.sds_id).maybeSingle();
   const now = new Date();
   const { data: record, error: recordError } = await admin
     .from("training_records")
     .insert({
       clinic_id: a.clinic_id,
       staff_member_id: a.staff_member_id,
-      topic: "new_hazard",
+      topic,
       trained_on: now.toISOString().slice(0, 10),
-      trainer: "HazLedger micro-training",
-      notes: `${sds?.product_name ?? "Product"} (${LANGUAGE_NAMES[language]}). Quiz ${grade.correct}/${grade.total}. Signed "${signature}" on ${now.toISOString().slice(0, 16).replace("T", " ")} UTC.`.slice(0, 1000),
+      trainer,
+      notes: `${subject} (${LANGUAGE_NAMES[language]}). Quiz ${grade.correct}/${grade.total}. Signed "${signature}" on ${now.toISOString().slice(0, 16).replace("T", " ")} UTC.`.slice(0, 1000),
       created_by: a.created_by,
     })
     .select("id")
