@@ -294,4 +294,87 @@ export const fr: Messages = {
       cantSave: "Nous n'avons pas pu enregistrer. Veuillez réessayer.",
     },
   },
+  labels: {
+    metaTitle: "Étiquettes du lieu de travail",
+    back: "Bibliothèque de FDS",
+    title: "Étiquettes du lieu de travail",
+    print: "Imprimer les étiquettes",
+    introUs:
+      "Pour les vaporisateurs, bacs de trempage, nettoyeurs à ultrasons et tout contenant rempli à partir de l'original. Chaque étiquette porte l'identificateur du produit et ses dangers, comme le permet 1910.1200(f)(6)(ii). Imprimez sur papier adhésif, ou plastifiez et fixez avec du ruban.",
+    introCa: (cite: string) =>
+      `Pour les vaporisateurs, bacs de trempage, nettoyeurs à ultrasons et tout contenant rempli à partir de l'original. Chaque étiquette du lieu de travail SIMDUT porte l'identificateur du produit tel qu'il figure sur la FDS, des renseignements pour la manutention sécuritaire et la mention que la FDS est disponible (${cite}). Imprimez sur papier adhésif, ou plastifiez et fixez avec du ruban.`,
+    introQc: (cite: string) =>
+      `Pour les vaporisateurs, bacs de trempage, nettoyeurs à ultrasons et tout contenant rempli à partir de l'original. Chaque étiquette porte le nom du produit tel qu'il figure sur la fiche, les conseils de prudence et la mention que la fiche est disponible (${cite}). Les conseils de prudence sont repris de la fiche telle qu'elle a été numérisée : numérisez la version française de chaque fiche pour obtenir des étiquettes entièrement en français.`,
+    empty: "Les étiquettes sont produites à partir des FDS confirmées.",
+    scanFirst: "Numérisez votre première FDS",
+    emptyAfter: ", confirmez-la, et son étiquette apparaît ici.",
+    unnamed: "Produit sans nom",
+    more: (n: number) => `+ ${n} autre${n > 1 ? "s" : ""} sur la FDS`,
+    seeSds: "Consultez la FDS pour les renseignements sur les dangers.",
+    makerOnSds: "Fabricant indiqué sur la FDS",
+    footer: (clinic: string) => ` · FDS complète : balayez l'affiche QR de l'équipe · ${clinic}`,
+  },
+  report: {
+    metaTitle: "Rapport d'inspection",
+    back: "Bibliothèque de FDS",
+    printHint: "Imprimez, ou choisissez « Enregistrer au format PDF » comme destination",
+    print: "Imprimer / enregistrer en PDF",
+    cites: {
+      US: {
+        badge: "Hazard Communication · 29 CFR 1910.1200",
+        training: "Formation des employés · 1910.1200(h)",
+        access:
+          "Les FDS sont accessibles en version électronique à tous les employés, à chaque quart de travail, par le code QR de l'équipe affiché dans chaque aire de travail, sans connexion (29 CFR 1910.1200(g)(8)).",
+      },
+      ON: {
+        badge: "SIMDUT · Ontario · LSST (Ont.) art. 37 à 42, Règl. 860",
+        training: "Directives et formation des travailleurs · LSST (Ont.) art. 42",
+        access:
+          "Les FDS sont facilement accessibles aux travailleurs susceptibles d'être exposés, en version électronique par le code QR de l'équipe affiché dans chaque aire de travail, sans connexion (LSST (Ont.) par. 38(1.1) et 38(5)).",
+      },
+      BC: {
+        badge: "SIMDUT · Colombie-Britannique · OHS Regulation, partie 5",
+        training: "Éducation et formation des travailleurs · art. 5.6 et 5.7",
+        access:
+          "Les FDS sont facilement accessibles aux travailleurs susceptibles d'être exposés, en copies électroniques accessibles en tout temps par le code QR de l'équipe affiché dans chaque aire de travail (OHS Regulation, art. 5.1 et 5.16).",
+      },
+      QC: {
+        badge: "SIMDUT · Québec · RLRQ c S-2.1, r 8.1",
+        training: "Formation et information des travailleurs · r 8.1, art. 30 à 32",
+        access:
+          "Les FDS sont conservées à un endroit connu des travailleurs, en version électronique accessible par le code QR de l'équipe affiché dans chaque aire de travail, et chacune s'ouvre en document imprimable (r 8.1, art. 20).",
+      },
+    },
+    locked: "Non compris dans votre forfait actuel",
+    lockedTitle: "Rapport de FDS prêt pour l'inspection",
+    lockedBody:
+      "Un index daté et imprimable de chaque FDS (numéros CAS, révisions et points à vérifier), prêt pour le jour où un inspecteur le demande. Il est compris dans le forfait HazLedger actuel.",
+    choosePlan: "Choisir un forfait",
+    upgrade: "Passer à un forfait supérieur",
+    title: "Index des fiches de données de sécurité",
+    generated: (clinic: string, region: string, date: string) => `${clinic} · ${region} · Produit le ${date}`,
+    stats: { onFile: "FDS au dossier", current: "Vérifiées et à jour", review: "En attente de vérification", flags: "Points à vérifier" },
+    empty: "Aucune FDS au dossier pour l'instant. Numérisez votre première FDS, puis revenez imprimer ce rapport.",
+    cols: { product: "Produit", maker: "Fabricant", cas: "Numéros CAS", signal: "Mention d'avertissement", revision: "Révision", check: "À vérifier" },
+    untitled: "Sans titre",
+    flags: {
+      needs_review: "En attente de vérification",
+      revision_over_5_years: "Révision de plus de 5 ans",
+      no_revision_date: "Aucune date de révision",
+      label_only: "Étiquette seulement : obtenir la FDS complète",
+    },
+    noStaff: "Aucun membre du personnel inscrit dans HazLedger pour l'instant.",
+    trained: (done: number, total: number) => `${done} membre${done > 1 ? "s" : ""} du personnel actif sur ${total} ${done > 1 ? "ont" : "a"} une formation initiale au dossier.`,
+    lastSession: (date: string) => ` Dernière séance : ${date}.`,
+    archivedTitleUs: "Produits qui ne sont plus utilisés · 1910.1020",
+    archivedTitleCa: "Produits qui ne sont plus utilisés",
+    noneArchived: "Aucun produit archivé.",
+    archivedUs: (n: number) => `${n} ${n > 1 ? "produits archivés sont conservés" : "produit archivé est conservé"} au dossier pendant 30 ans, avec les dates d'utilisation.`,
+    archivedCa: (n: number) => `${n} ${n > 1 ? "produits archivés sont conservés" : "produit archivé est conservé"} au dossier avec les dates d'utilisation.`,
+    accessUs: "Accès des employés :",
+    accessCa: "Accès des travailleurs :",
+    source: (app: string) => `Index produit à partir des fiches de FDS conservées dans ${app}, vérifiées et confirmées par la clinique.`,
+    reviewedBy: "Vérifié par :",
+    date: "Date :",
+  },
 };

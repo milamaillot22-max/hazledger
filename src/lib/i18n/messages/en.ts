@@ -289,6 +289,89 @@ export const en = {
       cantSave: "We couldn't save this. Please try again.",
     },
   },
+  labels: {
+    metaTitle: "Workplace labels",
+    back: "SDS library",
+    title: "Workplace labels",
+    print: "Print labels",
+    introUs:
+      "For spray bottles, soaking trays, ultrasonic cleaners and any container you fill from the original. Each label carries the product identifier and its hazards, as 1910.1200(f)(6)(ii) allows. Print on adhesive paper, or laminate and tape.",
+    introCa: (cite: string) =>
+      `For spray bottles, soaking trays, ultrasonic cleaners and any container you fill from the original. Each WHMIS workplace label carries the product identifier as on the SDS, safe handling information and a statement that the SDS is available (${cite}). Print on adhesive paper, or laminate and tape.`,
+    introQc: (cite: string) =>
+      `For spray bottles, soaking trays, ultrasonic cleaners and any container you fill from the original. Each label carries the product name as on the SDS, the precautionary statements and a statement that the SDS is available (${cite}). Labels print in French; the precautionary statements come from the SDS as scanned, so scan the French version of each SDS for fully French labels.`,
+    empty: "Labels are generated from confirmed SDSs.",
+    scanFirst: "Scan your first SDS",
+    emptyAfter: ", confirm it, and its label appears here.",
+    unnamed: "Unnamed product",
+    more: (n: number) => `+ ${n} more on the SDS`,
+    seeSds: "See the SDS for hazard information.",
+    makerOnSds: "Manufacturer on SDS",
+    footer: (clinic: string) => ` · Full SDS: scan the team QR poster · ${clinic}`,
+  },
+  report: {
+    metaTitle: "Inspection report",
+    back: "SDS library",
+    printHint: "Print, or choose “Save as PDF” as the destination",
+    print: "Print / save as PDF",
+    cites: {
+      US: {
+        badge: "Hazard Communication · 29 CFR 1910.1200",
+        training: "Employee training · 1910.1200(h)",
+        access:
+          "SDSs are available electronically to all employees on every shift via the team QR code posted in each work area, without login (29 CFR 1910.1200(g)(8)).",
+      },
+      ON: {
+        badge: "WHMIS · Ontario · OHSA s. 37–42, O. Reg. 860",
+        training: "Worker instruction and training · OHSA s. 42",
+        access:
+          "SDSs are readily available to workers who may be exposed, electronically through the team QR code posted in each work area, without login (OHSA s. 38(1.1), 38(5)).",
+      },
+      BC: {
+        badge: "WHMIS · British Columbia · OHS Regulation Part 5",
+        training: "Worker education and training · s. 5.6, 5.7",
+        access:
+          "SDSs are readily available to workers who may be exposed, as electronic copies accessible at all times through the team QR code posted in each work area (OHS Regulation s. 5.1, 5.16).",
+      },
+      QC: {
+        badge: "WHMIS · Québec · CQLR c S-2.1, r 8.1",
+        training: "Worker training and information · r 8.1, s. 30–32",
+        access:
+          "SDSs are kept at a place known to workers, electronically through the team QR code posted in each work area, and each one opens as a printable document (r 8.1, s. 20).",
+      },
+    },
+    locked: "Not in your current plan",
+    lockedTitle: "Inspection-ready SDS report",
+    lockedBody:
+      "A dated, printable index of every SDS — CAS numbers, revisions and items to check — ready for the day an inspector asks. It's included in the current HazLedger plan.",
+    choosePlan: "Choose a plan",
+    upgrade: "Upgrade your plan",
+    title: "Safety Data Sheet index",
+    generated: (clinic: string, region: string, date: string) => `${clinic} · ${region} · Generated ${date}`,
+    stats: { onFile: "SDSs on file", current: "Reviewed & current", review: "Awaiting review", flags: "Items to check" },
+    empty: "No SDSs on file yet. Scan your first SDS, then come back to print this report.",
+    cols: { product: "Product", maker: "Manufacturer", cas: "CAS numbers", signal: "Signal word", revision: "Revision", check: "To check" },
+    untitled: "Untitled",
+    flags: {
+      needs_review: "Awaiting review",
+      revision_over_5_years: "Revision > 5 years old",
+      no_revision_date: "No revision date",
+      label_only: "Label only — obtain full SDS",
+    } as Record<string, string>,
+    noStaff: "No staff recorded in HazLedger yet.",
+    trained: (done: number, total: number) => `${done} of ${total} active staff have initial training on record.`,
+    lastSession: (date: string) => ` Last session: ${date}.`,
+    archivedTitleUs: "Products no longer used · 1910.1020",
+    archivedTitleCa: "Products no longer used",
+    noneArchived: "None archived.",
+    archivedUs: (n: number) => `${n} archived ${n === 1 ? "product is" : "products are"} kept on record for 30 years, with dates of use.`,
+    archivedCa: (n: number) => `${n} archived ${n === 1 ? "product is" : "products are"} kept on record with dates of use.`,
+    accessUs: "Employee access:",
+    accessCa: "Worker access:",
+    source: (app: string) => `Index generated from the SDS records kept in ${app}, reviewed and confirmed by the clinic.`,
+    reviewedBy: "Reviewed by:",
+    date: "Date:",
+  },
 };
 
 type Widen<T> = T extends (...args: infer A) => string

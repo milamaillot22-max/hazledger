@@ -19,13 +19,6 @@ export type ReportFlag = "needs_review" | "revision_over_5_years" | "no_revision
 
 export type ReportRow = ReportInput & { flags: ReportFlag[] };
 
-export const FLAG_LABELS: Record<ReportFlag, string> = {
-  needs_review: "Awaiting review",
-  revision_over_5_years: "Revision > 5 years old",
-  no_revision_date: "No revision date",
-  label_only: "Label only — obtain full SDS",
-};
-
 /** Same threshold the scanner uses when it flags an old revision. */
 const STALE_YEARS = 5;
 
