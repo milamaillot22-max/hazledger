@@ -110,12 +110,12 @@ export function CanadaShell({
             <p className="text-sm font-semibold">{t.footer.legal}</p>
             <ul className="mt-4 space-y-2.5 text-sm text-white/70">
               <li>
-                <Link href={routes.terms} className="hover:text-white">
+                <Link href={locale === "fr" ? routes.termsFr : routes.terms} className="hover:text-white">
                   {t.footer.terms}
                 </Link>
               </li>
               <li>
-                <Link href={routes.privacy} className="hover:text-white">
+                <Link href={locale === "fr" ? routes.privacyFr : routes.privacy} className="hover:text-white">
                   {t.footer.privacy}
                 </Link>
               </li>

@@ -36,6 +36,8 @@ export const routes = {
   about: "/about",
   terms: "/legal/terms",
   privacy: "/legal/privacy",
+  termsFr: "/fr/conditions-utilisation",
+  privacyFr: "/fr/confidentialite",
 } as const;
 
 /** Login-free micro-training page opened from an employee's private link. */

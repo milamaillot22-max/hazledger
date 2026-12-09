@@ -143,11 +143,11 @@ function EmailFlow({
       {mode === "signup" ? (
         <p className="mt-4 text-center text-xs leading-relaxed text-slate-500">
           {m.agreePrefix(siteConfig.name)}
-          <Link href={routes.terms} className="underline underline-offset-2 hover:text-slate-700">
+          <Link href={locale === "fr" ? routes.termsFr : routes.terms} className="underline underline-offset-2 hover:text-slate-700">
             {m.terms}
           </Link>
           {m.and}
-          <Link href={routes.privacy} className="underline underline-offset-2 hover:text-slate-700">
+          <Link href={locale === "fr" ? routes.privacyFr : routes.privacy} className="underline underline-offset-2 hover:text-slate-700">
             {m.privacy}
           </Link>
           .
