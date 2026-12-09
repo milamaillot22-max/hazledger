@@ -112,6 +112,39 @@ printing; "Open the full SDS" links appear once `SUPABASE_SERVICE_ROLE_KEY` is s
 - **Activation**: onboarding → `/dashboard/team-access?welcome=1` → print poster
   (`clinics.qr_poster_printed_at`) → scan → confirm.
 
+## Inspection check (readiness)
+
+`/dashboard/readiness` scores the clinic against every HazCom point an OSHA inspector checks.
+Each rule lives in `src/features/readiness/rules.ts` with the paragraph it comes from
+(29 CFR 1910.1200 / 1910.1020) and a link to osha.gov; `evaluate.ts` applies them (tested in
+`tests/readiness.test.ts`).
+
+- **Verified by HazLedger** (from the clinic's records): chemical list (e)(1)(i), a full SDS per
+  product (g)(1), SDSs confirmed and visible to staff (g)(8), team QR on and poster printed (g)(8),
+  initial and new-hazard training (h)(1).
+- **Confirmed by the manager** (facts only the clinic can see): labels (f)(6), (f)(9), (f)(10),
+  access without barriers (g)(8), revised SDSs replaced (g)(8), training content (h)(2)–(h)(3),
+  signed written program (e)(1), (e)(4), HazCom 2024 update (j)(2)(ii), (j)(3)(ii).
+- SDS age is shown as information only: OSHA sets no expiry date for an SDS.
+- **Keeping rules current**: `RULES_REVIEWED_ON` must be under 12 months old or a test fails
+  (review each rule against osha.gov every January, with `src/config/compliance.ts`). When a
+  requirement changes, bump the rule's `version`: earlier answers stop counting and the manager
+  is asked again. Every answer also expires after a year.
+
+## Weekly digest (Monday email)
+
+Vercel Cron (`vercel.json`) calls `/api/cron/weekly-digest` every Monday at 13:00 UTC
+(8 AM Eastern in winter). For each clinic with a live plan it saves the week's readiness score
+(`readiness_snapshots`) and emails owners and admins: score and trend, next steps, and what changed
+in the library and training records over 7 days. `digest_sends` makes each clinic/week send once,
+even if the job is retried. Unsubscribe: signed link → `/digest/unsubscribe` (a button, so mail
+scanners can't unsubscribe anyone) and one-click `List-Unsubscribe` (RFC 8058).
+
+Off until these are set in Vercel: `SMTP_USER`, `SMTP_PASSWORD` (an Infomaniak mailbox;
+`SMTP_HOST`/`SMTP_PORT` default to `mail.infomaniak.com:587`, STARTTLS), `DIGEST_FROM`
+(an address or alias of that mailbox), `CRON_SECRET`, `DIGEST_SIGNING_SECRET`, plus
+`SUPABASE_SERVICE_ROLE_KEY`. Apply migration `20261209100000_readiness_and_digest.sql` first.
+
 ## Billing (Stripe)
 
 - **Products** in the HazLedger Stripe account: `HazLedger Pro` (Starter archived), prices with

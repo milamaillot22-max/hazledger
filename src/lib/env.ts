@@ -37,6 +37,18 @@ const serverSchema = z.object({
   STRIPE_WEBHOOK_SECRET: optionalSecret(),
   /** "true" once tax registrations exist in Stripe Tax. */
   STRIPE_AUTOMATIC_TAX: z.preprocess((v) => (v === "" ? undefined : v), z.enum(["true", "false"]).optional()),
+  /** Outgoing mail (weekly digest). Infomaniak: mail.infomaniak.com, port 587 (STARTTLS). Digest is off while unset. */
+  SMTP_HOST: z.preprocess((v) => (compact(v) === "" ? undefined : compact(v)), z.string().default("mail.infomaniak.com")),
+  SMTP_PORT: z.preprocess((v) => (compact(v) === "" ? undefined : compact(v)), z.coerce.number().int().default(587)),
+  /** Full mailbox address used to sign in to SMTP. */
+  SMTP_USER: optionalSecret(),
+  SMTP_PASSWORD: z.preprocess((v) => (typeof v === "string" && v === "" ? undefined : v), z.string().min(1).optional()),
+  /** Sender shown to clinics, e.g. "HazLedger <weekly@gethazledger.com>" (an address or alias of SMTP_USER's mailbox). */
+  DIGEST_FROM: z.preprocess((v) => (clean(v) === "" ? undefined : clean(v)), z.string().min(3).optional()),
+  /** Vercel sends it as "Authorization: Bearer <CRON_SECRET>" to /api/cron/*. */
+  CRON_SECRET: optionalSecret(),
+  /** Signs unsubscribe links (any long random string). */
+  DIGEST_SIGNING_SECRET: optionalSecret(),
 });
 
 /**

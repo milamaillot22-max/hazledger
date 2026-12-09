@@ -79,18 +79,21 @@ export type Database = {
           created_at: string
           role: string
           user_id: string
+          weekly_digest: boolean
         }
         Insert: {
           clinic_id: string
           created_at?: string
           role?: string
           user_id: string
+          weekly_digest?: boolean
         }
         Update: {
           clinic_id?: string
           created_at?: string
           role?: string
           user_id?: string
+          weekly_digest?: boolean
         }
         Relationships: [
           {
@@ -143,6 +146,108 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      digest_sends: {
+        Row: {
+          clinic_id: string
+          recipient_count: number
+          sent_at: string
+          week_of: string
+        }
+        Insert: {
+          clinic_id: string
+          recipient_count: number
+          sent_at?: string
+          week_of: string
+        }
+        Update: {
+          clinic_id?: string
+          recipient_count?: number
+          sent_at?: string
+          week_of?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "digest_sends_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: false
+            referencedRelation: "clinics"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      readiness_answers: {
+        Row: {
+          answer: string
+          answered_at: string
+          answered_by: string
+          clinic_id: string
+          rule_id: string
+          rule_version: number
+        }
+        Insert: {
+          answer: string
+          answered_at?: string
+          answered_by?: string
+          clinic_id: string
+          rule_id: string
+          rule_version: number
+        }
+        Update: {
+          answer?: string
+          answered_at?: string
+          answered_by?: string
+          clinic_id?: string
+          rule_id?: string
+          rule_version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "readiness_answers_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: false
+            referencedRelation: "clinics"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      readiness_snapshots: {
+        Row: {
+          applicable: number
+          clinic_id: string
+          created_at: string
+          met: number
+          percent: number
+          rules_reviewed_on: string
+          taken_on: string
+        }
+        Insert: {
+          applicable: number
+          clinic_id: string
+          created_at?: string
+          met: number
+          percent: number
+          rules_reviewed_on: string
+          taken_on: string
+        }
+        Update: {
+          applicable?: number
+          clinic_id?: string
+          created_at?: string
+          met?: number
+          percent?: number
+          rules_reviewed_on?: string
+          taken_on?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "readiness_snapshots_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: false
+            referencedRelation: "clinics"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       sds_documents: {
         Row: {
