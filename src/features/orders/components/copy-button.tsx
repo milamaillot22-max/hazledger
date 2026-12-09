@@ -4,8 +4,10 @@ import { useState } from "react";
 import { Check, Copy } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { messagesFor, type UiLocale } from "@/lib/i18n/messages";
 
-export function CopyButton({ value }: { value: string }) {
+export function CopyButton({ value, locale = "en" }: { value: string; locale?: UiLocale }) {
+  const m = messagesFor(locale).orders.controls;
   const [copied, setCopied] = useState(false);
   return (
     <Button
@@ -24,7 +26,7 @@ export function CopyButton({ value }: { value: string }) {
       }}
     >
       {copied ? <Check className="text-success" /> : <Copy />}
-      {copied ? "Copied" : "Copy"}
+      {copied ? m.copied : m.copy}
     </Button>
   );
 }
