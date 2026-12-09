@@ -8,16 +8,22 @@ import { routes } from "@/config/site";
 import { requirePlan } from "@/features/billing/server";
 import { ApproveModule, AssignModule, GenerateModuleButton, WithdrawLink } from "@/features/training/components/module-controls";
 import { jurisdictionOf, trainingSource } from "@/features/readiness/jurisdiction";
-import { assignmentOpen, contentLanguages, LANGUAGE_NAMES, moduleOutdated, UI_TEXT, type Language, type ModuleLanguage } from "@/features/training/module";
+import { assignmentOpen, contentLanguages, moduleOutdated, UI_TEXT, type Language, type ModuleLanguage } from "@/features/training/module";
 import { getTrainingModule } from "@/features/training/module-queries";
+import { formatDay } from "@/lib/i18n/format";
+import { getMessages } from "@/lib/i18n/locale";
 
-export const metadata: Metadata = { title: "Micro-training" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getMessages();
+  return { title: t.modules.moduleMetaTitle };
+}
 
-export default function TrainingModulePage({ params }: PageProps<"/dashboard/training/modules/[id]">) {
+export default async function TrainingModulePage({ params }: PageProps<"/dashboard/training/modules/[id]">) {
+  const { t } = await getMessages();
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
       <Link href={routes.trainingModules} className="inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-primary">
-        <ArrowLeft className="size-4" /> Micro-trainings
+        <ArrowLeft className="size-4" /> {t.modules.backToList}
       </Link>
       <Suspense fallback={<div aria-hidden="true" className="mt-6 h-96 animate-pulse rounded-2xl bg-slate-100" />}>
         <Module params={params} />
@@ -26,16 +32,10 @@ export default function TrainingModulePage({ params }: PageProps<"/dashboard/tra
   );
 }
 
-/** US clinics read MM/DD/YYYY; Canadian clinics read YYYY-MM-DD, unambiguous in English and French. */
-function formatDate(iso: string, country: string) {
-  if (country === "CA") return iso.slice(0, 10);
-  const [y, m, d] = iso.slice(0, 10).split("-");
-  return `${m}/${d}/${y}`;
-}
-
 async function Module({ params }: { params: PageProps<"/dashboard/training/modules/[id]">["params"] }) {
   const { id } = await params;
-  const { clinic } = await requirePlan();
+  const [{ clinic }, { locale, t }] = await Promise.all([requirePlan(), getMessages()]);
+  const m = t.modules;
   const canEdit = clinic.role === "owner" || clinic.role === "admin";
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const data = await getTrainingModule(clinic.id, id);
@@ -47,7 +47,7 @@ async function Module({ params }: { params: PageProps<"/dashboard/training/modul
   const active = staff.filter((s) => !s.left_on || s.left_on > today);
   const doneBy = new Set(assignments.filter((a) => a.completed_at).map((a) => a.staff_member_id));
   const name = new Map(staff.map((s) => [s.id, s.full_name]));
-  const usDate = (iso: string) => formatDate(iso, clinic.country);
+  const day = (iso: string) => formatDay(iso, clinic.country);
   const j = jurisdictionOf(clinic.country, clinic.state);
   const languages = contentLanguages(mod.content);
 
@@ -57,16 +57,15 @@ async function Module({ params }: { params: PageProps<"/dashboard/training/modul
         <div>
           <h1 className="text-2xl font-semibold text-slate-900 sm:text-3xl">{sds.product_name}</h1>
           <p className="mt-1 text-sm text-slate-500">
-            Written from the SDS confirmed on {usDate(mod.sds_reviewed_at)} ·{" "}
-            {approved ? `approved ${usDate(mod.approved_at!)}` : "draft, not yet shown to employees"}
+            {m.writtenFrom(day(mod.sds_reviewed_at))} · {approved ? m.approvedOn(day(mod.approved_at!)) : m.draftHidden}
           </p>
         </div>
-        {canEdit && <GenerateModuleButton sdsId={sds.id} label="Write it again" />}
+        {canEdit && <GenerateModuleButton sdsId={sds.id} label={m.writeAgain} locale={locale} />}
       </div>
 
       {outdated && (
         <p className="mt-4 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-200">
-          This product&apos;s SDS was reviewed again after this training was written. Write it again so it matches the current SDS.
+          {m.outdatedLong}
         </p>
       )}
 
@@ -77,38 +76,37 @@ async function Module({ params }: { params: PageProps<"/dashboard/training/modul
       </div>
 
       <section className="mt-8 rounded-2xl border border-slate-200/80 bg-white p-5">
-        <h2 className="text-lg font-semibold text-slate-900">{approved ? "Approved" : "Approve"}</h2>
+        <h2 className="text-lg font-semibold text-slate-900">{approved ? m.approved : m.approve}</h2>
         <p className="mt-1 text-sm text-slate-600">
-          Check that both versions match the SDS and your practice. Add your own procedures below (where the product is used,
-          who to tell, where the eyewash is):{" "}
+          {m.approveBodyStart}
           {j.kind === "osha" ? (
-            "they are part of what employees must learn under 29 CFR 1910.1200(h)(3)(iii)."
+            m.approveBodyUs
           ) : (
             <>
-              workplace-specific procedures are part of the training your province requires (
+              {m.approveBodyCaStart}
               <a href={trainingSource(j).url} target="_blank" rel="noopener noreferrer" className="font-medium text-sky-700 hover:underline">
                 {trainingSource(j).cite}
               </a>
-              ).
-              {j.province === "QC" &&
-                " Write them in French: training documents produced for your staff are in French (Charter of the French language, CQLR c C-11, s. 41)."}
+              {m.approveBodyCaEnd}
+              {j.province === "QC" && m.writeInFrench}
             </>
           )}
         </p>
         <div className="mt-4">
-          <ApproveModule id={mod.id} notes={mod.practice_notes ?? ""} approved={approved} disabled={!canEdit || outdated} />
+          <ApproveModule id={mod.id} notes={mod.practice_notes ?? ""} approved={approved} disabled={!canEdit || outdated} locale={locale} />
         </div>
       </section>
 
       {approved && !outdated && (
         <section className="mt-8 rounded-2xl border border-slate-200/80 bg-white p-5">
-          <h2 className="text-lg font-semibold text-slate-900">Assign to employees</h2>
-          <p className="mt-1 text-sm text-slate-600">Each person gets a private link. Completing it records a new-hazard training in your training log.</p>
+          <h2 className="text-lg font-semibold text-slate-900">{m.assignEmployees}</h2>
+          <p className="mt-1 text-sm text-slate-600">{m.assignBody}</p>
           <div className="mt-4">
             <AssignModule
               moduleId={mod.id}
               staff={active.map((s) => ({ id: s.id, name: s.full_name, suggested: !doneBy.has(s.id) }))}
               disabled={!canEdit}
+              locale={locale}
             />
           </div>
         </section>
@@ -116,21 +114,22 @@ async function Module({ params }: { params: PageProps<"/dashboard/training/modul
 
       {assignments.length > 0 && (
         <section className="mt-8">
-          <h2 className="text-lg font-semibold text-slate-900">Links sent</h2>
+          <h2 className="text-lg font-semibold text-slate-900">{m.linksSent}</h2>
           <ul className="mt-3 divide-y divide-slate-100 rounded-2xl border border-slate-200/80 bg-white text-sm">
             {assignments.map((a) => (
               <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
-                <span className="font-medium text-slate-800">{name.get(a.staff_member_id) ?? "Former employee"}</span>
+                <span className="font-medium text-slate-800">{name.get(a.staff_member_id) ?? m.formerEmployee}</span>
                 {a.completed_at ? (
                   <span className="inline-flex items-center gap-1 text-emerald-700">
-                    <CheckCircle2 className="size-4" /> Completed {usDate(a.completed_at)} ({LANGUAGE_NAMES[a.language as Language] ?? a.language}, quiz {a.quiz_correct}/{a.quiz_total})
+                    <CheckCircle2 className="size-4" />{" "}
+                    {m.completed(day(a.completed_at), m.languageNames[a.language ?? ""] ?? a.language ?? "", a.quiz_correct ?? 0, a.quiz_total ?? 0)}
                   </span>
                 ) : assignmentOpen(a) ? (
                   <span className="flex items-center gap-3 text-slate-500">
-                    Open until {usDate(a.expires_at)} {canEdit && <WithdrawLink id={a.id} />}
+                    {m.openUntil(day(a.expires_at))} {canEdit && <WithdrawLink id={a.id} locale={locale} />}
                   </span>
                 ) : (
-                  <span className="text-slate-400">Expired {usDate(a.expires_at)}</span>
+                  <span className="text-slate-400">{m.expired(day(a.expires_at))}</span>
                 )}
               </li>
             ))}
