@@ -32,6 +32,7 @@ const SECTIONS: LegalSection[] = [
         "Billing data: plan, billing status and your billing name and address. Card details are collected and stored by Stripe, never by us.",
         "Technical data: basic logs needed to run and secure the service (for example IP address and request times).",
       ],
+      "We collect this information directly from you, through the service's forms and the documents you upload, or automatically, through the service's technical logs.",
       "We do not want patient information or other protected health information; please don't upload it.",
     ],
   },
@@ -93,8 +94,9 @@ const SECTIONS: LegalSection[] = [
   {
     title: "Canada and Québec",
     body: [
-      `For clinics in Canada, this policy also reflects the Personal Information Protection and Electronic Documents Act (PIPEDA), British Columbia's Personal Information Protection Act and Québec's Act respecting the protection of personal information in the private sector. The person in charge of the protection of personal information is ${siteConfig.legalEntity ? siteConfig.legalEntity.name.replace(" (sole proprietor)", "") : siteConfig.name}, operator of ${siteConfig.name}, reachable at ${siteConfig.contactEmail}.`,
-      "Worker information, such as names in training records, is processed on behalf of the clinic, which remains responsible for it. Before communicating personal information outside Québec, a Québec business must conduct a privacy impact assessment (s. 17 of the Québec Act); we provide the information needed for that assessment on request. We notify affected clinics promptly of any confidentiality incident presenting a risk of serious injury.",
+      `For clinics in Canada, this policy also reflects the Personal Information Protection and Electronic Documents Act (PIPEDA), British Columbia's Personal Information Protection Act and Québec's Act respecting the protection of personal information in the private sector. The person in charge of the protection of personal information is ${siteConfig.legalEntity ? siteConfig.legalEntity.name.replace(" (sole proprietor)", "") : siteConfig.name}, as the person with the highest authority in the business (Québec Act, s. 3.1), reachable at ${siteConfig.contactEmail}. This person approves these practices and oversees their application; access to personal information is limited to those who need it for their duties.`,
+      `Complaints about the protection of personal information can be sent in writing to ${siteConfig.contactEmail}. We acknowledge them within 5 business days and send a written, reasoned answer within 30 days (s. 3.2).`,
+      "Worker information, such as names in training records, is processed on behalf of the clinic, which remains responsible for it. Before any communication to a provider outside Québec, we assess the privacy-related factors and govern the communication by a written agreement (s. 17); a Québec clinic communicating its workers' information to us conducts its own assessment, and we provide the information it needs on request. We keep a register of confidentiality incidents; when an incident presents a risk of serious injury, we promptly notify the Commission d'accès à l'information and the persons concerned, and we notify affected clinics without delay when it involves information we hold on their behalf (ss. 3.5 and 3.8).",
       "You may also file a complaint with the Commission d'accès à l'information du Québec, the Office of the Privacy Commissioner of Canada or the Office of the Information and Privacy Commissioner for British Columbia, as applicable.",
     ],
   },

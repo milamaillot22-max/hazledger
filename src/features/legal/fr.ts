@@ -69,7 +69,7 @@ export const TERMS_FR = {
           `Abonnement ${name} : ${pro.monthly} $ US par établissement, par mois, ou ${amount(pro.monthly * 10)} $ US par année. Comprend un nombre illimité de FDS et de numérisations, selon une politique d'utilisation raisonnable visant les documents de votre propre établissement.`,
         ],
         "Les prix sont exprimés en dollars américains et excluent les taxes applicables, qui sont ajoutées à votre facture lorsque nous sommes tenus de les percevoir; toute autre taxe applicable à votre achat est à votre charge. Votre institution financière peut afficher le montant en dollars canadiens et appliquer son propre taux de change. L'abonnement est facturé d'avance et se renouvelle automatiquement à la fin de chaque période mensuelle ou annuelle, jusqu'à sa résiliation. Les paiements sont traités par Stripe; nous ne voyons ni ne conservons jamais le numéro complet de votre carte.",
-        "Nous pouvons modifier nos prix moyennant un préavis d'au moins 30 jours transmis par courriel. Les nouveaux prix s'appliquent à compter de votre premier renouvellement suivant la fin du préavis.",
+        "Nous pouvons modifier nos prix moyennant un préavis d'au moins 30 jours transmis par courriel. Les nouveaux prix s'appliquent à compter de votre premier renouvellement suivant la fin du préavis. Si vous les refusez, vous pouvez résilier votre abonnement sans frais avant cette date.",
       ],
     },
     {
@@ -96,6 +96,7 @@ export const TERMS_FR = {
       title: "Vos données",
       body: [
         "Les documents et les registres que vous ajoutez vous appartiennent. Nous les traitons uniquement pour fournir le service, comme le décrit notre politique de confidentialité. Vous pouvez en tout temps exporter vos données ou en demander la suppression en nous écrivant.",
+        "Les renseignements personnels que votre clinique nous confie, notamment ceux de ses travailleurs, nous sont communiqués à titre de mandataire, pour l'exécution du service. Nous nous engageons à les utiliser uniquement à cette fin, à prendre les mesures de sécurité propres à en assurer la confidentialité, à vous aviser sans délai de tout incident de confidentialité les concernant et à les détruire dans les 30 jours suivant la fermeture du compte de votre clinique, à l'exception des documents que la loi nous oblige à conserver. Le présent article constitue le contrat écrit prévu à l'article 18.3 de la Loi sur la protection des renseignements personnels dans le secteur privé.",
       ],
     },
     {
@@ -113,7 +114,8 @@ export const TERMS_FR = {
     {
       title: "Limitation de responsabilité",
       body: [
-        `Dans la mesure permise par la loi, ${name} est fourni « tel quel », et notre responsabilité totale à l'égard de toute réclamation relative au service est limitée aux frais que vous avez payés au cours des 12 mois précédant la réclamation. Nous ne sommes pas responsables des pertes indirectes, y compris les amendes et sanctions réglementaires, sauf lorsque la loi ne permet pas une telle limitation.`,
+        `Dans la mesure permise par la loi, ${name} est fourni « tel quel », et notre responsabilité totale à l'égard de toute réclamation relative au service est limitée aux frais que vous avez payés au cours des 12 mois précédant la réclamation. Nous ne sommes pas responsables des pertes indirectes, y compris les amendes et sanctions réglementaires.`,
+        "Ces limitations ne s'appliquent pas au préjudice matériel causé par une faute intentionnelle ou une faute lourde, ni au préjudice corporel ou moral (Code civil du Québec, art. 1474), ni dans tout autre cas où la loi interdit d'exclure ou de limiter la responsabilité.",
       ],
     },
     {
@@ -133,7 +135,7 @@ export const TERMS_FR = {
       title: "Dispositions générales",
       body: [
         [
-          "Les présentes conditions et la politique de confidentialité constituent l'intégralité de l'entente entre vous et nous au sujet du service.",
+          "Les présentes conditions et la politique de confidentialité, présentée par un lien sur le formulaire d'inscription, constituent l'intégralité de l'entente entre vous et nous au sujet du service.",
           "Si une disposition est jugée inapplicable, les autres dispositions demeurent en vigueur.",
           "Nous ne sommes pas responsables des retards ou des manquements attribuables à des événements indépendants de notre volonté (par exemple, une panne d'un fournisseur Internet ou d'hébergement).",
           "Vous ne pouvez céder votre compte sans notre consentement; nous pouvons céder les présentes conditions dans le cadre d'une réorganisation ou d'une vente de l'entreprise, moyennant un avis.",
@@ -145,7 +147,7 @@ export const TERMS_FR = {
     {
       title: "Modifications des présentes conditions",
       body: [
-        "Nous pouvons mettre à jour les présentes conditions. Toute modification importante est communiquée par courriel aux propriétaires de clinique au moins 30 jours avant son entrée en vigueur. Le fait de continuer à utiliser le service après cette date constitue une acceptation des conditions mises à jour.",
+        "Nous pouvons mettre à jour les présentes conditions. Toute modification importante est communiquée par courriel aux propriétaires de clinique au moins 30 jours avant son entrée en vigueur. Si vous refusez une modification, vous pouvez résilier votre abonnement sans frais avant son entrée en vigueur; à défaut, les conditions mises à jour s'appliquent à compter de cette date.",
       ],
     },
   ] satisfies LegalSection[],
@@ -163,7 +165,7 @@ export const PRIVACY_FR = {
       title: "Responsable de la protection des renseignements personnels",
       body: [
         `Le traitement des renseignements personnels décrit dans la présente politique relève de ${operatorFr}.`,
-        `Responsable de la protection des renseignements personnels : ${privacyOfficer}. Adresse courriel : ${email}.`,
+        `Responsable de la protection des renseignements personnels : ${privacyOfficer}, à titre de personne ayant la plus haute autorité au sein de l'entreprise (Loi sur la protection des renseignements personnels dans le secteur privé, art. 3.1). Adresse courriel : ${email}.`,
       ],
     },
     {
@@ -178,6 +180,7 @@ export const PRIVACY_FR = {
           "Données techniques : journaux nécessaires au fonctionnement et à la sécurité du service (par exemple, l'adresse IP et l'heure des requêtes).",
         ],
         "Nous ne souhaitons recevoir aucun renseignement sur des patients ni aucun autre renseignement de santé; veuillez ne pas en téléverser.",
+        "Ces renseignements sont recueillis directement auprès de vous, au moyen des formulaires du service et des documents que vous téléversez, ou automatiquement, au moyen des journaux techniques du service.",
       ],
     },
     {
@@ -194,7 +197,7 @@ export const PRIVACY_FR = {
     {
       title: "Renseignements sur vos travailleurs",
       body: [
-        "Les renseignements sur vos travailleurs, comme leur nom dans les registres de formation, sont traités pour le compte de votre clinique, qui en demeure responsable. Nous les utilisons uniquement pour fournir le service à votre clinique.",
+        "Les renseignements sur vos travailleurs, comme leur nom dans les registres de formation, nous sont communiqués par votre clinique, qui en demeure responsable. Nous les traitons à titre de mandataire, conformément au contrat écrit que constituent nos conditions d'utilisation (art. 18.3), uniquement pour fournir le service à votre clinique, et nous les détruisons dans les 30 jours suivant la fermeture de son compte.",
       ],
     },
     {
@@ -214,7 +217,7 @@ export const PRIVACY_FR = {
     {
       title: "Hébergement et communication à l'extérieur du Québec",
       body: [
-        "Nous sommes établis en Suisse, et les données de l'application sont hébergées aux États-Unis. Les renseignements que vous nous confiez sont donc communiqués à l'extérieur du Québec et du Canada. Ils sont protégés par des mesures contractuelles et techniques, notamment le chiffrement en transit et au repos.",
+        "Nous sommes établis en Suisse, et les données de l'application sont hébergées aux États-Unis. Les renseignements que vous nous confiez sont donc communiqués à l'extérieur du Québec et du Canada. Avant toute communication à un fournisseur situé à l'extérieur du Québec, nous évaluons les facteurs relatifs à la vie privée, et chaque communication est encadrée par une entente écrite et par des mesures techniques, notamment le chiffrement en transit et au repos (art. 17).",
         "Avant de communiquer des renseignements personnels à l'extérieur du Québec, une entreprise québécoise doit procéder à une évaluation des facteurs relatifs à la vie privée (Loi sur la protection des renseignements personnels dans le secteur privé, art. 17). Nous vous fournissons sur demande les renseignements nécessaires à cette évaluation.",
       ],
     },
@@ -228,13 +231,20 @@ export const PRIVACY_FR = {
       title: "Sécurité",
       body: [
         "Les données sont chiffrées en transit (TLS) et au repos. Les registres et les fichiers de chaque clinique sont isolés par une sécurité au niveau des lignes, et seules les FDS validées sont affichées dans l'accès QR de l'équipe. Vous pouvez régénérer le lien QR de votre équipe en tout temps.",
-        "En cas d'incident de confidentialité présentant un risque de préjudice sérieux, nous en avisons sans délai les cliniques concernées afin qu'elles puissent remplir leurs propres obligations d'avis.",
+        "Nous tenons un registre des incidents de confidentialité. Lorsqu'un incident présente un risque qu'un préjudice sérieux soit causé, nous en avisons avec diligence la Commission d'accès à l'information et les personnes concernées, et nous avisons sans délai les cliniques concernées lorsque l'incident touche des renseignements que nous détenons pour leur compte (art. 3.5 et 3.8).",
       ],
     },
     {
       title: "Conservation",
       body: [
         "Nous conservons vos données tant que le compte de votre clinique existe. À la suite d'une demande de suppression de compte, nous supprimons les données de votre clinique dans un délai de 30 jours, à l'exception des documents de facturation que nous devons conserver à des fins fiscales et comptables.",
+      ],
+    },
+    {
+      title: "Gouvernance et traitement des plaintes",
+      body: [
+        "Notre responsable de la protection des renseignements personnels approuve les présentes pratiques et veille à leur application. Seules les personnes qui en ont besoin dans l'exercice de leurs fonctions ont accès aux renseignements personnels; les renseignements sont conservés et détruits selon les règles de la section « Conservation ».",
+        `Toute plainte relative à la protection de vos renseignements personnels peut être adressée par écrit à notre responsable, à l'adresse ${email}. Nous en accusons réception dans un délai de 5 jours ouvrables et transmettons une réponse écrite et motivée dans un délai de 30 jours (art. 3.2).`,
       ],
     },
     {

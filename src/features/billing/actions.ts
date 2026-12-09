@@ -55,19 +55,26 @@ export async function startCheckout(formData: FormData) {
     return openBillingPortal();
   }
 
+  const fr = (await getUiLocale()) === "fr";
+  // Invoices and receipts in the clinic's language (Québec: Charter of the
+  // French language, s. 57, invoices and receipts in French).
+  const preferredLocales = fr ? ["fr-CA"] : ["en"];
+
   let customerId = state.row?.stripe_customer_id ?? null;
   if (!customerId) {
     const customer = await stripe.customers.create({
       email: user.email ?? undefined,
       name: clinic.name,
       metadata: { clinic_id: clinic.id },
+      preferred_locales: preferredLocales,
     });
     customerId = customer.id;
     await saveCustomer(clinic.id, customerId);
+  } else {
+    await stripe.customers.update(customerId, { preferred_locales: preferredLocales });
   }
 
   const withTrial = trialEligible(state.row);
-  const fr = (await getUiLocale()) === "fr";
 
   const price = await ensurePrice(stripe, plan, billing);
   const base = await origin();
