@@ -59,6 +59,37 @@ test("trend: none without a previous score or when unchanged", () => {
   assert.equal(trendLine(80, null), null);
   assert.equal(trendLine(80, 80), null);
   assert.equal(trendLine(70, 80), "Down 10 points from last week.");
+  assert.equal(trendLine(81, 80), "Up 1 point from last week.");
+});
+
+test("WHMIS clinics: English names WHMIS, never the US standard", () => {
+  const d = buildDigest(base({ program: "WHMIS", nextSteps: [], score: { met: 13, applicable: 13, percent: 100 } }));
+  assert.equal(d.subject, "Bright Smiles Dental: every WHMIS point in order");
+  assert.match(d.text, /Every WHMIS point is in order/);
+  assert.ok(!d.text.includes("Hazard Communication"));
+  assert.match(d.text, /week of 2026-12-07/);
+});
+
+test("Québec clinics get the email in French, with French typography", () => {
+  const d = buildDigest(base({ program: "WHMIS", language: "fr", clinicName: "Clinique dentaire Laval" }));
+  assert.equal(d.subject, "Clinique dentaire Laval : état de préparation 84\u00a0%, 2 étapes à faire");
+  assert.match(d.text, /^HazLedger, bilan de la semaine · Clinique dentaire Laval · semaine du 2026-12-07/);
+  assert.match(d.text, /État de préparation : 84\u00a0% \(11 points sur 13 en règle\)\. En hausse de 8 points depuis la semaine dernière\./);
+  assert.match(d.text, /1 FDS ajoutée à votre bibliothèque : Cavicide\./);
+  assert.match(d.text, /2 formations inscrites\./);
+  assert.match(d.text, /Ne plus recevoir ces courriels hebdomadaires : /);
+  assert.match(d.html, /<html lang="fr-CA">/);
+  assert.match(d.html, /Ouvrir votre vérification d&#39;inspection/);
+  const done = buildDigest(base({ program: "WHMIS", language: "fr", nextSteps: [] }));
+  assert.equal(done.subject, "Bright Smiles Dental : chaque point SIMDUT est en règle");
+  assert.match(done.text, /Chaque point SIMDUT est en règle\. Rien à faire cette semaine\./);
+  assert.match(activityLines({ sdsConfirmed: [], sdsArchived: Array.from({ length: 7 }, (_, i) => `P${i}`), trainingRecords: 1, staffAdded: 1 }, "fr").join("\n"),
+    /7 produits archivés et conservés au dossier : P0, P1, P2, P3, P4, P5 et 1 autre\.\n1 formation inscrite\.\n1 travailleur ajouté à votre équipe\./);
+  assert.equal(trendLine(80, 81, "fr"), "En baisse de 1 point depuis la semaine dernière.");
+});
+
+test("French is never used for a US clinic", () => {
+  assert.match(buildDigest(base({ language: "fr" })).subject, /readiness 84%/);
 });
 
 test("mondayOf returns the Monday of the week (UTC)", () => {

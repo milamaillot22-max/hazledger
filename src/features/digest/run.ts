@@ -51,7 +51,7 @@ export async function runWeeklyDigest(now: Date = new Date()): Promise<DigestRun
 
   const { data: billing, error } = await admin
     .from("clinic_billing")
-    .select("clinic_id, plan, billing_cycle, status, trial_ends_at, current_period_end, cancel_at_period_end, ended_at, trial_used, clinics ( name )")
+    .select("clinic_id, plan, billing_cycle, status, trial_ends_at, current_period_end, cancel_at_period_end, ended_at, trial_used, clinics ( name, country, state )")
     .limit(10000);
   if (error) throw new Error(`Failed to load clinics: ${error.message}`);
 
@@ -62,7 +62,10 @@ export async function runWeeklyDigest(now: Date = new Date()): Promise<DigestRun
       continue;
     }
     const clinicId = row.clinic_id;
-    const clinicName = (row.clinics as { name: string } | null)?.name ?? "Your clinic";
+    const clinic = row.clinics as { name: string; country: string | null; state: string | null } | null;
+    // Québec clinics read the email in French (the interface default there); the rest of Canada and the US in English.
+    const language = clinic?.country === "CA" && clinic.state === "QC" ? "fr" : "en";
+    const clinicName = clinic?.name ?? (language === "fr" ? "Votre clinique" : "Your clinic");
 
     // Claim the week first: a second run for the same week stops here.
     const claim = await admin.from("digest_sends").insert({ clinic_id: clinicId, week_of: weekOf, recipient_count: 0 });
@@ -73,7 +76,7 @@ export async function runWeeklyDigest(now: Date = new Date()): Promise<DigestRun
     }
 
     try {
-      const input = await loadReadinessInput(admin, clinicId, today);
+      const input = await loadReadinessInput(admin, clinicId, today, language);
       const readiness = evaluateReadiness(input);
 
       const [previous, confirmed, archived, training, staff, members, ordered] = await Promise.all([
@@ -91,7 +94,7 @@ export async function runWeeklyDigest(now: Date = new Date()): Promise<DigestRun
         { onConflict: "clinic_id,taken_on" }
       );
 
-      const named = (rows: { product_name: string | null }[] | null) => (rows ?? []).map((r) => r.product_name?.trim() || "Unnamed product");
+      const named = (rows: { product_name: string | null }[] | null) => (rows ?? []).map((r) => r.product_name?.trim() || (language === "fr" ? "Produit sans nom" : "Unnamed product"));
       const base = env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
       let sentHere = 0;
 
@@ -103,6 +106,7 @@ export async function runWeeklyDigest(now: Date = new Date()): Promise<DigestRun
         const digest = buildDigest({
           clinicName,
           program: input.dateStyle === "iso" ? "WHMIS" : "HazCom",
+          language,
           weekOf,
           score: readiness.score,
           previousPercent: previous.data?.percent ?? null,
@@ -117,7 +121,7 @@ export async function runWeeklyDigest(now: Date = new Date()): Promise<DigestRun
           },
           appUrl: `${base}${routes.dashboard}`,
           readinessUrl: `${base}${routes.readiness}`,
-          unsubscribeUrl: `${base}/digest/unsubscribe?${query}`,
+          unsubscribeUrl: `${base}/digest/unsubscribe?${query}${language === "fr" ? "&l=fr" : ""}`,
         });
         await config.transport.sendMail({
           from: config.from,
