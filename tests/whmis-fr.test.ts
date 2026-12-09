@@ -30,7 +30,7 @@ test("French rules keep ids, versions and kinds, so answers carry over", () => {
 
 test("citations read the French way and link to the French text of Québec law", () => {
   assert.deepEqual(citationFr({ ref: "CQLR c S-2.1, r 8.1, s. 20", url: "https://www.legisquebec.gouv.qc.ca/en/document/cr/S-2.1,%20r.%208.1" }), {
-    ref: "RLRQ c S-2.1, r 8.1, art. 20",
+    ref: "RLRQ, c. S-2.1, r. 8.1, art. 20",
     url: "https://www.legisquebec.gouv.qc.ca/fr/document/cr/S-2.1,%20r.%208.1",
   });
   assert.equal(citationFr({ ref: "OHSA (Ont.) s. 42(1)", url: "x" }).ref, "LSST (Ont.) art. 42(1)");

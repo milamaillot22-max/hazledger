@@ -25,15 +25,19 @@ export function LogoMark({ className }: { className?: string }) {
 export function Logo({
   className,
   tone = "light",
+  href = "/",
+  label = "HazLedger home",
 }: {
   className?: string;
   badge?: boolean;
   tone?: "light" | "dark";
+  href?: string;
+  label?: string;
 }) {
   return (
     <Link
-      href="/"
-      aria-label="HazLedger home"
+      href={href}
+      aria-label={label}
       className={cn(
         "inline-flex items-center gap-2.5 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-sky-300",
         tone === "dark" ? "text-white" : "text-slate-950",

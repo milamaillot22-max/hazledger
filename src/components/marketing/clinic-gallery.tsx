@@ -8,6 +8,14 @@ import { cn } from "@/lib/utils";
 
 type Tile = { photo: StaticImageData; alt: string; room: string; caption: string; className: string; sizes: string };
 
+/** Words of the gallery: heading, then one entry per photo (supply room, dental operatory, vet treatment room). */
+export type GalleryText = {
+  eyebrow: string;
+  title: string;
+  description: string;
+  tiles: { alt: string; room: string; caption: string }[];
+};
+
 const TILES: Tile[] = [
   {
     photo: supplyRoomPhoto,
@@ -36,17 +44,21 @@ const TILES: Tile[] = [
 ];
 
 /** Photo mosaic of real clinic rooms — where the chemicals (and the QR poster) live. */
-export function ClinicGallery({ className }: { className?: string }) {
+export function ClinicGallery({ className, text }: { className?: string; text?: GalleryText }) {
+  const tiles = text ? TILES.map((t, i) => ({ ...t, ...text.tiles[i] })) : TILES;
   return (
     <section aria-labelledby="clinic-gallery-title" className={cn("mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-24", className)}>
       <SectionHeading
         id="clinic-gallery-title"
-        eyebrow="Built for real practices"
-        title="Every room where chemicals live — covered."
-        description="From the operatory to the supply closet, your team finds the right Safety Data Sheet with one scan of the poster on the wall."
+        eyebrow={text?.eyebrow ?? "Built for real practices"}
+        title={text?.title ?? "Every room where chemicals live — covered."}
+        description={
+          text?.description ??
+          "From the operatory to the supply closet, your team finds the right Safety Data Sheet with one scan of the poster on the wall."
+        }
       />
       <div className="mt-12 grid gap-4 md:grid-cols-3 md:grid-rows-2">
-        {TILES.map((t) => (
+        {tiles.map((t) => (
           <figure key={t.room} className={cn("lift group relative overflow-hidden rounded-3xl ring-1 ring-slate-200/70", t.className)}>
             <Image
               src={t.photo}

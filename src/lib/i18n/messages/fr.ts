@@ -339,7 +339,7 @@ export const fr: Messages = {
           "Les FDS sont facilement accessibles aux travailleurs susceptibles d'être exposés, en copies électroniques accessibles en tout temps par le code QR de l'équipe affiché dans chaque aire de travail (OHS Regulation, art. 5.1 et 5.16).",
       },
       QC: {
-        badge: "SIMDUT · Québec · RLRQ c S-2.1, r 8.1",
+        badge: "SIMDUT · Québec · RLRQ, c. S-2.1, r. 8.1",
         training: "Formation et information des travailleurs · r 8.1, art. 30 à 32",
         access:
           "Les FDS sont conservées à un endroit connu des travailleurs, en version électronique accessible par le code QR de l'équipe affiché dans chaque aire de travail, et chacune s'ouvre en document imprimable (r 8.1, art. 20).",
@@ -385,7 +385,7 @@ export const fr: Messages = {
       US: "Qui a été formé sur les produits chimiques de votre clinique, et quand. L'OSHA exige une formation à l'affectation initiale et chaque fois qu'un nouveau danger chimique est introduit (29 CFR 1910.1200(h)).",
       ON: "Qui a été formé sur les produits dangereux de votre clinique, et quand. Chaque travailleur exposé ou susceptible de l'être reçoit des directives et une formation SIMDUT, et est informé des dangers de chaque nouveau produit (LSST (Ont.) par. 42(1), Règl. 860, par. 6(1) et 7(1)).",
       BC: "Qui a été formé sur les produits dangereux de votre clinique, et quand. Chaque travailleur reçoit l'éducation SIMDUT et une formation propre au lieu de travail sur les produits qu'il utilise (OHS Regulation, art. 5.6 et 5.7).",
-      QC: "Qui a été formé sur les produits dangereux de votre clinique, et quand. Chaque nouveau travailleur, et chaque travailleur avant d'utiliser un nouveau produit dangereux, est formé selon votre programme de formation et d'information (RLRQ c S-2.1, r 8.1, art. 31 et 32).",
+      QC: "Qui a été formé sur les produits dangereux de votre clinique, et quand. Chaque nouveau travailleur, et chaque travailleur avant d'utiliser un nouveau produit dangereux, est formé selon votre programme de formation et d'information (RLRQ, c. S-2.1, r. 8.1, art. 31 et 32).",
     },
     whmisCourse: "Cours SIMDUT (FR / EN)",
     microUs: "Microformations (EN / ES)",
@@ -491,7 +491,7 @@ export const fr: Messages = {
     approveBodyCaStart: "les procédures propres au lieu de travail font partie de la formation exigée par votre province (",
     approveBodyCaEnd: ").",
     writeInFrench:
-      " Rédigez-les en français : les documents de formation produits pour votre personnel sont en français (Charte de la langue française, RLRQ c C-11, art. 41).",
+      " Rédigez-les en français : les documents de formation produits pour votre personnel sont en français (Charte de la langue française, RLRQ, c. C-11, art. 41).",
     assignEmployees: "Assigner aux travailleurs",
     assignBody: "Chaque personne reçoit un lien privé. Le terminer inscrit une formation sur un nouveau produit dans votre registre.",
     linksSent: "Liens envoyés",

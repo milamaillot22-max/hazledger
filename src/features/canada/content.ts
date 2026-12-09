@@ -1,0 +1,644 @@
+/**
+ * Canadian marketing pages, in Canadian English (/ca) and Canadian French
+ * (/fr). Pure data: the province rules themselves come from
+ * features/readiness/whmis-rules(-fr).ts, so the pages and the inspection
+ * check always cite the same articles.
+ *
+ * Facts used here, checked against official sources:
+ * - Supplier duties are federal (Hazardous Products Act, Hazardous Products
+ *   Regulations SOR/2015-17); employer duties are provincial.
+ * - Inspectors: Ontario Ministry of Labour, Immigration, Training and Skills
+ *   Development (MLITSD); WorkSafeBC prevention officers; CNESST inspectors.
+ * - Québec: labels and SDSs in French (CQLR c S-2.1, s. 62.4, via RIPD
+ *   arts. 8 and 18).
+ * - Québec privacy: an organization that communicates personal information
+ *   outside Québec first assesses the privacy impact (Act respecting the
+ *   protection of personal information in the private sector, s. 17, in force
+ *   since 2023-09-22). HazLedger is hosted in the United States.
+ */
+
+import type { AhaText } from "@/components/marketing/aha-demo";
+import type { GalleryText } from "@/components/marketing/clinic-gallery";
+import type { WhmisProvince } from "@/features/readiness/whmis-rules";
+
+export type CanadaLocale = "en" | "fr";
+
+export const CANADA_BASE: Record<CanadaLocale, string> = { en: "/ca", fr: "/fr" };
+
+export const PROVINCE_SLUGS: Record<CanadaLocale, Record<WhmisProvince, string>> = {
+  en: { QC: "quebec", ON: "ontario", BC: "british-columbia" },
+  fr: { QC: "quebec", ON: "ontario", BC: "colombie-britannique" },
+};
+
+/** Order of the province cards: Québec first (largest French market), then Ontario and BC. */
+export const PROVINCE_ORDER: WhmisProvince[] = ["QC", "ON", "BC"];
+
+export function provinceFromSlug(locale: CanadaLocale, slug: string): WhmisProvince | null {
+  const entry = Object.entries(PROVINCE_SLUGS[locale]).find(([, s]) => s === slug);
+  return (entry?.[0] as WhmisProvince | undefined) ?? null;
+}
+
+export const canadaPath = (locale: CanadaLocale, province?: WhmisProvince) =>
+  province ? `${CANADA_BASE[locale]}/${PROVINCE_SLUGS[locale][province]}` : CANADA_BASE[locale];
+
+type ProvinceText = {
+  name: string;
+  /** Who inspects, in a short phrase. */
+  inspector: string;
+  /** The law in one line. */
+  law: string;
+  metaTitle: string;
+  metaDescription: string;
+  h1: string;
+  intro: string;
+  /** One sentence specific to the province, shown above the rules. */
+  highlight: string;
+};
+
+export type CanadaText = {
+  htmlLang: string;
+  ogLocale: string;
+  nav: { home: string; product: string; provinces: string; pricing: string; faq: string; signIn: string; start: string; otherLanguage: string; otherLanguageLabel: string; us: string };
+  hub: {
+    metaTitle: string;
+    metaDescription: string;
+    eyebrow: string;
+    h1: string;
+    lead: string;
+    sub: string;
+    ctaPrimary: string;
+    ctaSecondary: string;
+    proof: string[];
+  };
+  demo: {
+    eyebrow: string;
+    title: string;
+    description: string;
+    steps: { title: string; body: string }[];
+    sds: {
+      fileName: string;
+      product: string;
+      supplier: string;
+      revised: string;
+      revisedLabel: string;
+      signalWordLabel: string;
+      signalWord: string;
+      hazardsLabel: string;
+      hazards: string[];
+      pictogramLabels: { GHS02: string; GHS07: string };
+      ppeLabel: string;
+      ppe: string;
+      firstAidLabel: string;
+      firstAid: string;
+      cas: string;
+      status: string;
+      languages: string;
+    };
+    note: string;
+  };
+  aha: AhaText;
+  gallery: GalleryText;
+  animation: { play: string; pause: string };
+  french?: { eyebrow: string; title: string; description: string; items: { title: string; body: string }[] };
+  coverage: { eyebrow: string; title: string; description: string; cta: string; enforcedBy: string; points: (n: number) => string };
+  features: { eyebrow: string; title: string; items: { title: string; body: string }[] };
+  pricing: {
+    eyebrow: string;
+    title: string;
+    price: string;
+    per: string;
+    annual: string;
+    note: string;
+    cta: string;
+    included: string;
+  };
+  faq: { eyebrow: string; title: string; items: { q: string; a: string }[] };
+  final: { title: string; body: string; cta: string };
+  province: {
+    breadcrumb: string;
+    rulesEyebrow: string;
+    rulesTitle: string;
+    rulesDescription: string;
+    citation: string;
+    checkedOn: (date: string) => string;
+    sources: string;
+    otherProvinces: string;
+    areas: Record<"chemicals" | "sds" | "labels" | "training" | "program", string>;
+    automatic: string;
+    confirmed: string;
+    automaticHint: string;
+    confirmedHint: string;
+  };
+  provinces: Record<WhmisProvince, ProvinceText>;
+  footer: { tagline: string; legal: string; terms: string; privacy: string; contact: string };
+};
+
+/**
+ * Register: professional B2B, as Québec and Canadian OHS publications and
+ * software vendors write (CNESST, CCOHS, Ontario WHMIS guide, CFIB, SST
+ * vendors): formal "vous", regulatory vocabulary (exigences, obligations de
+ * l'employeur, milieu de travail, mise à jour, diffusion), nominal headings,
+ * full-sentence answers. OQLF terms: fiche de données de sécurité (FDS),
+ * produit dangereux, étiquette du lieu de travail, mention d'avertissement,
+ * équipement de protection individuelle, travailleur.
+ */
+export const CANADA_TEXT: Record<CanadaLocale, CanadaText> = {
+  en: {
+    htmlLang: "en-CA",
+    ogLocale: "en_CA",
+    nav: {
+      home: "HazLedger Canada home",
+      product: "Solution",
+      provinces: "Provinces",
+      pricing: "Pricing",
+      faq: "FAQ",
+      signIn: "Sign in",
+      start: "Start free trial",
+      otherLanguage: "Français",
+      otherLanguageLabel: "Version française",
+      us: "United States",
+    },
+    hub: {
+      metaTitle: "SDS Management and WHMIS Compliance for Clinics",
+      metaDescription:
+        "SDS management and WHMIS compliance software for dental, veterinary and medical clinics in Ontario, British Columbia and Québec, with each requirement tied to provincial regulations.",
+      eyebrow: "WHMIS 2015 · Ontario · British Columbia · Québec",
+      h1: "SDS management and WHMIS compliance for clinics",
+      lead:
+        "HazLedger centralizes your safety data sheets, keeps them current and gives every worker access at all times through a QR poster. Each requirement of your province is verified and documented, ready to present during an inspection.",
+      sub: "Up and running in an afternoon, with nothing to install.",
+      ctaPrimary: "Start your free trial",
+      ctaSecondary: "Requirements by province",
+      proof: ["Requirements tied to your province's regulations", "Bilingual SDS support", "Interface, labels and training in English and French"],
+    },
+    aha: {
+      eyebrow: "How it works",
+      title: "From supplier SDS to compliant record in three steps",
+      steps: [
+        { label: "Capture", title: "Label or SDS capture", body: "Photograph the container or upload the supplier's PDF, in English, French or both." },
+        { label: "Extraction", title: "Extraction of all 16 sections", body: "Classification, pictograms, first aid, protective equipment and revision date are extracted in about 30 seconds." },
+        { label: "Approval", title: "Review and release", body: "Once approved, the record is available to your team through the QR poster and included in your compliance tracking." },
+      ],
+      cta: "Try it with your own SDSs",
+      ctaNote: "Free trial · No commitment",
+      brand: "SAMPLE",
+      productShort: "Isopropyl alcohol 70% wipes",
+      productName: "Isopropyl alcohol 70% wipes",
+      signalWord: "Danger",
+      signalDanger: true,
+      labelLine: "Highly flammable liquid and vapour. Causes serious eye irritation.",
+      captured: "Label captured",
+      rows: {
+        product: "Product",
+        hazards: "Hazards",
+        hazardCode: "H225",
+        hazardText: "Highly flammable liquid and vapour",
+        ppe: "PPE",
+        ppeValue: "Gloves · Safety glasses",
+        firstAid: "First aid",
+        firstAidValue: "Rinse eyes for several minutes",
+      },
+      percentSuffix: "%",
+      ready: "ready",
+      inspectionReady: "Inspection-ready",
+      added: "Approved · Current",
+      footer: "87 SDSs current · QR poster synced",
+    },
+    gallery: {
+      eyebrow: "Clinical settings",
+      title: "Every room where hazardous products are used or stored",
+      description: "From treatment rooms to the supply room, each worker reaches the right SDS by scanning the QR poster.",
+      tiles: [
+        { alt: "Organized clinic supply and procedure room with labelled storage", room: "Supply room & lab", caption: "Reagents, sterilants and cleaning products, each with a current SDS." },
+        { alt: "Bright, modern dental treatment room", room: "Dental operatory", caption: "Etchants, bonding agents and disinfectants, listed by workstation." },
+        { alt: "Veterinary team performing an ultrasound on a small dog", room: "Veterinary treatment room", caption: "Anaesthetic gases and laboratory reagents, accessible to every technician." },
+      ],
+    },
+    animation: { play: "Play animation", pause: "Pause animation" },
+    demo: {
+      eyebrow: "Canadian SDSs",
+      title: "Built for bilingual SDSs",
+      description:
+        "Canadian SDSs are often bilingual and use varying date formats. HazLedger interprets both language versions and flags any ambiguous date for review.",
+      steps: [
+        { title: "One record for both versions", body: "The English and French sections are combined into a single record, presented in your clinic's working language." },
+        {
+          title: "Structured in 16 sections",
+          body: "Information is organized as set out in Schedule 1 of the Hazardous Products Regulations: identification, classification, first aid, personal protection and revision date.",
+        },
+        { title: "Verified before release", body: "CAS numbers are validated, and no SDS reaches your team before you approve it." },
+      ],
+      sds: {
+        fileName: "SDS_Isopropyl-Alcohol-70_EN-FR.pdf",
+        product: "Isopropyl alcohol 70% wipes",
+        supplier: "Fictional supplier · Laval, QC",
+        revised: "2025-03-14",
+        revisedLabel: "Supplier revision",
+        signalWordLabel: "Signal word",
+        signalWord: "Danger",
+        hazardsLabel: "Hazard statements",
+        hazards: ["Highly flammable liquid and vapour", "Causes serious eye irritation", "May cause drowsiness or dizziness"],
+        pictogramLabels: { GHS02: "Flame", GHS07: "Exclamation mark" },
+        ppeLabel: "PPE",
+        ppe: "Safety glasses, nitrile gloves",
+        firstAidLabel: "Eyes",
+        firstAid: "Rinse cautiously with water for several minutes.",
+        cas: "CAS 67-63-0 · validated",
+        status: "Pending approval",
+        languages: "EN · FR",
+      },
+      note: "Illustrative example. Fictional supplier; standard classification for 70% isopropyl alcohol.",
+    },
+    coverage: {
+      eyebrow: "Regulatory framework",
+      title: "WHMIS requirements specific to each province",
+      description:
+        "Suppliers are subject to the federal Hazardous Products Regulations, while employer obligations are set by each province. HazLedger assesses your clinic against the applicable regulations, section by section.",
+      cta: "View requirements",
+      enforcedBy: "Enforcement: ",
+      points: (n) => `${n} requirements verified`,
+    },
+    features: {
+      eyebrow: "Features",
+      title: "Everything an inspector asks for, in one place",
+      items: [
+        { title: "SDS library", body: "Each hazardous product is paired with its supplier SDS, reviewed and dated. Discontinued products are archived." },
+        { title: "Team QR poster", body: "Workers open SDSs on their phone, with no account required, in English or French." },
+        { title: "Workplace labels", body: "WHMIS workplace labels for decanted products are ready to print, in French for Québec clinics." },
+        { title: "Training records", body: "General WHMIS training and product-specific training are signed by each worker and recorded." },
+        { title: "Purchase tracking", body: "Forwarded invoices are analyzed to identify the hazardous products purchased and any missing SDSs." },
+        { title: "Compliance check", body: "An inspection readiness score ties each requirement to the applicable regulatory provision." },
+      ],
+    },
+    pricing: {
+      eyebrow: "Pricing",
+      title: "One plan, all features included",
+      price: "US$149",
+      per: "per location, per month",
+      annual: "Two months free with annual billing.",
+      note: "Billed in US dollars; conversion to Canadian dollars is handled by your card issuer.",
+      cta: "Start your free trial",
+      included: "Free trial with credit card. Cancel any time before the trial ends.",
+    },
+    faq: {
+      eyebrow: "FAQ",
+      title: "Frequently asked questions",
+      items: [
+        {
+          q: "Which provinces are covered?",
+          a: "HazLedger covers Ontario, British Columbia and Québec. Each requirement is tied to the applicable text: the Occupational Health and Safety Act and Regulation 860 in Ontario; Part 5 of the Occupational Health and Safety Regulation in British Columbia; the Regulation respecting hazardous products information in Québec.",
+        },
+        {
+          q: "Is the solution available in French?",
+          a: "The interface, worker access, workplace labels, WHMIS training and weekly report are all available in French. Clinics located in Québec are set up in French by default, and each user can choose English.",
+        },
+        {
+          q: "How are bilingual SDSs handled?",
+          a: "Both language versions are analyzed and combined into a single record. The summary is prepared in your clinic's working language from the corresponding version of the SDS.",
+        },
+        {
+          q: "Does HazLedger replace WHMIS training?",
+          a: "HazLedger delivers general WHMIS training and product-specific training, and keeps signed proof of completion. As provincial regulations require, the employer remains responsible for adapting training to the specific conditions of its workplace.",
+        },
+        {
+          q: "Where is data hosted?",
+          a: "Data is hosted in the United States and encrypted in transit and at rest. In Québec, before personal information such as worker names is communicated outside the province, a business must conduct a privacy impact assessment (Act respecting the protection of personal information in the private sector, s. 17). We provide the information required for that assessment on request.",
+        },
+        {
+          q: "How does billing work in Canada?",
+          a: "The plan is US$149 per location per month, billed in US dollars. Conversion to Canadian dollars is handled by your card issuer at its exchange rate.",
+        },
+      ],
+    },
+    final: {
+      title: "Prepare your clinic for its next inspection",
+      body: "Scan your first SDSs today; your team's QR poster is ready the same day.",
+      cta: "Start your free trial",
+    },
+    province: {
+      breadcrumb: "Canada",
+      rulesEyebrow: "Regulatory requirements",
+      rulesTitle: "What an inspection covers",
+      rulesDescription: "Requirements HazLedger assesses for your clinic, each with the corresponding regulatory provision.",
+      citation: "Reference:",
+      checkedOn: (date) => `Requirements verified against the official text in force on ${date}.`,
+      sources: "Official texts",
+      otherProvinces: "Other provinces",
+      areas: { chemicals: "Product inventory", sds: "Safety data sheets", labels: "Labelling", training: "Training", program: "WHMIS program" },
+      automatic: "Automated check",
+      confirmed: "Annual attestation",
+      automaticHint: "based on your SDS library, labels and training records.",
+      confirmedHint: "for items that can only be observed on site; HazLedger records the date of each attestation.",
+    },
+    provinces: {
+      QC: {
+        name: "Québec",
+        inspector: "CNESST",
+        law: "Regulation respecting hazardous products information (CQLR c S-2.1, r 8.1)",
+        metaTitle: "WHMIS in Québec: Requirements for Clinics",
+        metaDescription:
+          "WHMIS requirements for Québec clinics: SDSs and labels in French, workplace labels, training program updated annually. Each requirement referenced to CQLR c S-2.1, r 8.1.",
+        h1: "WHMIS in Québec clinics",
+        intro:
+          "In Québec, employer WHMIS obligations derive from the Act respecting occupational health and safety and the Regulation respecting hazardous products information. They are enforced by the Commission des normes, de l'équité, de la santé et de la sécurité du travail (CNESST).",
+        highlight: "Labels and SDSs must be available in French, and the training and information program must be updated at least once a year.",
+      },
+      ON: {
+        name: "Ontario",
+        inspector: "Ministry of Labour (MLITSD)",
+        law: "Occupational Health and Safety Act and R.R.O. 1990, Reg. 860",
+        metaTitle: "WHMIS in Ontario: Requirements for Clinics",
+        metaDescription:
+          "WHMIS requirements for Ontario clinics: supplier SDSs, workplace labels, worker instruction reviewed annually. Each requirement referenced to the OHSA and Regulation 860.",
+        h1: "WHMIS in Ontario clinics",
+        intro:
+          "In Ontario, employer WHMIS obligations derive from the Occupational Health and Safety Act and Regulation 860. They are enforced by inspectors of the Ministry of Labour, Immigration, Training and Skills Development.",
+        highlight: "Worker instruction and training must be reviewed at least once a year, in consultation with the joint health and safety committee or representative.",
+      },
+      BC: {
+        name: "British Columbia",
+        inspector: "WorkSafeBC",
+        law: "Occupational Health and Safety Regulation, Part 5",
+        metaTitle: "WHMIS in BC: Requirements for Clinics",
+        metaDescription:
+          "WHMIS requirements for British Columbia clinics: current SDSs, workplace labels, worker education and training. Each requirement referenced to Part 5 of the OHS Regulation.",
+        h1: "WHMIS in British Columbia clinics",
+        intro:
+          "In British Columbia, employer WHMIS obligations derive from Part 5 of the Occupational Health and Safety Regulation. They are enforced by WorkSafeBC prevention officers.",
+        highlight:
+          "A supplier SDS must be replaced once it is three years old, unless the supplier confirms in writing that it is unchanged. The WHMIS program must be reviewed at least once a year.",
+      },
+    },
+    footer: {
+      tagline: "SDS management and WHMIS compliance for dental, veterinary and medical clinics.",
+      legal: "Legal",
+      terms: "Terms of Service",
+      privacy: "Privacy Policy",
+      contact: "Contact us",
+    },
+  },
+
+  fr: {
+    htmlLang: "fr-CA",
+    ogLocale: "fr_CA",
+    nav: {
+      home: "Accueil HazLedger Canada",
+      product: "Solution",
+      provinces: "Provinces",
+      pricing: "Tarification",
+      faq: "FAQ",
+      signIn: "Se connecter",
+      start: "Essai gratuit",
+      otherLanguage: "English",
+      otherLanguageLabel: "English version",
+      us: "États-Unis",
+    },
+    hub: {
+      metaTitle: "Gestion des FDS et conformité SIMDUT | Cliniques",
+      metaDescription:
+        "Solution de gestion des fiches de données de sécurité et de conformité au SIMDUT pour les cliniques dentaires, vétérinaires et médicales du Québec, de l'Ontario et de la Colombie-Britannique.",
+      eyebrow: "SIMDUT 2015 · Québec · Ontario · Colombie-Britannique",
+      h1: "Gestion des FDS et conformité au SIMDUT pour les cliniques",
+      lead:
+        "HazLedger centralise vos fiches de données de sécurité, en assure la mise à jour et les rend accessibles en tout temps à vos travailleurs, en français, au moyen d'une affiche à code QR. Chaque exigence de votre province fait l'objet d'une vérification documentée, prête à présenter lors d'une inspection.",
+      sub: "Mise en place en un après-midi, sans installation.",
+      ctaPrimary: "Démarrer l'essai gratuit",
+      ctaSecondary: "Exigences par province",
+      proof: ["Exigences rattachées à la réglementation de votre province", "Prise en charge des FDS bilingues", "Interface, étiquettes et formation en français"],
+    },
+    aha: {
+      eyebrow: "Fonctionnement",
+      title: "De la FDS du fournisseur à un dossier conforme, en trois étapes",
+      steps: [
+        { label: "Saisie", title: "Numérisation de l'étiquette ou de la FDS", body: "Photographiez le contenant ou téléversez le PDF du fournisseur, en français, en anglais ou bilingue." },
+        {
+          label: "Extraction",
+          title: "Extraction des 16 rubriques",
+          body: "Classification, pictogrammes, premiers soins, équipements de protection et date de révision sont extraits en une trentaine de secondes.",
+        },
+        {
+          label: "Validation",
+          title: "Validation et diffusion",
+          body: "Une fois validée, la fiche est accessible à l'équipe au moyen de l'affiche QR et intégrée à votre suivi de conformité.",
+        },
+      ],
+      cta: "Essayer avec vos propres FDS",
+      ctaNote: "Essai gratuit · Sans engagement",
+      brand: "EXEMPLE",
+      productShort: "Lingettes d'alcool isopropylique 70 %",
+      productName: "Lingettes d'alcool isopropylique 70 %",
+      signalWord: "Danger",
+      signalDanger: true,
+      labelLine: "Liquide et vapeur très inflammables. Provoque une sévère irritation des yeux.",
+      captured: "Étiquette numérisée",
+      rows: {
+        product: "Produit",
+        hazards: "Dangers",
+        hazardCode: "H225",
+        hazardText: "Liquide et vapeur très inflammables",
+        ppe: "EPI",
+        ppeValue: "Gants · Lunettes de sécurité",
+        firstAid: "Premiers soins",
+        firstAidValue: "Rincer les yeux plusieurs minutes",
+      },
+      percentSuffix: " %",
+      ready: "prête",
+      inspectionReady: "Prête pour l'inspection",
+      added: "Validée · À jour",
+      footer: "87 FDS à jour · affiche QR synchronisée",
+    },
+    gallery: {
+      eyebrow: "Milieux cliniques",
+      title: "Tous les locaux où des produits dangereux sont utilisés ou entreposés",
+      description: "De la salle de traitement à la réserve, chaque travailleur accède à la bonne FDS en balayant l'affiche QR.",
+      tiles: [
+        {
+          alt: "Réserve et salle d'intervention organisées, aux rangements étiquetés",
+          room: "Réserve et laboratoire",
+          caption: "Réactifs, stérilisants et produits d'entretien, chacun accompagné de sa FDS à jour.",
+        },
+        { alt: "Salle de traitement dentaire moderne et lumineuse", room: "Salle de traitement dentaire", caption: "Agents de mordançage, adhésifs et désinfectants, répertoriés par poste de travail." },
+        {
+          alt: "Équipe vétérinaire effectuant une échographie sur un petit chien",
+          room: "Salle de soins vétérinaires",
+          caption: "Gaz anesthésiques et réactifs de laboratoire, accessibles à chaque technicien.",
+        },
+      ],
+    },
+    animation: { play: "Lancer l'animation", pause: "Mettre l'animation en pause" },
+    demo: {
+      eyebrow: "FDS canadiennes",
+      title: "Prise en charge des FDS bilingues",
+      description:
+        "Les FDS canadiennes sont souvent bilingues et leurs dates suivent des formats variés. HazLedger interprète les deux versions linguistiques et signale toute date ambiguë pour validation.",
+      steps: [
+        { title: "Un dossier unique pour les deux versions", body: "Les parties française et anglaise sont regroupées en un seul dossier, présenté dans la langue de travail de votre clinique." },
+        {
+          title: "Structure en 16 rubriques",
+          body: "Les renseignements sont organisés selon l'annexe 1 du Règlement sur les produits dangereux : identification, classification, premiers soins, protection individuelle et date de révision.",
+        },
+        { title: "Contrôle avant diffusion", body: "Les numéros CAS sont validés, et aucune fiche n'est diffusée à l'équipe avant votre approbation." },
+      ],
+      sds: {
+        fileName: "FDS_Alcool-isopropylique-70_FR-EN.pdf",
+        product: "Lingettes d'alcool isopropylique 70 %",
+        supplier: "Fournisseur fictif · Laval (Québec)",
+        revised: "2025-03-14",
+        revisedLabel: "Révision du fournisseur",
+        signalWordLabel: "Mention d'avertissement",
+        signalWord: "Danger",
+        hazardsLabel: "Mentions de danger",
+        hazards: ["Liquide et vapeur très inflammables", "Provoque une sévère irritation des yeux", "Peut provoquer somnolence ou vertiges"],
+        pictogramLabels: { GHS02: "Flamme", GHS07: "Point d'exclamation" },
+        ppeLabel: "EPI",
+        ppe: "Lunettes de sécurité, gants de nitrile",
+        firstAidLabel: "Yeux",
+        firstAid: "Rincer avec précaution à l'eau pendant plusieurs minutes.",
+        cas: "CAS 67-63-0 · validé",
+        status: "En attente de validation",
+        languages: "FR · EN",
+      },
+      note: "Exemple à titre illustratif. Fournisseur fictif; classification usuelle de l'alcool isopropylique à 70 %.",
+    },
+    french: {
+      eyebrow: "Langue française",
+      title: "Une solution conçue pour le milieu de travail québécois",
+      description:
+        "Au Québec, les étiquettes et les fiches de données de sécurité doivent être offertes en français. HazLedger l'est intégralement, de l'interface aux documents remis aux travailleurs.",
+      items: [
+        { title: "Interface en français", body: "Écrans, notifications et rapport hebdomadaire sont offerts en français; chaque utilisateur peut choisir l'anglais." },
+        { title: "Résumés de FDS en français", body: "Les résumés sont établis à partir de la version française des FDS bilingues." },
+        { title: "Étiquettes du lieu de travail", body: "Les étiquettes SIMDUT des produits transvidés sont produites en français, avec pictogrammes et mentions réglementaires." },
+        { title: "Formation SIMDUT en français", body: "La formation générale et les formations propres à chaque produit sont attestées par la signature de chaque travailleur." },
+      ],
+    },
+    coverage: {
+      eyebrow: "Cadre réglementaire",
+      title: "Des exigences SIMDUT propres à chaque province",
+      description:
+        "Les fournisseurs sont assujettis au Règlement fédéral sur les produits dangereux, tandis que les obligations de l'employeur relèvent de chaque province. HazLedger évalue la conformité de votre clinique selon la réglementation applicable, article par article.",
+      cta: "Consulter les exigences",
+      enforcedBy: "Surveillance : ",
+      points: (n) => `${n} exigences vérifiées`,
+    },
+    features: {
+      eyebrow: "Fonctionnalités",
+      title: "Les documents exigés lors d'une inspection, réunis au même endroit",
+      items: [
+        { title: "Bibliothèque de FDS", body: "Chaque produit dangereux est associé à la FDS de son fournisseur, vérifiée et datée. Les produits retirés sont archivés." },
+        { title: "Affiche QR de l'équipe", body: "Les travailleurs consultent les FDS sur leur téléphone, sans créer de compte, en français ou en anglais." },
+        { title: "Étiquettes du lieu de travail", body: "Les étiquettes SIMDUT des produits transvidés sont prêtes à imprimer, en français pour les cliniques du Québec." },
+        { title: "Registre de formation", body: "La formation générale SIMDUT et les formations par produit sont signées par chaque travailleur et consignées au registre." },
+        { title: "Suivi des achats", body: "Les factures transmises sont analysées afin de repérer les produits dangereux achetés et les FDS manquantes." },
+        { title: "Vérification de conformité", body: "Un indicateur de préparation à l'inspection rattache chaque exigence à la disposition réglementaire applicable." },
+      ],
+    },
+    pricing: {
+      eyebrow: "Tarification",
+      title: "Un forfait unique, toutes fonctionnalités incluses",
+      price: "149 $ US",
+      per: "par établissement, par mois",
+      annual: "Deux mois offerts avec la facturation annuelle.",
+      note: "Montant facturé en dollars américains; la conversion en dollars canadiens est effectuée par l'émetteur de votre carte.",
+      cta: "Démarrer l'essai gratuit",
+      included: "Essai gratuit avec carte de crédit, résiliable en tout temps avant la fin de la période d'essai.",
+    },
+    faq: {
+      eyebrow: "FAQ",
+      title: "Questions fréquentes",
+      items: [
+        {
+          q: "Quelles provinces sont couvertes?",
+          a: "HazLedger couvre le Québec, l'Ontario et la Colombie-Britannique. Chaque exigence est rattachée au texte applicable : le Règlement sur l'information concernant les produits dangereux au Québec; la Loi sur la santé et la sécurité au travail et le Règlement 860 en Ontario; la partie 5 de l'Occupational Health and Safety Regulation en Colombie-Britannique.",
+        },
+        {
+          q: "La solution est-elle offerte entièrement en français?",
+          a: "L'interface, l'accès des travailleurs, les étiquettes du lieu de travail, la formation SIMDUT et le rapport hebdomadaire sont offerts en français. Les cliniques situées au Québec sont configurées en français par défaut; chaque utilisateur peut choisir l'anglais.",
+        },
+        {
+          q: "Comment les FDS bilingues sont-elles traitées?",
+          a: "Les deux versions linguistiques sont analysées et regroupées en un seul dossier. Le résumé en français est établi à partir de la version française de la fiche.",
+        },
+        {
+          q: "HazLedger remplace-t-il la formation SIMDUT?",
+          a: "HazLedger fournit une formation générale et des formations propres à chaque produit, et en conserve la preuve signée. Conformément à la réglementation, l'employeur demeure responsable d'adapter la formation aux conditions particulières de son milieu de travail.",
+        },
+        {
+          q: "Où les données sont-elles hébergées?",
+          a: "Les données sont hébergées aux États-Unis et chiffrées en transit et au repos. Avant de communiquer à l'extérieur du Québec des renseignements personnels, comme le nom des travailleurs, une entreprise doit procéder à une évaluation des facteurs relatifs à la vie privée (Loi sur la protection des renseignements personnels dans le secteur privé, art. 17). Nous fournissons sur demande les renseignements nécessaires à cette évaluation.",
+        },
+        {
+          q: "Comment la facturation fonctionne-t-elle au Canada?",
+          a: "Le forfait est de 149 $ US par établissement, par mois, facturé en dollars américains. La conversion en dollars canadiens est effectuée par l'émetteur de votre carte, selon son taux de change.",
+        },
+      ],
+    },
+    final: {
+      title: "Préparez votre clinique à sa prochaine inspection",
+      body: "Numérisez vos premières FDS dès aujourd'hui; l'affiche QR de votre équipe est prête le jour même.",
+      cta: "Démarrer l'essai gratuit",
+    },
+    province: {
+      breadcrumb: "Canada",
+      rulesEyebrow: "Exigences réglementaires",
+      rulesTitle: "Les points vérifiés lors d'une inspection",
+      rulesDescription: "Exigences évaluées par HazLedger pour votre clinique, accompagnées de la disposition réglementaire correspondante.",
+      citation: "Référence :",
+      checkedOn: (date) => `Exigences vérifiées selon le texte officiel en vigueur le ${date}.`,
+      sources: "Textes officiels",
+      otherProvinces: "Autres provinces",
+      areas: { chemicals: "Inventaire des produits", sds: "Fiches de données de sécurité", labels: "Étiquetage", training: "Formation", program: "Programme SIMDUT" },
+      automatic: "Vérification automatique",
+      confirmed: "Attestation annuelle",
+      automaticHint: "établie à partir de votre bibliothèque de FDS, de vos étiquettes et de vos registres de formation.",
+      confirmedHint: "pour les éléments constatables uniquement sur place; HazLedger conserve la date de chaque attestation.",
+    },
+    provinces: {
+      QC: {
+        name: "Québec",
+        inspector: "CNESST",
+        law: "Règlement sur l'information concernant les produits dangereux (RLRQ, c. S-2.1, r. 8.1)",
+        metaTitle: "SIMDUT au Québec : exigences pour les cliniques",
+        metaDescription:
+          "Exigences SIMDUT applicables aux cliniques du Québec : FDS et étiquettes en français, étiquettes du lieu de travail, formation mise à jour annuellement. Références au RLRQ, c. S-2.1, r. 8.1.",
+        h1: "Le SIMDUT dans les cliniques du Québec",
+        intro:
+          "Au Québec, les obligations de l'employeur en matière de SIMDUT découlent de la Loi sur la santé et la sécurité du travail et du Règlement sur l'information concernant les produits dangereux. Leur application relève de la Commission des normes, de l'équité, de la santé et de la sécurité du travail (CNESST).",
+        highlight: "Les étiquettes et les FDS doivent être offertes en français, et le programme de formation et d'information doit être mis à jour au moins une fois par année.",
+      },
+      ON: {
+        name: "Ontario",
+        inspector: "Ministère du Travail (MTIFDC)",
+        law: "Loi sur la santé et la sécurité au travail et Règlement 860",
+        metaTitle: "SIMDUT en Ontario : exigences pour les cliniques",
+        metaDescription:
+          "Exigences SIMDUT applicables aux cliniques de l'Ontario : FDS des fournisseurs, étiquettes du lieu de travail, directives revues annuellement. Références à la LSST et au Règlement 860.",
+        h1: "Le SIMDUT dans les cliniques de l'Ontario",
+        intro:
+          "En Ontario, les obligations de l'employeur en matière de SIMDUT découlent de la Loi sur la santé et la sécurité au travail et du Règlement 860. Leur application relève des inspecteurs du ministère du Travail, de l'Immigration, de la Formation et du Développement des compétences.",
+        highlight:
+          "Les directives et la formation des travailleurs doivent être revues au moins une fois par année, en consultation avec le comité mixte ou le délégué à la santé et à la sécurité.",
+      },
+      BC: {
+        name: "Colombie-Britannique",
+        inspector: "WorkSafeBC",
+        law: "Occupational Health and Safety Regulation, partie 5",
+        metaTitle: "SIMDUT en C.-B. : exigences pour les cliniques",
+        metaDescription:
+          "Exigences SIMDUT applicables aux cliniques de la Colombie-Britannique : FDS à jour, étiquettes du lieu de travail, éducation et formation des travailleurs. Références à la partie 5 du règlement.",
+        h1: "Le SIMDUT dans les cliniques de la Colombie-Britannique",
+        intro:
+          "En Colombie-Britannique, les obligations de l'employeur en matière de SIMDUT découlent de la partie 5 de l'Occupational Health and Safety Regulation. Leur application relève des agents de prévention de WorkSafeBC.",
+        highlight:
+          "Une FDS de fournisseur doit être remplacée lorsqu'elle date de trois ans, sauf confirmation écrite du fournisseur qu'elle est inchangée. Le programme SIMDUT doit être revu au moins une fois par année.",
+      },
+    },
+    footer: {
+      tagline: "Gestion des FDS et conformité au SIMDUT pour les cliniques dentaires, vétérinaires et médicales.",
+      legal: "Renseignements juridiques",
+      terms: "Conditions d'utilisation",
+      privacy: "Politique de confidentialité",
+      contact: "Nous joindre",
+    },
+  },
+};
