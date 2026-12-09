@@ -26,28 +26,58 @@ function usePrefersReducedMotion() {
   );
 }
 
-const STEPS: { icon: LucideIcon; label: string; title: string; body: string }[] = [
-  {
-    icon: Camera,
-    label: "Snap",
-    title: "Snap the label or upload the SDS",
-    body: "Your assistant photographs the bottle or drops in the manufacturer's PDF.",
-  },
-  {
-    icon: Sparkles,
-    label: "AI analysis",
-    title: "Claude AI reads it for you",
-    body: "Hazards, PPE, first aid and all 16 sections — extracted in about 30 seconds.",
-  },
-  {
-    icon: ShieldCheck,
-    label: "Compliant",
-    title: "Your clinic turns green",
-    body: "You confirm, the library updates, and your team's QR poster shows it instantly.",
-  },
-];
+const STEP_ICONS: LucideIcon[] = [Camera, Sparkles, ShieldCheck];
 
-export function AhaDemo() {
+/** Every word of the demo, so the Canadian pages can show it in English or French. */
+export type AhaText = {
+  eyebrow: string;
+  title: string;
+  steps: { label: string; title: string; body: string }[];
+  cta: string;
+  ctaNote: string;
+  brand: string;
+  productShort: string;
+  productName: string;
+  signalWord: string;
+  /** Danger is printed in red, Warning in amber. */
+  signalDanger: boolean;
+  labelLine: string;
+  captured: string;
+  rows: { product: string; hazards: string; hazardCode: string; hazardText: string; ppe: string; ppeValue: string; firstAid: string; firstAidValue: string };
+  /** Text after the score: "%" in English, a no-break space and "%" in French. */
+  percentSuffix: string;
+  ready: string;
+  inspectionReady: string;
+  added: string;
+  footer: string;
+};
+
+export const AHA_TEXT_US: AhaText = {
+  eyebrow: "See it in action",
+  title: "From the supply closet to inspection-ready in three steps.",
+  steps: [
+    { label: "Snap", title: "Snap the label or upload the SDS", body: "Your assistant photographs the bottle or drops in the manufacturer's PDF." },
+    { label: "AI analysis", title: "Claude AI reads it for you", body: "Hazards, PPE, first aid and all 16 sections — extracted in about 30 seconds." },
+    { label: "Compliant", title: "Your clinic turns green", body: "You confirm, the library updates, and your team's QR poster shows it instantly." },
+  ],
+  cta: "Try it with your own SDS",
+  ctaNote: `Free for ${siteConfig.trialDays} days · Cancel anytime`,
+  brand: "STERIGUARD",
+  productShort: "Surface Disinfectant",
+  productName: "SteriGuard Surface Disinfectant",
+  signalWord: "WARNING",
+  signalDanger: false,
+  labelLine: "Isopropyl alcohol 55%. Flammable liquid and vapor.",
+  captured: "Label captured",
+  rows: { product: "Product", hazards: "Hazards", hazardCode: "H226", hazardText: "Flammable liquid and vapor", ppe: "PPE", ppeValue: "Gloves · Eye protection", firstAid: "First aid", firstAidValue: "Rinse eyes for 15 minutes" },
+  percentSuffix: "%",
+  ready: "ready",
+  inspectionReady: "Inspection-ready",
+  added: "Added · Current",
+  footer: "87 SDSs current · QR poster updated",
+};
+
+export function AhaDemo({ text: T = AHA_TEXT_US, ctaHref = siteConfig.links.startTrial }: { text?: AhaText; ctaHref?: string } = {}) {
   const [active, setActive] = useState(0);
   const [cycle, setCycle] = useState(0); // bumps to replay animations
   const [userPaused, setUserPaused] = useState(false);
@@ -67,11 +97,11 @@ export function AhaDemo() {
   useEffect(() => {
     if (!autoplay || !inView) return;
     const t = setTimeout(() => {
-      setActive((a) => (a + 1) % STEPS.length);
+      setActive((a) => (a + 1) % T.steps.length);
       setCycle((c) => c + 1);
     }, STEP_MS);
     return () => clearTimeout(t);
-  }, [active, autoplay, inView]);
+  }, [active, autoplay, inView, T.steps.length]);
 
   function select(i: number) {
     setUserPaused(true);
@@ -83,16 +113,16 @@ export function AhaDemo() {
     <section ref={ref} id="demo-steps" aria-labelledby="aha-title" className="scroll-mt-20 border-t border-slate-200/70 bg-white">
       <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
         <div className="mx-auto max-w-2xl text-center">
-          <Eyebrow>See it in action</Eyebrow>
+          <Eyebrow>{T.eyebrow}</Eyebrow>
           <h2 id="aha-title" className="mt-4 text-3xl leading-tight font-semibold text-slate-900 sm:text-4xl">
-            From the supply closet to inspection-ready in three steps.
+            {T.title}
           </h2>
         </div>
 
         <ol className="mt-12 grid gap-5 md:grid-cols-3">
-          {STEPS.map((step, i) => {
+          {T.steps.map((step, i) => {
             const isActive = i === active;
-            const Icon = step.icon;
+            const Icon = STEP_ICONS[i];
             return (
               <li key={step.label} className="relative">
                 <button
@@ -120,9 +150,9 @@ export function AhaDemo() {
                   </span>
 
                   <div className="relative h-56 overflow-hidden bg-gradient-to-br from-sky-50 via-white to-sky-100/50">
-                    {i === 0 ? <ScanVisual active={isActive} cycle={cycle} /> : null}
-                    {i === 1 ? <AnalysisVisual active={isActive} cycle={cycle} /> : null}
-                    {i === 2 ? <ComplianceVisual active={isActive} cycle={cycle} /> : null}
+                    {i === 0 ? <ScanVisual active={isActive} cycle={cycle} T={T} /> : null}
+                    {i === 1 ? <AnalysisVisual active={isActive} cycle={cycle} T={T} /> : null}
+                    {i === 2 ? <ComplianceVisual active={isActive} cycle={cycle} T={T} /> : null}
                   </div>
 
                   <div className="flex flex-1 flex-col p-5">
@@ -137,7 +167,7 @@ export function AhaDemo() {
                     <p className="mt-1.5 text-[15px] leading-relaxed text-slate-600">{step.body}</p>
                   </div>
                 </button>
-                {i < STEPS.length - 1 ? (
+                {i < T.steps.length - 1 ? (
                   <ArrowRight aria-hidden="true" className="absolute top-28 -right-4 z-10 hidden size-5 rounded-full bg-white p-0.5 text-slate-300 ring-1 ring-slate-200 md:block" />
                 ) : null}
               </li>
@@ -147,12 +177,12 @@ export function AhaDemo() {
 
         <div className="mt-10 flex flex-col items-center gap-3">
           <Button asChild size="xl">
-            <Link href={siteConfig.links.startTrial}>
-              Try it with your own SDS
+            <Link href={ctaHref}>
+              {T.cta}
               <ArrowRight data-icon="inline-end" />
             </Link>
           </Button>
-          <p className="text-sm text-slate-500">Free for {siteConfig.trialDays} days · Cancel anytime</p>
+          <p className="text-sm text-slate-500">{T.ctaNote}</p>
         </div>
       </div>
     </section>
@@ -161,7 +191,9 @@ export function AhaDemo() {
 
 /* ── Step visuals ─────────────────────────────────────────────── */
 
-function ScanVisual({ active, cycle }: { active: boolean; cycle: number }) {
+type VisualProps = { active: boolean; cycle: number; T: AhaText };
+
+function ScanVisual({ active, cycle, T }: VisualProps) {
   return (
     <div className="absolute inset-0 flex items-center justify-center">
       {/* bottle */}
@@ -169,14 +201,14 @@ function ScanVisual({ active, cycle }: { active: boolean; cycle: number }) {
         <div className="mx-auto h-5 w-10 rounded-t-md bg-slate-300" />
         <div className="flex h-40 w-36 items-center justify-center rounded-2xl bg-gradient-to-b from-sky-100 to-sky-200/80 shadow-inner">
           <div className="w-[88%] rounded-lg bg-white p-2 shadow-sm ring-1 ring-slate-200">
-            <p className="text-[7px] font-bold tracking-widest text-sky-700">STERIGUARD</p>
-            <p className="text-[10px] leading-tight font-semibold text-slate-900">Surface Disinfectant</p>
+            <p className="text-[7px] font-bold tracking-widest text-sky-700">{T.brand}</p>
+            <p className="text-[10px] leading-tight font-semibold text-slate-900">{T.productShort}</p>
             <div className="mt-1 flex items-center gap-0.5">
               <GhsDiamond code="GHS02" className="size-4" />
               <GhsDiamond code="GHS07" className="size-4" />
-              <span className="ml-0.5 text-[7px] font-bold text-red-600">WARNING</span>
+              <span className="ml-0.5 text-[7px] font-bold text-red-600 uppercase">{T.signalWord}</span>
             </div>
-            <p className="mt-0.5 text-[6px] leading-snug text-slate-500">Isopropyl alcohol 55%. Flammable liquid and vapor.</p>
+            <p className="mt-0.5 text-[6px] leading-snug text-slate-500">{T.labelLine}</p>
           </div>
         </div>
         {/* scan frame */}
@@ -196,30 +228,32 @@ function ScanVisual({ active, cycle }: { active: boolean; cycle: number }) {
         )}
       >
         <Camera className="size-3.5 text-primary" />
-        Label captured
+        {T.captured}
       </span>
     </div>
   );
 }
 
-const EXTRACTED: { label: string; value: React.ReactNode }[] = [
-  { label: "Product", value: "SteriGuard Surface Disinfectant" },
-  {
-    label: "Hazards",
-    value: (
-      <span className="flex items-center gap-1">
-        <GhsDiamond code="GHS02" className="size-4" />
-        <GhsDiamond code="GHS07" className="size-4" />
-        <span className="font-bold text-amber-700">WARNING</span>
-      </span>
-    ),
-  },
-  { label: "H226", value: "Flammable liquid and vapor" },
-  { label: "PPE", value: "Gloves · Eye protection" },
-  { label: "First aid", value: "Rinse eyes for 15 minutes" },
-];
+function extracted(T: AhaText): { label: string; value: React.ReactNode }[] {
+  return [
+    { label: T.rows.product, value: T.productName },
+    {
+      label: T.rows.hazards,
+      value: (
+        <span className="flex items-center gap-1">
+          <GhsDiamond code="GHS02" className="size-4" />
+          <GhsDiamond code="GHS07" className="size-4" />
+          <span className={cn("font-bold uppercase", T.signalDanger ? "text-red-700" : "text-amber-700")}>{T.signalWord}</span>
+        </span>
+      ),
+    },
+    { label: T.rows.hazardCode, value: T.rows.hazardText },
+    { label: T.rows.ppe, value: T.rows.ppeValue },
+    { label: T.rows.firstAid, value: T.rows.firstAidValue },
+  ];
+}
 
-function AnalysisVisual({ active, cycle }: { active: boolean; cycle: number }) {
+function AnalysisVisual({ active, cycle, T }: VisualProps) {
   return (
     <div className="absolute inset-0 flex flex-col justify-center px-5">
       <div className="flex items-center justify-between">
@@ -230,7 +264,7 @@ function AnalysisVisual({ active, cycle }: { active: boolean; cycle: number }) {
         <span className="text-[11px] font-medium text-slate-500 tabular">≈ 30 s</span>
       </div>
       <ul key={active ? `run-${cycle}` : "idle"} className="mt-3 space-y-1.5">
-        {EXTRACTED.map((row, i) => (
+        {extracted(T).map((row, i) => (
           <li
             key={row.label}
             className={cn(
@@ -251,7 +285,7 @@ function AnalysisVisual({ active, cycle }: { active: boolean; cycle: number }) {
   );
 }
 
-function ComplianceVisual({ active, cycle }: { active: boolean; cycle: number }) {
+function ComplianceVisual({ active, cycle, T }: VisualProps) {
   // Starts at 94% each time the step activates, then fills to 100%.
   const [settledCycle, setSettledCycle] = useState(-1);
   useEffect(() => {
@@ -285,9 +319,10 @@ function ComplianceVisual({ active, cycle }: { active: boolean; cycle: number })
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
           <span className={cn("font-heading text-2xl font-semibold tabular transition-colors duration-700", done ? "text-emerald-700" : "text-sky-700")}>
-            {score}%
+            {score}
+            {T.percentSuffix}
           </span>
-          <span className="text-[9px] font-medium text-slate-500">ready</span>
+          <span className="text-[9px] font-medium text-slate-500">{T.ready}</span>
         </div>
       </div>
       <div className="min-w-0 space-y-2">
@@ -298,20 +333,20 @@ function ComplianceVisual({ active, cycle }: { active: boolean; cycle: number })
           )}
         >
           <ShieldCheck className="size-3.5" />
-          Inspection-ready
+          {T.inspectionReady}
         </span>
         <div
           key={active ? `row-${cycle}` : "idle"}
           className={cn("rounded-lg bg-white px-3 py-2 shadow-sm ring-1 ring-emerald-100", active && "motion-safe:animate-[fade-up_0.5s_ease-out_both]")}
           style={active ? { animationDelay: "700ms" } : undefined}
         >
-          <p className="truncate text-[11px] font-semibold text-slate-900">SteriGuard Surface Disinfectant</p>
+          <p className="truncate text-[11px] font-semibold text-slate-900">{T.productName}</p>
           <p className="flex items-center gap-1 text-[10px] font-medium text-emerald-700">
             <CheckCircle2 className="size-3" />
-            Added · Current
+            {T.added}
           </p>
         </div>
-        <p className="text-[10px] text-slate-500 tabular">87 SDSs current · QR poster updated</p>
+        <p className="text-[10px] text-slate-500 tabular">{T.footer}</p>
       </div>
     </div>
   );

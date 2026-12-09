@@ -17,6 +17,8 @@
  *   since 2023-09-22). HazLedger is hosted in the United States.
  */
 
+import type { AhaText } from "@/components/marketing/aha-demo";
+import type { GalleryText } from "@/components/marketing/clinic-gallery";
 import type { WhmisProvince } from "@/features/readiness/whmis-rules";
 
 export type CanadaLocale = "en" | "fr";
@@ -94,6 +96,9 @@ export type CanadaText = {
     };
     note: string;
   };
+  aha: AhaText;
+  gallery: GalleryText;
+  animation: { play: string; pause: string };
   french?: { eyebrow: string; title: string; description: string; items: { title: string; body: string }[] };
   coverage: { eyebrow: string; title: string; description: string; cta: string; points: (n: number) => string };
   features: { eyebrow: string; title: string; items: { title: string; body: string }[] };
@@ -159,14 +164,58 @@ export const CANADA_TEXT: Record<CanadaLocale, CanadaText> = {
       ctaSecondary: "Rules by province",
       proof: ["Rules cited to your province's text", "Bilingual SDSs read in both languages", "Staff view in English and French"],
     },
+    aha: {
+      eyebrow: "See it in action",
+      title: "From the supplier's SDS to inspection-ready in three steps.",
+      steps: [
+        { label: "Scan", title: "Scan the label or drop the SDS", body: "A phone photo of the container or the supplier's PDF, in English, French or both." },
+        { label: "AI reading", title: "HazLedger reads all 16 sections", body: "Hazard classes, pictograms, first aid, PPE and the supplier's revision date, in about 30 seconds." },
+        { label: "Ready", title: "You confirm, your team sees it", body: "The record goes live on the team QR poster and counts toward your inspection check." },
+      ],
+      cta: "Try it with your own SDS",
+      ctaNote: "Free trial · Cancel anytime",
+      brand: "SAMPLE",
+      productShort: "Isopropyl alcohol 70% wipes",
+      productName: "Isopropyl alcohol 70% wipes",
+      signalWord: "Danger",
+      signalDanger: true,
+      labelLine: "Highly flammable liquid and vapour. Causes serious eye irritation.",
+      captured: "Label captured",
+      rows: {
+        product: "Product",
+        hazards: "Hazards",
+        hazardCode: "H225",
+        hazardText: "Highly flammable liquid and vapour",
+        ppe: "PPE",
+        ppeValue: "Gloves · Safety glasses",
+        firstAid: "First aid",
+        firstAidValue: "Rinse eyes for several minutes",
+      },
+      percentSuffix: "%",
+      ready: "ready",
+      inspectionReady: "Inspection-ready",
+      added: "Added · Current",
+      footer: "87 SDSs current · QR poster updated",
+    },
+    gallery: {
+      eyebrow: "Built for real clinics",
+      title: "Every room where hazardous products live",
+      description: "From the operatory to the supply room, your team finds the right SDS with one scan of the poster on the wall.",
+      tiles: [
+        { alt: "Organized clinic supply and procedure room with labelled storage", room: "Supply & lab", caption: "Reagents, sterilants and cleaners, each with a current SDS." },
+        { alt: "Bright, modern dental treatment room", room: "Operatory", caption: "Etchants, bonding agents and disinfectants mapped to the chair." },
+        { alt: "Veterinary team performing an ultrasound on a small dog", room: "Treatment room", caption: "Anaesthetic gases and lab reagents, one scan away for every technician." },
+      ],
+    },
+    animation: { play: "Play animation", pause: "Pause animation" },
     demo: {
-      eyebrow: "See it work",
-      title: "From a supplier SDS to an inspection-ready record",
+      eyebrow: "Canadian SDSs",
+      title: "Bilingual SDSs, read the Canadian way",
       description: "A Canadian SDS is often bilingual and dated day-first. HazLedger reads both languages and asks you to confirm any date it cannot place with certainty.",
       steps: [
-        { title: "Scan the label or drop the SDS", body: "A phone photo of the container or the supplier's PDF, English, French or both." },
-        { title: "HazLedger reads all 16 sections", body: "Product identifier, hazard classes, pictograms, first aid, PPE and the supplier's revision date." },
-        { title: "You confirm, your team sees it", body: "The record goes live on the team QR poster and counts toward your inspection check." },
+        { title: "Both languages, one record", body: "HazLedger reads the English and French parts and builds one record in the language your clinic works in." },
+        { title: "The 16 sections of the HPR", body: "Product identifier, hazard classification, pictograms, first aid, PPE and the supplier's revision date, as Schedule 1 of the Hazardous Products Regulations sets them out." },
+        { title: "Checked before it goes live", body: "CAS numbers are validated, ambiguous dates are flagged, and nothing reaches your team until you confirm it." },
       ],
       sds: {
         fileName: "SDS_Isopropyl-Alcohol-70_EN-FR.pdf",
@@ -346,15 +395,59 @@ export const CANADA_TEXT: Record<CanadaLocale, CanadaText> = {
       ctaSecondary: "Exigences par province",
       proof: ["Chaque règle citée au texte de votre province", "FDS bilingues lues dans les deux langues", "Logiciel, étiquettes et formation en français"],
     },
-    demo: {
+    aha: {
       eyebrow: "Démonstration",
-      title: "De la FDS du fournisseur au dossier prêt pour l'inspection",
+      title: "De la FDS du fournisseur au dossier prêt pour l'inspection, en trois étapes.",
+      steps: [
+        { label: "Numériser", title: "Numérisez l'étiquette ou déposez la FDS", body: "Une photo du contenant ou le PDF du fournisseur, en français, en anglais ou bilingue." },
+        { label: "Lecture par IA", title: "HazLedger lit les 16 rubriques", body: "Classes de danger, pictogrammes, premiers soins, EPI et date de révision du fournisseur, en 30 secondes environ." },
+        { label: "Prête", title: "Vous confirmez, l'équipe y accède", body: "Le dossier apparaît sur l'affiche QR de l'équipe et compte dans votre vérification d'inspection." },
+      ],
+      cta: "Essayez avec votre propre FDS",
+      ctaNote: "Essai gratuit · Annulable en tout temps",
+      brand: "EXEMPLE",
+      productShort: "Lingettes d'alcool isopropylique 70\u00a0%",
+      productName: "Lingettes d'alcool isopropylique 70\u00a0%",
+      signalWord: "Danger",
+      signalDanger: true,
+      labelLine: "Liquide et vapeur très inflammables. Provoque une sévère irritation des yeux.",
+      captured: "Étiquette numérisée",
+      rows: {
+        product: "Produit",
+        hazards: "Dangers",
+        hazardCode: "H225",
+        hazardText: "Liquide et vapeur très inflammables",
+        ppe: "EPI",
+        ppeValue: "Gants · Lunettes de sécurité",
+        firstAid: "Premiers soins",
+        firstAidValue: "Rincer les yeux plusieurs minutes",
+      },
+      percentSuffix: "\u202f%",
+      ready: "prête",
+      inspectionReady: "Prête pour l'inspection",
+      added: "Ajoutée · À jour",
+      footer: "87 FDS à jour · affiche QR mise à jour",
+    },
+    gallery: {
+      eyebrow: "Pensé pour de vraies cliniques",
+      title: "Chaque salle où se trouvent des produits dangereux",
+      description: "De la salle de soins à la réserve, votre équipe trouve la bonne FDS d'un simple balayage de l'affiche au mur.",
+      tiles: [
+        { alt: "Salle de fournitures et d'intervention organisée, aux rangements étiquetés", room: "Réserve et labo", caption: "Réactifs, stérilisants et nettoyants, chacun avec une FDS à jour." },
+        { alt: "Salle de soins dentaires moderne et lumineuse", room: "Salle de soins", caption: "Mordançants, adhésifs et désinfectants associés au fauteuil." },
+        { alt: "Équipe vétérinaire faisant une échographie à un petit chien", room: "Salle de traitement", caption: "Gaz anesthésiques et réactifs de laboratoire, à un balayage de chaque technicien." },
+      ],
+    },
+    animation: { play: "Lancer l'animation", pause: "Mettre l'animation en pause" },
+    demo: {
+      eyebrow: "FDS canadiennes",
+      title: "Les FDS bilingues, lues à la canadienne",
       description:
         "Une FDS canadienne est souvent bilingue et datée jour-mois. HazLedger lit les deux langues et vous demande de confirmer toute date ambiguë.",
       steps: [
-        { title: "Numérisez l'étiquette ou déposez la FDS", body: "Une photo du contenant ou le PDF du fournisseur, en français, en anglais ou bilingue." },
-        { title: "HazLedger lit les 16 rubriques", body: "Identificateur du produit, classes de danger, pictogrammes, premiers soins, EPI et date de révision du fournisseur." },
-        { title: "Vous confirmez, l'équipe y accède", body: "Le dossier apparaît sur l'affiche QR de l'équipe et compte dans votre vérification d'inspection." },
+        { title: "Deux langues, un seul dossier", body: "HazLedger lit les parties française et anglaise et constitue un seul dossier, dans la langue de votre clinique." },
+        { title: "Les 16 rubriques du RPD", body: "Identificateur du produit, classification, pictogrammes, premiers soins, EPI et date de révision, comme les prévoit l'annexe 1 du Règlement sur les produits dangereux." },
+        { title: "Vérifiée avant d'être publiée", body: "Les numéros CAS sont validés, les dates ambiguës sont signalées, et rien n'atteint votre équipe avant votre confirmation." },
       ],
       sds: {
         fileName: "FDS_Alcool-isopropylique-70_FR-EN.pdf",

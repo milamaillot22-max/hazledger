@@ -14,7 +14,13 @@ import { WATER_FRAG, WATER_VERT } from "./shader";
  * the hero never shows an empty box (no WebGL, slow device, before hydration).
  * Motion runs for everyone, with a visible Pause control (WCAG 2.2.2).
  */
-export function WaterCluster({ className }: { className?: string }) {
+export function WaterCluster({
+  className,
+  labels = { play: "Play animation", pause: "Pause animation" },
+}: {
+  className?: string;
+  labels?: { play: string; pause: string };
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pausedRef = useRef(false);
   const [paused, setPaused] = useState(false);
@@ -174,7 +180,7 @@ export function WaterCluster({ className }: { className?: string }) {
           !live && "pointer-events-none opacity-0"
         )}
       >
-        {paused ? "Play animation" : "Pause animation"}
+        {paused ? labels.play : labels.pause}
       </button>
     </div>
   );

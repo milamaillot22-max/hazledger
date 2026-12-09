@@ -1,7 +1,11 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, CheckCircle2, FileText, Languages, QrCode, ScanLine, ShieldCheck, Tag, GraduationCap, Receipt, ClipboardCheck } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CheckCircle2, FileText, Languages, QrCode, ShieldCheck, Tag, GraduationCap, Receipt, ClipboardCheck } from "lucide-react";
 
 import { signupHref } from "@/components/canada/shell";
+import { AhaDemo } from "@/components/marketing/aha-demo";
+import { ClinicGallery } from "@/components/marketing/clinic-gallery";
+import { ProductVideo } from "@/components/marketing/product-video";
+import { WaterCluster } from "@/components/marketing/water/water-cluster";
 import { FaqList } from "@/components/marketing/faq-list";
 import { PictogramImage } from "@/components/marketing/ghs-pictogram";
 import { Eyebrow, SectionHeading } from "@/components/marketing/section-heading";
@@ -16,8 +20,8 @@ export function CanadaHub({ locale }: { locale: CanadaLocale }) {
   return (
     <>
       <section className="hero-wash relative">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pt-14 pb-20 sm:px-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:py-24">
-          <div>
+        <div className="mx-auto grid max-w-6xl items-center px-4 sm:px-6 lg:min-h-[min(760px,calc(100svh-68px))] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <div className="relative z-10 max-w-[640px] pt-4 pb-16 lg:py-16">
             <p className="inline-block border-b-[1.5px] border-current pb-0.5 text-[15px] font-semibold text-primary">{t.hub.eyebrow}</p>
             <h1 className="mt-7 text-[2.5rem] leading-[1.06] font-bold tracking-[-0.025em] text-balance text-slate-950 sm:text-[3.3rem] lg:text-[3.6rem]">
               {t.hub.h1}
@@ -49,36 +53,45 @@ export function CanadaHub({ locale }: { locale: CanadaLocale }) {
               ))}
             </ul>
           </div>
+          <WaterCluster
+            labels={t.animation}
+            className="order-first -mx-4 h-[min(64vw,440px)] sm:-mx-6 lg:order-none lg:mx-0 lg:-mr-6 lg:h-full lg:min-h-[620px]"
+          />
+        </div>
+      </section>
+
+      <div id="demo" className="scroll-mt-20">
+        <AhaDemo text={t.aha} ctaHref={signupHref(locale)} />
+      </div>
+
+      <section className="band-pearl py-20 sm:py-28">
+        <div className="mx-auto grid max-w-6xl items-center gap-14 px-4 sm:px-6 lg:grid-cols-2">
+          <div>
+            <SectionHeading eyebrow={t.demo.eyebrow} title={t.demo.title} description={t.demo.description} />
+            <ol className="mt-10 space-y-6">
+              {t.demo.steps.map((step, i) => {
+                const Icon = [Languages, FileText, ShieldCheck][i];
+                return (
+                  <li key={step.title} className="flex gap-4">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-primary shadow-sm ring-1 ring-slate-200/80">
+                      <Icon aria-hidden="true" className="size-5" />
+                    </span>
+                    <div>
+                      <h3 className="text-lg font-semibold text-slate-950">{step.title}</h3>
+                      <p className="mt-1 text-[15px] leading-relaxed text-slate-600">{step.body}</p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+            <p className="mt-8 text-sm text-slate-500">{t.demo.note}</p>
+          </div>
           <SdsCard locale={locale} />
         </div>
       </section>
 
-      <section id="demo" className="scroll-mt-20 border-t border-slate-200/70 bg-white py-20 sm:py-28">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <SectionHeading eyebrow={t.demo.eyebrow} title={t.demo.title} description={t.demo.description} />
-          <ol className="mt-14 grid gap-6 md:grid-cols-3">
-            {t.demo.steps.map((s, i) => {
-              const Icon = [ScanLine, FileText, ShieldCheck][i];
-              return (
-                <li key={s.title} className="card-soft rounded-2xl p-7">
-                  <span className="flex items-center gap-3">
-                    <span className="flex size-10 items-center justify-center rounded-xl bg-brand-soft text-primary ring-1 ring-sky-100">
-                      <Icon aria-hidden="true" className="size-5" />
-                    </span>
-                    <span className="text-sm font-semibold text-slate-400">0{i + 1}</span>
-                  </span>
-                  <h3 className="mt-5 text-lg font-semibold text-slate-950">{s.title}</h3>
-                  <p className="mt-2 text-[15px] leading-relaxed text-slate-600">{s.body}</p>
-                </li>
-              );
-            })}
-          </ol>
-          <p className="mt-6 text-sm text-slate-500">{t.demo.note}</p>
-        </div>
-      </section>
-
       {t.french ? (
-        <section className="band-pearl py-20 sm:py-28">
+        <section className="border-t border-slate-200/70 bg-white py-20 sm:py-28">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <SectionHeading eyebrow={t.french.eyebrow} title={t.french.title} description={t.french.description} />
             <ul className="mt-14 grid gap-6 sm:grid-cols-2">
@@ -95,6 +108,8 @@ export function CanadaHub({ locale }: { locale: CanadaLocale }) {
           </div>
         </section>
       ) : null}
+
+      <ClinicGallery text={t.gallery} />
 
       <section id="provinces" className="scroll-mt-20 border-t border-slate-200/70 bg-white py-20 sm:py-28">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
@@ -144,6 +159,12 @@ export function CanadaHub({ locale }: { locale: CanadaLocale }) {
           </ul>
         </div>
       </section>
+
+      {locale === "en" ? (
+        <div className="border-t border-slate-200/70 bg-white">
+          <ProductVideo />
+        </div>
+      ) : null}
 
       <section id="pricing" className="scroll-mt-20 border-t border-slate-200/70 bg-white py-20 sm:py-28">
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2">
