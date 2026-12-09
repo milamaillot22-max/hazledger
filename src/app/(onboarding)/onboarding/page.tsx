@@ -35,8 +35,12 @@ export default function OnboardingPage() {
 }
 
 async function Header() {
-  const { t } = await getMessages();
-  return <StepsHeader m={t.onboarding} />;
+  const { locale, t } = await getMessages();
+  return (
+    <div lang={locale}>
+      <StepsHeader m={t.onboarding} />
+    </div>
+  );
 }
 
 function StepsHeader({ m }: { m: Messages["onboarding"] }) {
@@ -93,7 +97,11 @@ async function OnboardingGate() {
   await requireUser();
   if (await getActiveClinic()) redirect(routes.dashboard);
   const { locale } = await getMessages();
-  return <OnboardingForm locale={locale} />;
+  return (
+    <div lang={locale}>
+      <OnboardingForm locale={locale} />
+    </div>
+  );
 }
 
 function FormSkeleton() {

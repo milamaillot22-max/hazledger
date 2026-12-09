@@ -18,5 +18,10 @@ export default function LoginPage() {
 }
 
 async function LocalizedForm() {
-  return <AuthForm mode="login" locale={await getUiLocale()} />;
+  const locale = await getUiLocale();
+  return (
+    <div lang={locale}>
+      <AuthForm mode="login" locale={locale} />
+    </div>
+  );
 }

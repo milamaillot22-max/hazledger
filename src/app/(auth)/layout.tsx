@@ -43,9 +43,10 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
 }
 
 async function Trust() {
-  const m = messagesFor(await getUiLocale()).auth;
+  const locale = await getUiLocale();
+  const m = messagesFor(locale).auth;
   return (
-    <p className="mt-6 flex items-center gap-1.5 text-xs text-slate-500">
+    <p lang={locale} className="mt-6 flex items-center gap-1.5 text-xs text-slate-500">
       <ShieldCheck className="size-3.5 text-success" />
       {m.trust}
     </p>
@@ -60,7 +61,7 @@ async function LocalizedPanel() {
 function Panel({ locale }: { locale: UiLocale }) {
   const m = messagesFor(locale).auth;
   return (
-    <div className="relative mx-auto w-full max-w-lg px-12 py-14">
+    <div lang={locale} className="relative mx-auto w-full max-w-lg px-12 py-14">
       <p className="inline-flex items-center gap-2 border-b-[1.5px] border-current pb-0.5 text-[15px] font-semibold text-primary">
         {locale === "fr" ? m.panelBadgeCa : m.panelBadgeUs}
       </p>
