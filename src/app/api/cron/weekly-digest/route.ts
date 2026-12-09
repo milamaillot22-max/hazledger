@@ -14,6 +14,8 @@ export async function GET(request: Request) {
     return new Response("Unauthorized", { status: 401 });
   }
   const result = await runWeeklyDigest();
+  // Shown in Vercel → Logs: says whether the mail server accepted the sign-in and how many emails went out.
+  console.log("[weekly-digest]", JSON.stringify({ status: result.status, smtp: result.smtp, sent: result.sent, skipped: result.skipped }));
   if (result.failed.length) console.error("[weekly-digest] failures", result.failed);
   return Response.json(result);
 }

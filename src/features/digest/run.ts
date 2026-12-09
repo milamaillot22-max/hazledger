@@ -15,7 +15,9 @@ import { unsubscribeQuery } from "./unsubscribe";
 const DAY_MS = 86_400_000;
 
 export type DigestRunResult = {
-  status: "disabled" | "done";
+  status: "disabled" | "smtp_failed" | "done";
+  /** Result of signing in to the mail server before sending anything. */
+  smtp?: "ok" | string;
   weekOf?: string;
   sent: number;
   skipped: number;
@@ -32,10 +34,17 @@ export async function runWeeklyDigest(now: Date = new Date()): Promise<DigestRun
   const admin = createAdminClient();
   if (!config || !admin) return { status: "disabled", sent: 0, skipped: 0, failed: [] };
 
+  // Sign in to the mail server first: a wrong password stops the run before any clinic is claimed.
+  try {
+    await config.transport.verify();
+  } catch (e) {
+    return { status: "smtp_failed", smtp: e instanceof Error ? e.message : String(e), sent: 0, skipped: 0, failed: [] };
+  }
+
   const weekOf = mondayOf(now);
   const today = now.toISOString().slice(0, 10);
   const since = new Date(now.getTime() - 7 * DAY_MS).toISOString();
-  const result: DigestRunResult = { status: "done", weekOf, sent: 0, skipped: 0, failed: [] };
+  const result: DigestRunResult = { status: "done", smtp: "ok", weekOf, sent: 0, skipped: 0, failed: [] };
 
   const { data: billing, error } = await admin
     .from("clinic_billing")
