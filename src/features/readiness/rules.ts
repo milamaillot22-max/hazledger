@@ -97,6 +97,19 @@ export const RULES = [
     citations: [{ ref: "29 CFR 1910.1200(g)(1)", url: HCS_URL }],
   },
   {
+    id: "ordered_chemicals_have_sds",
+    version: 1,
+    kind: "auto",
+    area: "sds",
+    title: "An SDS on file for every hazardous chemical you buy",
+    requirement:
+      "Each hazardous chemical the practice buys needs its safety data sheet in the workplace and a place on the chemical list. HazLedger compares your imported supply orders with your SDS library.",
+    citations: [
+      { ref: "29 CFR 1910.1200(g)(1)", url: HCS_URL },
+      { ref: "29 CFR 1910.1200(e)(1)(i)", url: HCS_URL },
+    ],
+  },
+  {
     id: "sds_reviewed",
     version: 1,
     kind: "auto",

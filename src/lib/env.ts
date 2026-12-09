@@ -46,6 +46,15 @@ const serverSchema = z.object({
   SMTP_PASSWORD: z.preprocess((v) => (typeof v === "string" ? (v.trim() === "" ? undefined : v.trim()) : v), z.string().min(1).optional()),
   /** Sender shown to clinics, e.g. "HazLedger <weekly@gethazledger.com>" (an address or alias of SMTP_USER's mailbox). */
   DIGEST_FROM: z.preprocess((v) => (clean(v) === "" ? undefined : clean(v)), z.string().min(3).optional()),
+  /**
+   * Incoming orders (zero data entry). Clinics forward order confirmations to
+   * <mailbox>+<clinic token>@domain; a cron job reads them over IMAP. Defaults to
+   * the SMTP mailbox and password, so it works as soon as the digest does.
+   */
+  ORDERS_IMAP_HOST: z.preprocess((v) => (compact(v) === "" ? undefined : compact(v)), z.string().default("mail.infomaniak.com")),
+  ORDERS_IMAP_PORT: z.preprocess((v) => (compact(v) === "" ? undefined : compact(v)), z.coerce.number().int().default(993)),
+  ORDERS_IMAP_USER: optionalSecret(),
+  ORDERS_IMAP_PASSWORD: z.preprocess((v) => (typeof v === "string" ? (v.trim() === "" ? undefined : v.trim()) : v), z.string().min(1).optional()),
   /** Vercel sends it as "Authorization: Bearer <CRON_SECRET>" to /api/cron/*. */
   CRON_SECRET: optionalSecret(),
   /** Signs unsubscribe links (any long random string). */

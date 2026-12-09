@@ -17,6 +17,10 @@ export type DigestInput = {
     sdsArchived: string[];
     trainingRecords: number;
     staffAdded: number;
+    /** Order lines read from supply orders this week. */
+    orderLines?: number;
+    /** Hazardous chemicals bought with no SDS on file yet. */
+    sdsMissing?: string[];
   };
   appUrl: string;
   readinessUrl: string;
@@ -49,6 +53,8 @@ export function activityLines(a: DigestInput["activity"]) {
   if (a.sdsArchived.length) lines.push(`${plural(a.sdsArchived.length, "product")} archived and kept on record: ${names(a.sdsArchived)}.`);
   if (a.trainingRecords) lines.push(`${plural(a.trainingRecords, "training record")} added.`);
   if (a.staffAdded) lines.push(`${plural(a.staffAdded, "employee")} added to your team.`);
+  if (a.orderLines) lines.push(`${plural(a.orderLines, "line")} read from your supply orders.`);
+  if (a.sdsMissing?.length) lines.push(`Bought, SDS still to get: ${names(a.sdsMissing)}.`);
   return lines;
 }
 

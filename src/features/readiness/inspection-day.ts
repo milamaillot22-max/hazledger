@@ -52,7 +52,7 @@ export const INSPECTION_DOCUMENTS: InspectionDocument[] = [
       "Every product in the practice with its SDS, revision date and CAS numbers. Safety data sheets must be readily available to OSHA on request.",
     page: "report",
     action: "Print the SDS binder",
-    ruleIds: ["chemical_list", "full_sds_each_product", "sds_reviewed", "updated_sds_replaced"],
+    ruleIds: ["chemical_list", "full_sds_each_product", "ordered_chemicals_have_sds", "sds_reviewed", "updated_sds_replaced"],
     citations: [
       { ref: "29 CFR 1910.1200(e)(1)(i)", url: HCS_URL },
       { ref: "29 CFR 1910.1200(g)(11)", url: HCS_URL },

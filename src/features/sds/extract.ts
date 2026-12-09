@@ -40,7 +40,7 @@ type Prepared =
   | { kind: "image"; data: string; mediaType: "image/jpeg" };
 
 /** Base64-encode PDFs as-is; normalize photos (EXIF rotation, size, JPEG). */
-async function prepare(bytes: Buffer, mime: AcceptedMimeType): Promise<Prepared> {
+export async function prepare(bytes: Buffer, mime: AcceptedMimeType): Promise<Prepared> {
   if (mime === "application/pdf") {
     return { kind: "pdf", data: bytes.toString("base64") };
   }

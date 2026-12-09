@@ -76,13 +76,14 @@ export async function runWeeklyDigest(now: Date = new Date()): Promise<DigestRun
       const input = await loadReadinessInput(admin, clinicId, today);
       const readiness = evaluateReadiness(input);
 
-      const [previous, confirmed, archived, training, staff, members] = await Promise.all([
+      const [previous, confirmed, archived, training, staff, members, ordered] = await Promise.all([
         admin.from("readiness_snapshots").select("percent").eq("clinic_id", clinicId).lt("taken_on", today).order("taken_on", { ascending: false }).limit(1).maybeSingle(),
         admin.from("sds_documents").select("product_name").eq("clinic_id", clinicId).eq("status", "current").gte("reviewed_at", since).limit(200),
         admin.from("sds_documents").select("product_name").eq("clinic_id", clinicId).gte("archived_at", since).limit(200),
         admin.from("training_records").select("id", { count: "exact", head: true }).eq("clinic_id", clinicId).gte("created_at", since),
         admin.from("staff_members").select("id", { count: "exact", head: true }).eq("clinic_id", clinicId).gte("created_at", since),
         admin.from("clinic_members").select("user_id").eq("clinic_id", clinicId).in("role", ["owner", "admin"]).eq("weekly_digest", true),
+        admin.from("supply_order_items").select("id", { count: "exact", head: true }).eq("clinic_id", clinicId).gte("created_at", since),
       ]);
 
       await admin.from("readiness_snapshots").upsert(
@@ -110,6 +111,8 @@ export async function runWeeklyDigest(now: Date = new Date()): Promise<DigestRun
             sdsArchived: named(archived.data),
             trainingRecords: training.count ?? 0,
             staffAdded: staff.count ?? 0,
+            orderLines: ordered.count ?? 0,
+            sdsMissing: input.orders?.sdsMissing ?? [],
           },
           appUrl: `${base}${routes.dashboard}`,
           readinessUrl: `${base}${routes.readiness}`,
