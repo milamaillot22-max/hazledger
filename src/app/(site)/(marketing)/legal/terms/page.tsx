@@ -52,7 +52,7 @@ const SECTIONS: LegalSection[] = [
         `HazLedger subscription: $${pro.monthly} per location per month, or $${pro.monthly * 10} per year. Includes unlimited SDSs and unlimited AI scans under a fair-use policy covering your location's own documents.`,
       ],
       "Prices are in US dollars and exclude applicable sales, use, VAT or similar taxes, which are added to your invoice where we are required to collect them; you are responsible for any other taxes that apply to your purchase. Your bank may show the charge in your local currency and apply its own exchange rate. Subscriptions are billed in advance and renew automatically at the end of each monthly or annual period until cancelled. Payments are processed by Stripe; we never see or store your full card number.",
-      "We may change prices with at least 30 days' notice by email. Changes apply from your next renewal after the notice period.",
+      "We may change prices with at least 30 days' notice by email. Changes apply from your next renewal after the notice period. If you do not accept them, you may cancel without charge before that date.",
     ],
   },
   {
@@ -79,6 +79,7 @@ const SECTIONS: LegalSection[] = [
     title: "Your data",
     body: [
       "You own the documents and records you add. We process them only to provide the service, as described in our Privacy Policy. You can export or ask us to delete your data at any time by emailing us.",
+      "Personal information your clinic entrusts to us, including its workers' information, is processed on the clinic's behalf, solely to provide the service. We protect it with appropriate security measures, notify you without delay of any confidentiality incident affecting it, and destroy it within 30 days after your clinic's account is closed, except records the law requires us to keep. For clinics in Québec, this section is the written contract required by section 18.3 of the Act respecting the protection of personal information in the private sector.",
     ],
   },
   {
@@ -97,6 +98,7 @@ const SECTIONS: LegalSection[] = [
     title: "Limitation of liability",
     body: [
       `To the extent permitted by law, ${siteConfig.name} is provided "as is", and our total liability for any claim relating to the service is limited to the fees you paid in the 12 months before the claim. We are not liable for indirect or consequential losses, including regulatory fines, except where such limitation is not permitted by law.`,
+      "For clinics in Québec, these limitations do not apply to material injury caused by intentional or gross fault, or to bodily or moral injury (Civil Code of Québec, art. 1474).",
     ],
   },
   {
@@ -116,7 +118,7 @@ const SECTIONS: LegalSection[] = [
     title: "General",
     body: [
       [
-        "These terms and the Privacy Policy are the entire agreement between you and us about the service.",
+        "These terms and the Privacy Policy, linked from the sign-up form, are the entire agreement between you and us about the service.",
         "If a provision is found unenforceable, the rest of the terms remain in effect.",
         "We are not liable for delays or failures caused by events beyond our reasonable control (for example outages of internet or hosting providers).",
         "You may not transfer your account without our consent; we may transfer these terms as part of a reorganization or sale of the business, with notice to you.",
@@ -128,7 +130,7 @@ const SECTIONS: LegalSection[] = [
   {
     title: "Changes to these terms",
     body: [
-      "We may update these terms. Material changes will be emailed to clinic owners at least 30 days before they take effect. Continuing to use the service after that date means you accept the updated terms.",
+      "We may update these terms. Material changes will be emailed to clinic owners at least 30 days before they take effect. If you do not accept a change, you may cancel without charge before it takes effect; otherwise the updated terms apply from that date.",
     ],
   },
 ];

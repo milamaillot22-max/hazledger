@@ -1,5 +1,6 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
@@ -11,6 +12,8 @@ import {
   US_STATE_CODES,
 } from "@/features/clinics/constants";
 import { getActiveClinic, getUser } from "@/lib/auth/dal";
+import { UI_LOCALE_COOKIE } from "@/lib/i18n/cookie";
+import { rememberEmailLanguage } from "@/lib/i18n/email-language";
 import { messagesFor } from "@/lib/i18n/messages";
 import { createClient } from "@/lib/supabase/server";
 
@@ -85,6 +88,12 @@ export async function createClinic(
       message: e.failed,
     };
   }
+
+  // Emails follow the clinic's interface language (Québec clinics: French by default).
+  const chosen = (await cookies()).get(UI_LOCALE_COOKIE)?.value;
+  const language =
+    parsed.data.country !== "CA" ? "en" : chosen === "en" || chosen === "fr" ? chosen : parsed.data.state === "QC" ? "fr" : "en";
+  await rememberEmailLanguage(language);
 
   // Card-required trial: choose a plan first, then the team QR poster.
   redirect(`${routes.billing}?start=1`);
