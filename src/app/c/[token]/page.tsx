@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { Suspense } from "react";
 import { MapPin, Phone, QrCode, ShieldAlert } from "lucide-react";
 
 import { LogoMark } from "@/components/brand/logo";
 import { POISON_HELP_LINE, siteConfig } from "@/config/site";
+import { EmergencyAssistant } from "@/features/emergency/components/emergency-assistant";
 import { stateName } from "@/features/clinics/constants";
 import { PublicLibrary } from "@/features/team-access/components/public-library";
 import { getPublicSafetyLibrary } from "@/features/team-access/queries";
@@ -77,6 +79,17 @@ async function Library({ params }: { params: PageProps<"/c/[token]">["params"] }
       </header>
 
       <EmergencyCard className="mt-5" />
+
+      {library.documents.length > 0 && (
+        <div className="mt-4">
+          <EmergencyAssistant
+            token={token}
+            documents={library.documents}
+            canOpenFiles={hasAdminClient()}
+            initialLang={/^\s*es\b/i.test((await headers()).get("accept-language") ?? "") ? "es" : "en"}
+          />
+        </div>
+      )}
 
       <div className="mt-6">
         {library.documents.length === 0 ? (

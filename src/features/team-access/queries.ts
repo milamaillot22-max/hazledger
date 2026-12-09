@@ -3,6 +3,7 @@ import "server-only";
 import QRCode from "qrcode";
 
 import { publicLibraryPath } from "@/config/site";
+import type { EmergencyGuide } from "@/features/emergency/guide";
 import type { SdsExtraction } from "@/features/sds/schema";
 import { env } from "@/lib/env";
 import { createPublicClient } from "@/lib/supabase/public";
@@ -62,6 +63,8 @@ export type PublicSdsDocument = {
   ppe: string[];
   document_type: "sds" | "label" | "other" | null;
   sections: SdsExtraction["sections"];
+  /** Per-situation steps from SDS Sections 4, 5, 6 and 8; null until prepared. */
+  emergency_guide?: EmergencyGuide | null;
 };
 
 export type PublicSafetyLibrary = {

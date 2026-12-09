@@ -167,6 +167,22 @@ signature. A module is flagged outdated when its SDS is reviewed again. Basis:
 1910.1200(h)(1), (h)(3), and OSHA's Training Standards Policy Statement (April 28, 2010) on
 training in a language employees understand. Tested in `tests/micro-training.test.ts`.
 
+## Emergency assistant ("What happened?")
+
+On the team QR page (`/c/<token>`), staff tap a situation (eyes, skin, breathed in, swallowed,
+spill, fire), then the product, and get numbered steps in English or Spanish (default from the
+phone's language), with 911, Poison Help and the manufacturer's emergency number.
+
+- `src/features/emergency/generate.ts`: Claude writes the steps from SDS Sections 4, 5, 6 and 8
+  only; nothing the SDS does not state, empty when it is silent. `guideProblems` checks that EN
+  and ES match. Stored in `sds_documents.emergency_guide`.
+- Prepared right after an SDS is confirmed (`after()` in `confirmSdsReview`); the hourly cron
+  `/api/cron/emergency-guides` fills any gap (live clinics only, 8 per run).
+- Until a guide exists, the page shows the SDS section summary itself. Corrosive products (GHS05)
+  add the eyewash reminder, 29 CFR 1910.151(c).
+- Basis: 1910.1200(g)(2) (Sections 4–6), (g)(10) (SDS information may be kept as operating
+  procedures), (h)(3)(iii) (emergency procedures). Tested in `tests/emergency.test.ts`.
+
 ## Weekly digest (Monday email)
 
 Vercel Cron (`vercel.json`) calls `/api/cron/weekly-digest` every Monday at 13:00 UTC
