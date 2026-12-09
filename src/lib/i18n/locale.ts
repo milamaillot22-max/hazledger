@@ -5,10 +5,9 @@ import { cache } from "react";
 
 import { getActiveClinic } from "@/lib/auth/dal";
 
-import { en, type Messages } from "./messages/en";
-import { fr } from "./messages/fr";
+import { messagesFor, type Messages, type UiLocale } from "./messages";
 
-export type UiLocale = "en" | "fr";
+export type { UiLocale };
 export const UI_LOCALE_COOKIE = "hz_lang";
 
 /**
@@ -23,10 +22,6 @@ export const getUiLocale = cache(async (): Promise<UiLocale> => {
   if (chosen === "en" || chosen === "fr") return chosen;
   return clinic.state === "QC" ? "fr" : "en";
 });
-
-export function messagesFor(locale: UiLocale): Messages {
-  return locale === "fr" ? fr : en;
-}
 
 export async function getMessages(): Promise<{ locale: UiLocale; t: Messages }> {
   const locale = await getUiLocale();

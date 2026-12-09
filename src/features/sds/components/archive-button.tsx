@@ -9,16 +9,17 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { archiveSdsDocument, restoreSdsDocument, type ArchiveState } from "@/features/sds/actions";
 import { ARCHIVE_REASONS, RETENTION_YEARS } from "@/features/sds/schema";
+import { messagesFor, type UiLocale } from "@/lib/i18n/messages";
 
 const FIELD =
   "h-11 rounded-xl border-slate-200 bg-white px-3.5 text-[15px] shadow-xs focus-visible:border-primary focus-visible:ring-sky-100";
 
-function SubmitArchive() {
+function SubmitArchive({ label }: { label: string }) {
   const { pending } = useFormStatus();
   return (
     <Button type="submit" size="lg" disabled={pending}>
       {pending ? <Loader2 data-icon="inline-start" className="animate-spin" /> : <Archive data-icon="inline-start" />}
-      Archive SDS
+      {label}
     </Button>
   );
 }
@@ -32,11 +33,17 @@ export function ArchiveSdsButton({
   id,
   productName,
   today,
+  locale = "en",
+  country = "US",
 }: {
   id: string;
   productName: string | null;
   today: string;
+  locale?: UiLocale;
+  country?: string;
 }) {
+  const t = messagesFor(locale).archive;
+  const reasons = messagesFor(locale).archiveReasons;
   const [open, setOpen] = useState(false);
   const [state, action] = useActionState<ArchiveState, FormData>(archiveSdsDocument, { status: "idle" });
 
@@ -50,7 +57,7 @@ export function ArchiveSdsButton({
         onClick={() => setOpen(true)}
       >
         <Archive data-icon="inline-start" />
-        Archive
+        {t.archive}
       </Button>
     );
   }
@@ -65,17 +72,16 @@ export function ArchiveSdsButton({
       <input type="hidden" name="id" value={id} />
       <div>
         <p id={`arch-${id}`} className="text-base font-semibold text-slate-900">
-          Archive {productName ?? "this SDS"}?
+          {t.title(productName)}
         </p>
         <p className="mt-1 text-slate-600">
-          It leaves your library, labels and team QR poster, and stays in your archive for {RETENTION_YEARS} years, as
-          OSHA&apos;s records rule allows (29 CFR 1910.1020). You can restore it at any time.
+          {country === "US" ? t.bodyUs(RETENTION_YEARS) : t.bodyCa(RETENTION_YEARS)}
         </p>
       </div>
 
       <fieldset className="space-y-2">
-        <legend className="text-sm font-medium text-slate-700">Why is it being retired?</legend>
-        {Object.entries(ARCHIVE_REASONS).map(([value, label], i) => (
+        <legend className="text-sm font-medium text-slate-700">{t.why}</legend>
+        {Object.keys(ARCHIVE_REASONS).map((value, i) => (
           <label
             key={value}
             className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-slate-200 px-3 py-2.5 has-checked:border-primary has-checked:bg-brand-soft"
@@ -87,28 +93,28 @@ export function ArchiveSdsButton({
               defaultChecked={i === 0}
               className="size-4 accent-[#1557b0]"
             />
-            <span className="text-slate-800">{label}</span>
+            <span className="text-slate-800">{reasons[value]}</span>
           </label>
         ))}
       </fieldset>
 
       <div className="space-y-1.5">
         <Label htmlFor={`last-${id}`} className="text-slate-700">
-          Last used at this location
+          {t.lastUsed}
         </Label>
         <Input id={`last-${id}`} name="last_used_on" type="date" max={today} defaultValue={today} className={FIELD} />
       </div>
 
       <div className="space-y-1.5">
         <Label htmlFor={`note-${id}`} className="text-slate-700">
-          Note <span className="font-normal text-slate-400">(optional)</span>
+          {t.note} <span className="font-normal text-slate-400">{t.optional}</span>
         </Label>
         <textarea
           id={`note-${id}`}
           name="note"
           rows={2}
           maxLength={500}
-          placeholder="e.g. Switched to the alcohol-free wipes in March"
+          placeholder={t.notePlaceholder}
           className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-[15px] shadow-xs outline-none focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-sky-100"
         />
       </div>
@@ -121,22 +127,22 @@ export function ArchiveSdsButton({
       ) : null}
 
       <div className="flex flex-wrap gap-2">
-        <SubmitArchive />
+        <SubmitArchive label={t.archiveSds} />
         <Button type="button" size="lg" variant="ghost" className="text-slate-600" onClick={() => setOpen(false)}>
-          Cancel
+          {t.cancel}
         </Button>
       </div>
     </form>
   );
 }
 
-export function RestoreSdsButton({ id }: { id: string }) {
+export function RestoreSdsButton({ id, locale = "en" }: { id: string; locale?: UiLocale }) {
   return (
     <form action={restoreSdsDocument}>
       <input type="hidden" name="id" value={id} />
       <Button type="submit" size="lg" variant="outline" className="border-slate-200 bg-white text-slate-700">
         <RotateCcw data-icon="inline-start" />
-        Back in use
+        {messagesFor(locale).archive.restore}
       </Button>
     </form>
   );
