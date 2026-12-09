@@ -1,7 +1,7 @@
 /**
  * Words of the login-free staff page (team QR), in each language offered:
  * English and Spanish in the US, English and French in Canada (French is
- * required in Québec, CQLR c S-2.1, s. 62.4).
+ * required in Québec: labels and SDSs, CQLR c S-2.1, s. 62.4; communications to staff, CQLR c C-11, s. 41).
  */
 
 import type { GuideLanguage } from "@/features/emergency/guide";

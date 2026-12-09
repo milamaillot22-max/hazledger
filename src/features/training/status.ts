@@ -13,6 +13,17 @@ export const TRAINING_TOPICS = {
 } as const;
 export type TrainingTopic = keyof typeof TRAINING_TOPICS;
 
+/** The same topics under WHMIS (Canadian clinics). */
+export const WHMIS_TRAINING_TOPICS: Record<TrainingTopic, string> = {
+  initial: "Initial WHMIS training",
+  new_hazard: "New hazardous product",
+  refresher: "Refresher",
+};
+
+export function trainingTopics(country: string): Record<TrainingTopic, string> {
+  return country === "CA" ? WHMIS_TRAINING_TOPICS : TRAINING_TOPICS;
+}
+
 export type TrainingStatus =
   | { kind: "needs_initial" }
   | { kind: "new_products"; count: number }

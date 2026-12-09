@@ -7,14 +7,16 @@ import type { StaffRow, TrainingOverview, TrainingRow } from "@/features/trainin
 import {
   lastTrainingByStaff,
   summarizeTraining,
-  TRAINING_TOPICS,
+  trainingTopics,
   type TrainingStatus,
   type TrainingTopic,
 } from "@/features/training/status";
 import { cn } from "@/lib/utils";
 
-function usDate(iso: string | null) {
+/** MM/DD/YYYY for US clinics, YYYY-MM-DD for Canadian clinics. */
+function formatDate(iso: string | null, country: string) {
   if (!iso) return "—";
+  if (country === "CA") return iso.slice(0, 10);
   const [y, m, d] = iso.slice(0, 10).split("-");
   return `${m}/${d}/${y}`;
 }
@@ -62,12 +64,16 @@ export function TrainingView({
   canEdit,
   overview,
   today,
+  country,
 }: {
   clinicName: string;
   canEdit: boolean;
   overview: TrainingOverview;
   today: string;
+  country: string;
 }) {
+  const date = (iso: string | null) => formatDate(iso, country);
+  const topics = trainingTopics(country);
   const { staff, records, productsAddedOn } = overview;
   const { statuses, totals } = summarizeTraining(staff, records, productsAddedOn, today);
   const last = lastTrainingByStaff(records);
@@ -121,7 +127,7 @@ export function TrainingView({
           ) : (
             <ul className="divide-y divide-slate-100">
               {active.map((s) => (
-                <StaffItem key={s.id} staff={s} status={statuses.get(s.id)!} last={last.get(s.id)} canEdit={canEdit} />
+                <StaffItem key={s.id} staff={s} status={statuses.get(s.id)!} last={last.get(s.id)} canEdit={canEdit} country={country} />
               ))}
             </ul>
           )}
@@ -143,6 +149,7 @@ export function TrainingView({
             </h2>
             <p className="mt-0.5 mb-4 text-xs text-slate-500">One entry for everyone who attended.</p>
             <TrainingSessionForm
+              topics={topics}
               today={today}
               staff={active.map(({ id, full_name, job_title }) => ({ id, full_name, job_title }))}
             />
@@ -167,7 +174,7 @@ export function TrainingView({
                   <div className="min-w-0 flex-1 text-sm">
                     <p className="font-medium text-slate-900">{names.get(r.staff_member_id) ?? "—"}</p>
                     <p className="text-slate-600">
-                      {TRAINING_TOPICS[r.topic as TrainingTopic] ?? r.topic} · {usDate(r.trained_on)}
+                      {topics[r.topic as TrainingTopic] ?? r.topic} · {date(r.trained_on)}
                     </p>
                     {r.trainer || r.notes ? (
                       <p className="mt-0.5 text-xs text-slate-500">
@@ -197,7 +204,7 @@ export function TrainingView({
                 </thead>
                 <tbody>
                   {records.map((r) => (
-                    <LogRow key={r.id} row={r} name={names.get(r.staff_member_id) ?? "—"} canEdit={canEdit} />
+                    <LogRow key={r.id} row={r} name={names.get(r.staff_member_id) ?? "—"} canEdit={canEdit} country={country} />
                   ))}
                 </tbody>
               </table>
@@ -216,7 +223,7 @@ export function TrainingView({
               <li key={s.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
                 <span className="text-slate-700">
                   {s.full_name}
-                  <span className="text-slate-400"> · left {usDate(s.left_on)}</span>
+                  <span className="text-slate-400"> · left {date(s.left_on)}</span>
                 </span>
                 {canEdit ? (
                   <form action={markStaffReturned}>
@@ -234,7 +241,7 @@ export function TrainingView({
       ) : null}
 
       <p className="mt-8 hidden text-xs text-slate-500 print:block">
-        {clinicName} · training log printed {usDate(today)}. Signature: ____________________
+        {clinicName} · training log printed {date(today)}. Signature: ____________________
       </p>
     </>
   );
@@ -245,19 +252,22 @@ function StaffItem({
   status,
   last,
   canEdit,
+  country,
 }: {
   staff: StaffRow;
   status: TrainingStatus;
   last?: { topic: string; trained_on: string };
   canEdit: boolean;
+  country: string;
 }) {
+  const date = (iso: string | null) => formatDate(iso, country);
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5">
       <div className="min-w-0 basis-full sm:basis-0 sm:grow">
         <p className="font-medium text-slate-900">{staff.full_name}</p>
         <p className="text-xs text-slate-500">
           {staff.job_title ?? "—"}
-          {last ? ` · last trained ${usDate(last.trained_on)}` : " · no training on record"}
+          {last ? ` · last trained ${date(last.trained_on)}` : " · no training on record"}
         </p>
       </div>
       <StatusBadge status={status} />
@@ -280,12 +290,13 @@ function StaffItem({
   );
 }
 
-function LogRow({ row, name, canEdit }: { row: TrainingRow; name: string; canEdit: boolean }) {
+function LogRow({ row, name, canEdit, country }: { row: TrainingRow; name: string; canEdit: boolean; country: string }) {
+  const date = (iso: string | null) => formatDate(iso, country);
   return (
     <tr className="border-b border-slate-100 align-top last:border-0">
-      <td className="px-5 py-3 whitespace-nowrap text-slate-700 tabular">{usDate(row.trained_on)}</td>
+      <td className="px-5 py-3 whitespace-nowrap text-slate-700 tabular">{date(row.trained_on)}</td>
       <td className="px-3 py-3 font-medium text-slate-900">{name}</td>
-      <td className="px-3 py-3 text-slate-700">{TRAINING_TOPICS[row.topic as TrainingTopic] ?? row.topic}</td>
+      <td className="px-3 py-3 text-slate-700">{trainingTopics(country)[row.topic as TrainingTopic] ?? row.topic}</td>
       <td className="px-3 py-3 text-slate-600">{row.trainer ?? "—"}</td>
       <td className="px-3 py-3 text-slate-600">{row.notes ?? "—"}</td>
       {canEdit ? (

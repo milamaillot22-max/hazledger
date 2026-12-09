@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { addStaffMember, recordTrainingSession, type FormState } from "@/features/training/actions";
-import { TRAINING_TOPICS } from "@/features/training/status";
+import type { TrainingTopic } from "@/features/training/status";
 
 const FIELD =
   "h-11 rounded-xl border-slate-200 bg-white px-3.5 text-[15px] shadow-xs focus-visible:border-primary focus-visible:ring-sky-100";
@@ -92,7 +92,9 @@ export function AddStaffForm() {
 export function TrainingSessionForm({
   staff,
   today,
+  topics,
 }: {
+  topics: Record<TrainingTopic, string>;
   staff: { id: string; full_name: string; job_title: string | null }[];
   today: string;
 }) {
@@ -129,7 +131,7 @@ export function TrainingSessionForm({
             Type of training
           </Label>
           <select id="topic" name="topic" defaultValue="initial" className={`${FIELD} w-full border`}>
-            {Object.entries(TRAINING_TOPICS).map(([value, label]) => (
+            {Object.entries(topics).map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
               </option>

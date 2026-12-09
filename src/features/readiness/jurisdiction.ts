@@ -4,7 +4,7 @@
  */
 
 import { RULES, RULES_REVIEWED_ON, type Rule } from "./rules.ts";
-import { WHMIS_PROVINCES, WHMIS_REVIEWED_ON, WHMIS_RULES, type WhmisProvince } from "./whmis-rules.ts";
+import { WHMIS_PROVINCES, WHMIS_REVIEWED_ON, WHMIS_RULES, WHMIS_TRAINING_SOURCE, type WhmisProvince } from "./whmis-rules.ts";
 
 export type Jurisdiction = { kind: "osha" } | { kind: "whmis"; province: WhmisProvince };
 
@@ -26,3 +26,9 @@ export function reviewedOn(j: Jurisdiction) {
 
 /** Auto rules the manager may confirm (with a dated "yes") instead of fixing the records. */
 export const CONFIRMABLE_AUTO_RULES = new Set(["new_hazard_training", "sds_three_years"]);
+
+/** The training rule a clinic's employee trainings answer to. */
+export function trainingSource(j: Jurisdiction): { cite: string; url: string } {
+  if (j.kind === "osha") return { cite: "OSHA HazCom · 29 CFR 1910.1200(h)", url: "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.1200" };
+  return WHMIS_TRAINING_SOURCE[j.province];
+}

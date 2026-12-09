@@ -3,13 +3,17 @@ import assert from "node:assert/strict";
 
 import {
   assignmentOpen,
+  contentLanguages,
   gradeQuiz,
+  LANGUAGE_NAMES,
   LANGUAGES,
+  moduleLanguages,
   moduleOutdated,
   moduleProblems,
   PICTOGRAM_NAMES,
   SIGNAL_WORDS,
   signatureMatches,
+  StoredModuleSchema,
   UI_TEXT,
   type ModuleContent,
   type ModuleLanguage,
@@ -69,10 +73,33 @@ test("links expire, and a re-reviewed SDS makes the module outdated", () => {
   assert.equal(moduleOutdated({ sds_reviewed_at: "2026-12-01T00:00:00Z" }, { reviewed_at: "2026-12-01T00:00:00Z" }), false);
 });
 
-test("fixed texts exist in both languages, with the GHS signal words used on Spanish labels", () => {
+test("fixed texts exist in every language, with the signal words used on Spanish and French labels", () => {
   for (const l of LANGUAGES) {
     assert.deepEqual(Object.keys(UI_TEXT[l]).sort(), Object.keys(UI_TEXT.en).sort());
     assert.equal(Object.keys(PICTOGRAM_NAMES[l]).length, 9);
   }
   assert.deepEqual(SIGNAL_WORDS.es, { Danger: "Peligro", Warning: "Atención" });
+  // WHMIS French signal words (Hazardous Products Regulations, French version).
+  assert.deepEqual(SIGNAL_WORDS.fr, { Danger: "Danger", Warning: "Attention" });
+});
+
+test("Canadian modules are written in English and French, US modules in English and Spanish", () => {
+  assert.deepEqual(moduleLanguages("CA"), ["en", "fr"]);
+  assert.deepEqual(moduleLanguages("US"), ["en", "es"]);
+  const ca: ModuleContent = { en: lang(), fr: lang() };
+  assert.deepEqual(moduleProblems(ca), []);
+  assert.deepEqual(contentLanguages(ca), ["en", "fr"]);
+  assert.deepEqual(contentLanguages(content()), ["en", "es"]);
+  const shifted = lang({ quiz: lang().quiz.map((q) => ({ ...q, answer: (q.answer + 1) % 3 })) });
+  assert.ok(moduleProblems({ en: lang(), fr: shifted }).some((p) => p.includes("French quiz")));
+  assert.ok(moduleProblems({ en: lang(), fr: lang({ hazards: [] }) }).includes("fr: no hazards"));
+  assert.equal(LANGUAGE_NAMES.fr, "French");
+});
+
+test("a stored module needs English and a second language", () => {
+  assert.ok(StoredModuleSchema.safeParse({ en: lang(), es: lang() }).success);
+  assert.ok(StoredModuleSchema.safeParse({ en: lang(), fr: lang() }).success);
+  assert.equal(StoredModuleSchema.safeParse({ en: lang() }).success, false);
+  assert.equal(StoredModuleSchema.safeParse({ fr: lang() }).success, false);
+  assert.deepEqual(moduleProblems({ en: lang() }), ["a second language is required"]);
 });
