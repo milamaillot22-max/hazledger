@@ -56,7 +56,8 @@ async function Library({
     acceptLanguage: h.get("accept-language"),
   });
   const t = STAFF_TEXT[lang];
-  const poison = library ? poisonRegion(country, library.clinic.state) : "US";
+  // Unknown token: the clinic's country is unknown, so only 911 is shown.
+  const poison = library ? poisonRegion(country, library.clinic.state) : null;
 
   if (!library) {
     return (
@@ -147,7 +148,7 @@ async function Library({
 
       {documents.length > 0 && (
         <div className="mt-4">
-          <EmergencyAssistant token={token} documents={documents} canOpenFiles={hasAdminClient()} lang={lang} poison={poison} />
+          <EmergencyAssistant token={token} documents={documents} canOpenFiles={hasAdminClient()} lang={lang} poison={poisonRegion(country, library.clinic.state)} />
         </div>
       )}
 
@@ -162,9 +163,9 @@ async function Library({
   );
 }
 
-function EmergencyCard({ className, lang, poison }: { className?: string; lang: GuideLanguage; poison: PoisonRegion }) {
+function EmergencyCard({ className, lang, poison }: { className?: string; lang: GuideLanguage; poison: PoisonRegion | null }) {
   const t = STAFF_TEXT[lang];
-  const line = POISON_LINES[poison];
+  const line = poison ? POISON_LINES[poison] : null;
   return (
     <div className={`rounded-2xl border border-red-100 bg-red-50 p-4 ${className ?? ""}`}>
       <p className="flex items-center gap-2 text-sm font-semibold text-red-800">
@@ -176,10 +177,12 @@ function EmergencyCard({ className, lang, poison }: { className?: string; lang: 
           <Phone className="size-4" />
           {t.call911}
         </a>
-        <a href={`tel:${line.tel}`} className="flex flex-col items-center justify-center rounded-xl bg-white px-3 py-2 text-center text-red-800 ring-1 ring-red-200">
-          <span className="text-[11px] leading-tight font-medium">{POISON_SHORT_NAME[poison][lang]}</span>
-          <span className="text-sm font-semibold tabular">{line.display}</span>
-        </a>
+        {poison && line && (
+          <a href={`tel:${line.tel}`} className="flex flex-col items-center justify-center rounded-xl bg-white px-3 py-2 text-center text-red-800 ring-1 ring-red-200">
+            <span className="text-[11px] leading-tight font-medium">{POISON_SHORT_NAME[poison][lang]}</span>
+            <span className="text-sm font-semibold tabular">{line.display}</span>
+          </a>
+        )}
       </div>
     </div>
   );
