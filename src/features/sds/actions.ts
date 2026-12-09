@@ -76,8 +76,11 @@ export async function processSdsUpload(input: z.input<typeof uploadSchema>): Pro
     if (downloadError || !file) throw new ScannerError(e.cantRead, "unreadable");
 
     const bytes = Buffer.from(await file.arrayBuffer());
-    const { extraction, model } = await extractSds(bytes, mime);
-    const n = normalizeExtraction(extraction);
+    // Canadian clinics: WHMIS context; summaries and review notes in the reviewer's language.
+    const country = clinic.country === "CA" ? "CA" : "US";
+    const language = country === "CA" && locale === "fr" ? "fr" : "en";
+    const { extraction, model } = await extractSds(bytes, mime, { country, language });
+    const n = normalizeExtraction(extraction, new Date(), language);
 
     const { error: updateError } = await supabase
       .from("sds_documents")

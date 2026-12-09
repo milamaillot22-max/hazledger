@@ -13,17 +13,45 @@ export const SDS_EXTRACTION_MODEL = "claude-opus-5-5";
 /** Claude's per-image limit is 5 MB; we downscale photos well below it. */
 const IMAGE_MAX_EDGE_PX = 2000;
 
-const SYSTEM_PROMPT = `You extract data from Safety Data Sheets (SDS) and chemical product labels for a US healthcare practice's OSHA Hazard Communication (29 CFR 1910.1200) records. The practice relies on your output to decide which hazards and protective measures apply to its staff, and a human reviews it before it is used.
+export type ExtractContext = {
+  /** Whose rules the records serve: OSHA HazCom (US) or WHMIS (Canada). */
+  country: "US" | "CA";
+  /** Language of the summaries and notes written for the reviewer. */
+  language: "en" | "fr";
+};
 
-Report only what the document shows. When a field is not present or not readable, return null (or an empty list) and lower the matching confidence score — an honest gap is far more useful to the reviewer than a plausible guess. In particular, copy CAS numbers, hazard codes, phone numbers and dates exactly as printed; never fill them in from your own knowledge of the chemical.
-
-Dates: return YYYY-MM-DD. US documents usually write MM/DD/YYYY; if the order is ambiguous, say so in notes and lower revision_date confidence.
+const COMMON_RULES = `Report only what the document shows. When a field is not present or not readable, return null (or an empty list) and lower the matching confidence score — an honest gap is far more useful to the reviewer than a plausible guess. In particular, copy CAS numbers, hazard codes, hazard and precautionary statements, phone numbers and dates exactly as printed; never fill them in from your own knowledge of the chemical.
 
 Pictograms: report a GHS code only when its pictogram is printed or named in the document.
 
-Sections: an SDS has 16 numbered sections. Add one entry per section that is actually present, with a short factual summary that a practice manager can act on (what to wear, what to do on exposure, how to store). Product labels have no sections — return an empty list.
+Sections: an SDS has 16 numbered sections. Add one entry per section that is actually present, with a short factual summary that a practice manager can act on (what to wear, what to do on exposure, how to store). Product labels have no sections — return an empty list.`;
+
+function systemPrompt({ country, language }: ExtractContext) {
+  if (country === "US") {
+    return `You extract data from Safety Data Sheets (SDS) and chemical product labels for a US healthcare practice's OSHA Hazard Communication (29 CFR 1910.1200) records. The practice relies on your output to decide which hazards and protective measures apply to its staff, and a human reviews it before it is used.
+
+${COMMON_RULES}
+
+Dates: return YYYY-MM-DD. US documents usually write MM/DD/YYYY; if the order is ambiguous, say so in notes and lower revision_date confidence.
 
 Use notes for anything the reviewer should double-check: illegible areas, missing pages, a non-English document, a label photographed at an angle, or a document that is not an SDS at all.`;
+  }
+  const french =
+    language === "fr"
+      ? `
+
+Write every section summary and every note in Canadian French, with the WHMIS (SIMDUT) terms used in Québec: fiche de données de sécurité (FDS), mention d'avertissement, mention de danger, conseil de prudence, équipement de protection individuelle (EPI). Give each section the French title of the Hazardous Products Regulations, Schedule 1 (for example "Identification", "Identification des dangers", "Composition/information sur les ingrédients", "Premiers soins"). Everything copied from the document (product name, statements, ingredients) stays exactly as printed, in its own language.`
+      : "";
+  return `You extract data from Safety Data Sheets (SDS) and hazardous product labels for a Canadian healthcare practice's WHMIS records (Hazardous Products Regulations, SOR/2015-17, and the province's occupational health and safety rules). The practice relies on your output to decide which hazards and protective measures apply to its workers, and a human reviews it before it is used.
+
+${COMMON_RULES}
+
+Dates: return YYYY-MM-DD. Canadian documents write dates as YYYY-MM-DD, DD/MM/YYYY or MM/DD/YYYY. When the day and the month cannot be told apart (both 12 or less, with no month name), say so in notes and lower revision_date confidence.
+
+Language: Canadian SDSs and labels are often in French, in English, or bilingual; that is normal. When the document is bilingual, copy hazard statements, precautionary statements, PPE and other text from the ${language === "fr" ? "French" : "English"} part, exactly as printed.
+
+Use notes for anything the reviewer should double-check: illegible areas, missing pages, a document in a language other than English or French, a label photographed at an angle, or a document that is not an SDS at all.${french}`;
+}
 
 export class ScannerError extends Error {
   constructor(
@@ -58,7 +86,8 @@ export async function prepare(bytes: Buffer, mime: AcceptedMimeType): Promise<Pr
 
 export async function extractSds(
   bytes: Buffer,
-  mime: AcceptedMimeType
+  mime: AcceptedMimeType,
+  context: ExtractContext = { country: "US", language: "en" }
 ): Promise<{ extraction: SdsExtraction; model: string }> {
   const { ANTHROPIC_API_KEY } = getServerEnv();
   if (!ANTHROPIC_API_KEY) {
@@ -86,7 +115,7 @@ export async function extractSds(
         effort: "medium",
         format: betaZodOutputFormat(SdsExtractionSchema),
       },
-      system: SYSTEM_PROMPT,
+      system: systemPrompt(context),
       messages: [
         {
           role: "user",

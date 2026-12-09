@@ -43,18 +43,56 @@ export type NormalizedSds = {
   review_flags: string[];
 };
 
+/** Review flags in the reviewer's language (French for Canadian clinics that use it). */
+const FLAG_TEXT = {
+  en: {
+    label: "This is a product label, not a full SDS. Request the 16-section SDS from the manufacturer to complete this record.",
+    other: "This document does not look like an SDS or a product label.",
+    cas: (value: string, name: string) => `CAS number “${value}” (${name}) failed validation — check it against the document.`,
+    badDate: (v: string) => `Revision date “${v}” could not be read as a date.`,
+    future: (v: string) => `Revision date ${v} is in the future — check it against the document.`,
+    old: "This SDS revision is more than 5 years old. Check the manufacturer's website for a newer version.",
+    noDate: "No revision date found.",
+    sections: (n: number) => `Only ${n} of 16 SDS sections were found. The document may be incomplete or in an older format.`,
+    low: (label: string) => `Low confidence on ${label} — please verify.`,
+    labels: { product_name: "product name", manufacturer: "manufacturer", revision_date: "revision date", hazards: "hazard information", ingredients: "ingredients" },
+    noName: "No product name found.",
+    note: (note: string) => `Scanner note: ${note}`,
+  },
+  fr: {
+    label: "Il s'agit d'une étiquette de produit, pas d'une FDS complète. Demandez la FDS de 16 rubriques au fabricant pour compléter cette fiche.",
+    other: "Ce document ne semble pas être une FDS ni une étiquette de produit.",
+    cas: (value: string, name: string) => `Le numéro CAS « ${value} » (${name}) n'a pas passé la validation : vérifiez-le dans le document.`,
+    badDate: (v: string) => `La date de révision « ${v} » n'a pas pu être lue comme une date.`,
+    future: (v: string) => `La date de révision ${v} est dans le futur : vérifiez-la dans le document.`,
+    old: "Cette révision de la FDS date de plus de 5 ans. Vérifiez sur le site du fabricant s'il existe une version plus récente.",
+    noDate: "Aucune date de révision trouvée.",
+    sections: (n: number) => `Seulement ${n} rubriques sur 16 ont été trouvées. Le document est peut-être incomplet ou dans un ancien format.`,
+    low: (label: string) => `Confiance faible pour ${label} : veuillez vérifier.`,
+    labels: {
+      product_name: "le nom du produit",
+      manufacturer: "le fabricant",
+      revision_date: "la date de révision",
+      hazards: "les renseignements sur les dangers",
+      ingredients: "les ingrédients",
+    },
+    noName: "Aucun nom de produit trouvé.",
+    note: (note: string) => `Note du numériseur : ${note}`,
+  },
+} as const;
+
 export function normalizeExtraction(
   x: SdsExtraction,
-  today: Date = new Date()
+  today: Date = new Date(),
+  language: "en" | "fr" = "en"
 ): NormalizedSds {
   const flags: string[] = [];
+  const T = FLAG_TEXT[language];
 
   if (x.document_type === "label") {
-    flags.push(
-      "This is a product label, not a full SDS. Request the 16-section SDS from the manufacturer to complete this record."
-    );
+    flags.push(T.label);
   } else if (x.document_type === "other") {
-    flags.push("This document does not look like an SDS or a product label.");
+    flags.push(T.other);
   }
 
   // CAS numbers: keep only check-digit-valid ones.
@@ -63,7 +101,7 @@ export function normalizeExtraction(
     if (!ing.cas_number) continue;
     const value = ing.cas_number.trim();
     if (isValidCas(value)) cas.add(value);
-    else flags.push(`CAS number “${value}” (${ing.name}) failed validation — check it against the document.`);
+    else flags.push(T.cas(value, ing.name));
   }
 
   // Revision date: real date, not in the future.
@@ -71,40 +109,33 @@ export function normalizeExtraction(
   if (x.revision_date) {
     const v = x.revision_date.trim();
     if (!isRealIsoDate(v)) {
-      flags.push(`Revision date “${v}” could not be read as a date.`);
+      flags.push(T.badDate(v));
     } else if (new Date(`${v}T00:00:00Z`) > today) {
-      flags.push(`Revision date ${v} is in the future — check it against the document.`);
+      flags.push(T.future(v));
     } else {
       revision = v;
       const years = (today.getTime() - new Date(`${v}T00:00:00Z`).getTime()) / (365.25 * 864e5);
       if (years > 5) {
-        flags.push("This SDS revision is more than 5 years old. Check the manufacturer's website for a newer version.");
+        flags.push(T.old);
       }
     }
   } else if (x.document_type === "sds") {
-    flags.push("No revision date found.");
+    flags.push(T.noDate);
   }
 
   if (x.document_type === "sds") {
     const found = new Set(x.sections.map((s) => s.number));
     if (found.size < 16) {
-      flags.push(`Only ${found.size} of 16 SDS sections were found. The document may be incomplete or in an older format.`);
+      flags.push(T.sections(found.size));
     }
   }
 
-  const labels: Record<keyof SdsExtraction["confidence"], string> = {
-    product_name: "product name",
-    manufacturer: "manufacturer",
-    revision_date: "revision date",
-    hazards: "hazard information",
-    ingredients: "ingredients",
-  };
-  for (const [key, label] of Object.entries(labels) as [keyof typeof labels, string][]) {
-    if (x.confidence[key] < LOW_CONFIDENCE) flags.push(`Low confidence on ${label} — please verify.`);
+  for (const [key, label] of Object.entries(T.labels) as [keyof SdsExtraction["confidence"], string][]) {
+    if (x.confidence[key] < LOW_CONFIDENCE) flags.push(T.low(label));
   }
 
-  if (!x.product_name) flags.push("No product name found.");
-  for (const note of x.notes) flags.push(`Scanner note: ${note}`);
+  if (!x.product_name) flags.push(T.noName);
+  for (const note of x.notes) flags.push(T.note(note));
 
   return {
     document_type: x.document_type,

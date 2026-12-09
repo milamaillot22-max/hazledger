@@ -67,7 +67,7 @@ export async function processOrderUpload(input: z.input<typeof uploadSchema>): P
     await supabase.from("supply_orders").update({ status: "failed", error: e.cantRead }).eq("id", order.id);
     return { ok: false, error: e.cantRead };
   }
-  const result = await readOrder(supabase, order, { kind: "file", bytes: Buffer.from(await file.arrayBuffer()), mime });
+  const result = await readOrder(supabase, order, { kind: "file", bytes: Buffer.from(await file.arrayBuffer()), mime }, (await getMessages()).locale);
   revalidatePath(routes.orders);
   return result;
 }
