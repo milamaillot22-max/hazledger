@@ -14,6 +14,7 @@ import { regionName } from "@/features/clinics/constants";
 import { PublicLibrary } from "@/features/team-access/components/public-library";
 import { pickStaffLanguage, STAFF_TEXT } from "@/features/team-access/staff-text";
 import { getPublicSafetyLibrary } from "@/features/team-access/queries";
+import { messagesFor } from "@/lib/i18n/messages";
 import { hasAdminClient } from "@/lib/supabase/admin";
 
 export const metadata: Metadata = {
@@ -103,7 +104,9 @@ async function Library({
         <div className="flex items-center justify-between gap-3">
           <p className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
             <MapPin className="size-3.5" />
-            {regionName(country, library.clinic.state)}
+            {lang === "fr" && country === "CA"
+              ? (messagesFor("fr").provinces[library.clinic.state] ?? library.clinic.state)
+              : regionName(country, library.clinic.state)}
           </p>
           <nav aria-label={t.language} className="flex shrink-0 rounded-full bg-slate-100 p-0.5 text-xs font-semibold">
             {languages.map((l) => (

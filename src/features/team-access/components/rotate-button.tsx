@@ -5,8 +5,9 @@ import { Loader2, RefreshCw } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { rotateTeamAccessToken } from "@/features/team-access/actions";
+import { messagesFor, type UiLocale } from "@/lib/i18n/messages";
 
-function Submit() {
+function Submit({ label }: { label: string }) {
   const { pending } = useFormStatus();
   return (
     <Button
@@ -17,22 +18,23 @@ function Submit() {
       className="border-red-200 bg-white text-red-700 hover:bg-red-50 hover:text-red-800"
     >
       {pending ? <Loader2 data-icon="inline-start" className="animate-spin" /> : <RefreshCw data-icon="inline-start" />}
-      Regenerate QR code
+      {label}
     </Button>
   );
 }
 
-export function RotateTokenButton() {
+export function RotateTokenButton({ locale = "en" }: { locale?: UiLocale }) {
+  const m = messagesFor(locale).teamAccess;
   return (
     <form
       action={rotateTeamAccessToken}
       onSubmit={(e) => {
-        if (!window.confirm("Every printed poster will stop working immediately. Regenerate the QR code?")) {
+        if (!window.confirm(m.confirmRegenerate)) {
           e.preventDefault();
         }
       }}
     >
-      <Submit />
+      <Submit label={m.regenerate} />
     </form>
   );
 }

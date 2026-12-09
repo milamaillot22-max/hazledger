@@ -19,7 +19,7 @@ const FR = {
   scan: "Balayez avec l'appareil photo de votre téléphone pour consulter les fiches de données de sécurité et les mesures d'urgence de la clinique.",
   available: "Sans application · Sans connexion · Accessible 24 h sur 24",
   emergency: "Urgence",
-  cantScan: "Impossible de balayer ? Allez à",
+  cantScan: "Impossible de balayer? Allez à",
   posted: "Affiché le :",
   location: "Emplacement :",
 };
