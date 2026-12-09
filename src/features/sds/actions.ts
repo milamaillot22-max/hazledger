@@ -12,6 +12,7 @@ import { extractSds, ScannerError, SDS_EXTRACTION_MODEL } from "@/features/sds/e
 import { normalizeExtraction } from "@/features/sds/normalize";
 import { ACCEPTED_MIME_TYPES, ARCHIVE_REASONS, GHS_CODES, MAX_UPLOAD_BYTES } from "@/features/sds/schema";
 import { requireClinic } from "@/lib/auth/dal";
+import { getMessages } from "@/lib/i18n/locale";
 import type { Json } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
 
@@ -19,10 +20,9 @@ const EDITOR_ROLES = new Set(["owner", "admin"]);
 
 async function requireEditor() {
   const ctx = await requireClinic();
-  if (!EDITOR_ROLES.has(ctx.clinic.role)) {
-    throw new Error("Only clinic owners and admins can change the SDS library.");
-  }
-  return ctx;
+  const { locale, t } = await getMessages();
+  if (!EDITOR_ROLES.has(ctx.clinic.role)) throw new Error(t.sdsErrors.editorsOnly);
+  return { ...ctx, locale, t };
 }
 
 const uploadSchema = z.object({
@@ -39,19 +39,20 @@ export type ScanResult = { ok: true; id: string } | { ok: false; id?: string; er
  * Creates the record, runs the AI extraction, stores the result for review.
  */
 export async function processSdsUpload(input: z.input<typeof uploadSchema>): Promise<ScanResult> {
-  const { clinic } = await requireEditor();
+  const { clinic, locale, t } = await requireEditor();
+  const e = t.sdsErrors;
   const parsed = uploadSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, error: "This file can't be scanned. Use a PDF, JPEG, PNG or WebP under 20 MB." };
+  if (!parsed.success) return { ok: false, error: e.cantScan };
   const { path, name, size, mime } = parsed.data;
 
   // Plan gate: no plan, ended subscription, trial cap (15 SDSs), Starter limits.
   const billing = await getBillingState(clinic.id);
-  const check = canAddSds(billing.entitlement, billing.usage);
+  const check = canAddSds(billing.entitlement, billing.usage, t.entitlement);
   if (!check.allowed) return { ok: false, error: check.message };
 
   // The path must live in the active clinic's folder (storage RLS enforces it too).
   if (!path.startsWith(`${clinic.id}/`) || path.includes("..")) {
-    return { ok: false, error: "Invalid upload location." };
+    return { ok: false, error: e.badLocation };
   }
 
   const supabase = await createClient();
@@ -68,11 +69,11 @@ export async function processSdsUpload(input: z.input<typeof uploadSchema>): Pro
     })
     .select("id")
     .single();
-  if (insertError || !row) return { ok: false, error: "We couldn't create the SDS record. Please try again." };
+  if (insertError || !row) return { ok: false, error: e.cantCreate };
 
   try {
     const { data: file, error: downloadError } = await supabase.storage.from("sds-files").download(path);
-    if (downloadError || !file) throw new ScannerError("We couldn't read the uploaded file.", "unreadable");
+    if (downloadError || !file) throw new ScannerError(e.cantRead, "unreadable");
 
     const bytes = Buffer.from(await file.arrayBuffer());
     const { extraction, model } = await extractSds(bytes, mime);
@@ -108,7 +109,11 @@ export async function processSdsUpload(input: z.input<typeof uploadSchema>): Pro
     return { ok: true, id: row.id };
   } catch (error) {
     const message =
-      error instanceof ScannerError ? error.message : "Something went wrong while scanning. Please try again.";
+      error instanceof ScannerError
+        ? locale === "en" || error.message === e.cantRead
+          ? error.message
+          : (e.scanner[error.code] ?? e.generic)
+        : e.generic;
     if (!(error instanceof ScannerError)) console.error("[sds] extraction failed", error);
     await supabase.from("sds_documents").update({ status: "failed", error: message }).eq("id", row.id);
     return { ok: false, id: row.id, error: message };
@@ -117,7 +122,7 @@ export async function processSdsUpload(input: z.input<typeof uploadSchema>): Pro
 
 const reviewSchema = z.object({
   id: z.uuid(),
-  product_name: z.string().trim().min(1, "Product name is required.").max(200),
+  product_name: z.string().trim().min(1, "product_required").max(200),
   manufacturer: z.string().trim().max(200).optional(),
   emergency_phone: z.string().trim().max(60).optional(),
   revision_date: z.union([z.iso.date(), z.literal("")]).optional(),
@@ -129,7 +134,8 @@ const reviewSchema = z.object({
 export type ReviewState = { status: "idle" | "error"; message?: string };
 
 export async function confirmSdsReview(_prev: ReviewState, formData: FormData): Promise<ReviewState> {
-  const { user, clinic } = await requireEditor();
+  const { user, clinic, t } = await requireEditor();
+  const e = t.sdsErrors;
   const parsed = reviewSchema.safeParse({
     id: formData.get("id"),
     product_name: formData.get("product_name"),
@@ -141,7 +147,8 @@ export async function confirmSdsReview(_prev: ReviewState, formData: FormData): 
     cas_numbers: formData.get("cas_numbers") ?? undefined,
   });
   if (!parsed.success) {
-    return { status: "error", message: parsed.error.issues[0]?.message ?? "Check the highlighted fields." };
+    const issue = parsed.error.issues[0];
+    return { status: "error", message: issue?.message === "product_required" ? e.productRequired : e.checkFields };
   }
   const v = parsed.data;
   const cas = (v.cas_numbers ?? "")
@@ -168,7 +175,7 @@ export async function confirmSdsReview(_prev: ReviewState, formData: FormData): 
     .eq("clinic_id", clinic.id)
     .in("status", ["needs_review", "current"])
     .is("archived_at", null);
-  if (error) return { status: "error", message: "We couldn't save your review. Please try again." };
+  if (error) return { status: "error", message: e.cantSaveReview };
 
   // Prepare the team QR emergency steps for this product without delaying the redirect.
   after(() => buildEmergencyGuide(v.id));
@@ -198,10 +205,10 @@ export async function deleteSdsDocument(formData: FormData) {
 const archiveSchema = z.object({
   id: z.uuid(),
   reason: z.enum(Object.keys(ARCHIVE_REASONS) as [keyof typeof ARCHIVE_REASONS, ...(keyof typeof ARCHIVE_REASONS)[]], {
-    error: "Choose why this product is being retired.",
+    error: "choose_reason",
   }),
   last_used_on: z.union([z.iso.date(), z.literal("")]).optional(),
-  note: z.string().trim().max(500, "Keep the note under 500 characters.").optional(),
+  note: z.string().trim().max(500, "note_too_long").optional(),
 });
 
 export type ArchiveState = { status: "idle" | "error"; message?: string };
@@ -211,7 +218,8 @@ export type ArchiveState = { status: "idle" | "error"; message?: string };
  * and is kept in the archive for 30 years (29 CFR 1910.1020).
  */
 export async function archiveSdsDocument(_prev: ArchiveState, formData: FormData): Promise<ArchiveState> {
-  const { user, clinic } = await requireEditor();
+  const { user, clinic, t } = await requireEditor();
+  const e = t.sdsErrors;
   const parsed = archiveSchema.safeParse({
     id: formData.get("id"),
     reason: formData.get("reason") ?? undefined,
@@ -219,12 +227,14 @@ export async function archiveSdsDocument(_prev: ArchiveState, formData: FormData
     note: formData.get("note") ?? undefined,
   });
   if (!parsed.success) {
-    return { status: "error", message: parsed.error.issues[0]?.message ?? "Check the form and try again." };
+    const code = parsed.error.issues[0]?.message;
+    const message = code === "choose_reason" ? e.chooseReason : code === "note_too_long" ? e.noteTooLong : e.checkForm;
+    return { status: "error", message };
   }
   const v = parsed.data;
   const today = new Date().toISOString().slice(0, 10);
   if (v.last_used_on && v.last_used_on > today) {
-    return { status: "error", message: "The last-used date can't be in the future." };
+    return { status: "error", message: e.futureDate };
   }
 
   const supabase = await createClient();
@@ -242,7 +252,7 @@ export async function archiveSdsDocument(_prev: ArchiveState, formData: FormData
     .eq("status", "current")
     .is("archived_at", null)
     .select("id");
-  if (error || !data?.length) return { status: "error", message: "We couldn't archive this SDS. Please try again." };
+  if (error || !data?.length) return { status: "error", message: e.cantArchive };
 
   redirect(`${routes.sdsLibrary}?archived=1`);
 }

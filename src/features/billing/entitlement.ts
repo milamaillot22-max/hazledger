@@ -8,6 +8,8 @@
  * rule is enforced in SQL by private.clinic_qr_live).
  */
 
+import { en, type Messages } from "../../lib/i18n/messages/en.ts";
+
 export type PlanId = "starter" | "pro";
 export type BillingCycle = "monthly" | "annual";
 
@@ -98,12 +100,16 @@ export type ScanCheck =
   | { allowed: false; reason: "no_plan" | "ended" | "sds_limit" | "scan_limit"; message: string };
 
 /** Gate for adding a new SDS. */
-export function canAddSds(e: Entitlement, usage: { sdsCount: number; scansThisMonth: number }): ScanCheck {
+export function canAddSds(
+  e: Entitlement,
+  usage: { sdsCount: number; scansThisMonth: number },
+  m: Messages["entitlement"] = en.entitlement
+): ScanCheck {
   if (e.kind === "none") {
-    return { allowed: false, reason: "no_plan", message: `Start your ${TRIAL_DAYS}-day free trial to add SDSs.` };
+    return { allowed: false, reason: "no_plan", message: m.noPlan(TRIAL_DAYS) };
   }
   if (e.kind === "ended") {
-    return { allowed: false, reason: "ended", message: "Your subscription has ended. Choose a plan to keep adding SDSs." };
+    return { allowed: false, reason: "ended", message: m.ended };
   }
   const { maxSds, scansPerMonth } = limitsFor(e);
   if (maxSds !== null && usage.sdsCount >= maxSds) {
@@ -112,8 +118,8 @@ export function canAddSds(e: Entitlement, usage: { sdsCount: number; scansThisMo
       reason: "sds_limit",
       message:
         e.kind === "trialing"
-          ? `The free trial includes up to ${maxSds} SDSs. Start your paid plan now to add your whole library.`
-          : `Starter includes up to ${maxSds} SDSs. Upgrade your plan for an unlimited library.`,
+          ? m.sdsLimitTrial(maxSds)
+          : m.sdsLimitStarter(maxSds),
     };
   }
   if (scansPerMonth !== null && usage.scansThisMonth >= scansPerMonth) {
@@ -122,8 +128,8 @@ export function canAddSds(e: Entitlement, usage: { sdsCount: number; scansThisMo
       reason: "scan_limit",
       message:
         e.kind === "trialing"
-          ? `You've used the ${scansPerMonth} AI scans included in the free trial. Start your paid plan now to keep scanning.`
-          : `Starter includes ${scansPerMonth} AI scans per month. Upgrade your plan for unlimited scans, or wait until next month.`,
+          ? m.scanLimitTrial(scansPerMonth)
+          : m.scanLimitStarter(scansPerMonth),
     };
   }
   return { allowed: true };
