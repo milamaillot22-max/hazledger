@@ -5,6 +5,7 @@
 
 import type { OrdersSummary } from "../orders/match.ts";
 import { summarizeTraining, type StaffInput, type TrainingInput } from "../training/status.ts";
+import { DETAILS, type DetailLanguage } from "./details.ts";
 import { ANSWER_VALID_DAYS, RULES, type Rule } from "./rules.ts";
 
 const THREE_YEARS_DAYS = 3 * 365;
@@ -44,6 +45,8 @@ export type ReadinessInput = {
   reviewedOn?: string;
   /** How dates read in details: MM/DD/YYYY (US) or YYYY-MM-DD (Canada). */
   dateStyle?: "us" | "iso";
+  /** Language of the result sentences (French for Canadian clinics that chose it). */
+  language?: DetailLanguage;
 };
 
 /**
@@ -74,8 +77,6 @@ export type Readiness = {
 const DAY_MS = 86_400_000;
 const STALE_YEARS = 5;
 
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-
 function formatUsDate(iso: string) {
   const [y, m, d] = iso.slice(0, 10).split("-");
   return `${m}/${d}/${y}`;
@@ -101,6 +102,7 @@ export function validAnswer(rule: Rule, answers: AnswerRow[], today: string): { 
 
 export function evaluateReadiness(input: ReadinessInput): Readiness {
   const { today } = input;
+  const T = DETAILS[input.language ?? "en"];
   const usDate = (iso: string) => (input.dateStyle === "iso" ? iso.slice(0, 10) : formatUsDate(iso));
   const library = input.docs.filter((d) => d.archived_at === null && (d.status === "current" || d.status === "needs_review"));
   const confirmed = library.filter((d) => d.status === "current");
@@ -117,67 +119,65 @@ export function evaluateReadiness(input: ReadinessInput): Readiness {
     switch (rule.id) {
       case "chemical_list":
         if (confirmed.length === 0)
-          return { status: "action", detail: "Your chemical list is empty. Scan the SDS of each product you use to build it." };
+          return { status: "action", detail: T.emptyList };
         if (unnamed.length > 0)
-          return { status: "action", detail: `${plural(unnamed.length, "confirmed SDS")} ${unnamed.length === 1 ? "has" : "have"} no product identifier. Open ${unnamed.length === 1 ? "it" : "them"} and add the product name shown on the SDS.` };
-        return { status: "met", detail: `${plural(confirmed.length, "product")} listed by the product identifier on ${confirmed.length === 1 ? "its" : "their"} SDS.` };
+          return { status: "action", detail: T.unnamed(unnamed.length) };
+        return { status: "met", detail: T.listed(confirmed.length) };
 
       case "full_sds_each_product":
         if (library.length === 0) return { status: "action", detail: "No SDS on file yet. Scan the SDS of each product you use." };
         if (labelsOnly.length > 0)
-          return { status: "action", detail: `${plural(labelsOnly.length, "product")} ${labelsOnly.length === 1 ? "has" : "have"} only a label on file. Get the full SDS from the supplier or the manufacturer's website and scan it.` };
-        return { status: "met", detail: `A full SDS is on file for all ${plural(library.length, "product")}.` };
+          return { status: "action", detail: T.labelsOnly(labelsOnly.length) };
+        return { status: "met", detail: T.fullSds(library.length) };
 
       case "ordered_chemicals_have_sds": {
         const o = input.orders;
         if (!o || o.total === 0)
-          return { status: "not_applicable", detail: "No supply order imported yet. Import your orders to check every purchase against your SDS library." };
+          return { status: "not_applicable", detail: T.noOrders };
         const parts: string[] = [];
-        if (o.toReview > 0) parts.push(`${plural(o.toReview, "product")} from your orders to sort: chemical or not.`);
+        if (o.toReview > 0) parts.push(T.ordersToSort(o.toReview));
         if (o.sdsMissing.length > 0) {
-          const shown = o.sdsMissing.slice(0, 5).join(", ");
-          const more = o.sdsMissing.length > 5 ? ` and ${o.sdsMissing.length - 5} more` : "";
-          parts.push(`No SDS on file yet for ${shown}${more}.`);
+          parts.push(T.ordersMissing(o.sdsMissing.slice(0, 5), Math.max(0, o.sdsMissing.length - 5)));
         }
-        if (o.sdsInReview > 0) parts.push(`${plural(o.sdsInReview, "ordered product")} ${o.sdsInReview === 1 ? "has its" : "have their"} SDS awaiting your review.`);
+        if (o.sdsInReview > 0) parts.push(T.ordersInReview(o.sdsInReview));
         if (parts.length > 0) return { status: "action", detail: parts.join(" ") };
-        return { status: "met", detail: `Every hazardous chemical in your ${plural(o.total, "imported order line")} has a confirmed SDS.` };
+        return { status: "met", detail: T.ordersOk(o.total) };
       }
 
       case "sds_reviewed":
         if (library.length === 0) return { status: "action", detail: "No SDS on file yet. Scan the SDS of each product you use." };
         if (awaiting.length > 0)
-          return { status: "action", detail: `${plural(awaiting.length, "SDS", "SDSs")} ${awaiting.length === 1 ? "awaits" : "await"} your review. Staff see an SDS in the team view once you confirm it.` };
-        return { status: "met", detail: `All ${plural(confirmed.length, "SDS", "SDSs")} confirmed and shown to staff.` };
+          return { status: "action", detail: T.awaiting(awaiting.length) };
+        return { status: "met", detail: T.allConfirmed(confirmed.length) };
 
       case "team_access":
         if (!input.teamAccess.enabled)
-          return { status: "action", detail: "Team QR access is turned off. Turn it on so staff can open the SDSs on every shift." };
+          return { status: "action", detail: T.qrOff };
         if (!input.teamAccess.posterPrintedAt)
-          return { status: "action", detail: "Print the team QR poster and post it in each work area where chemicals are used." };
-        return { status: "met", detail: `Team QR access is on; poster printed ${usDate(input.teamAccess.posterPrintedAt)}.` };
+          return { status: "action", detail: T.qrPoster };
+        return { status: "met", detail: T.qrOk(usDate(input.teamAccess.posterPrintedAt)) };
 
       case "initial_training": {
         if (active.length === 0)
-          return { status: "action", detail: "Add your employees on the Training page and record their initial training." };
+          return { status: "action", detail: T.addStaff };
         const missing = names("needs_initial");
         if (missing.length > 0)
-          return { status: "action", detail: `No initial training on record for ${missing.join(", ")}.` };
-        return { status: "met", detail: `All ${plural(active.length, "active employee")} have initial training on record.` };
+          return { status: "action", detail: T.noInitial(missing) };
+        return { status: "met", detail: T.allInitial(active.length) };
       }
 
       case "new_hazard_training": {
         if (active.length === 0)
-          return { status: "action", detail: "Add your employees on the Training page to track new-hazard training." };
+          return { status: "action", detail: T.addStaffNewHazard };
         const behind = names("new_products");
         if (behind.length === 0)
-          return { status: "met", detail: "Every employee was trained after the latest product was added." };
+          return { status: "met", detail: T.allTrainedAfter };
         const latestProduct = input.productsAddedOn.reduce((a, b) => (b > a ? b : a), "");
         const mode = rule.newProduct ?? "no_new_hazard";
         if (mode === "training_required")
           return {
             status: "action",
-            detail: `Products were added after the last training of ${behind.join(", ")}. Train them on these products before they use them, then record the session.`,
+            detail: T.trainBeforeUse(behind),
           };
         const { valid } = validAnswer(rule, input.answers, today);
         if (valid?.answer === "yes" && valid.answered_at.slice(0, 10) >= latestProduct)
@@ -185,15 +185,15 @@ export function evaluateReadiness(input: ReadinessInput): Readiness {
             status: "met",
             detail:
               mode === "informed"
-                ? `You confirmed on ${usDate(valid.answered_at)} that your workers were informed of the hazards of the products added since the last training, shown their labels and SDSs, and instructed on any new handling or emergency procedure.`
-                : `You confirmed on ${usDate(valid.answered_at)} that the products added since the last training bring no hazard your team was not trained on.`,
+                ? T.informedConfirmed(usDate(valid.answered_at))
+                : T.noNewHazardConfirmed(usDate(valid.answered_at)),
           };
         return {
           status: "action",
           detail:
             mode === "informed"
-              ? `Products were added after the last training of ${behind.join(", ")}. Record a training, or confirm that your workers were informed of these products' hazards, shown their labels and SDSs, and instructed on any new handling or emergency procedure.`
-              : `Products were added after the last training of ${behind.join(", ")}. Record a new-hazard training, or confirm that these products bring no hazard your team was not trained on.`,
+              ? T.informedAction(behind)
+              : T.noNewHazardAction(behind),
           canConfirmNoNewHazard: true,
         };
       }
@@ -201,26 +201,25 @@ export function evaluateReadiness(input: ReadinessInput): Readiness {
         // 5.14(2): a supplier SDS 3 years from its revision date needs an update.
         const stale = confirmed
           .filter((d) => d.revision_date && daysBetween(d.revision_date, today) >= THREE_YEARS_DAYS)
-          .map((d) => ({ name: d.product_name?.trim() || "Unnamed product", since: addDays(d.revision_date as string, THREE_YEARS_DAYS) }));
+          .map((d) => ({ name: d.product_name?.trim() || T.unnamedProduct, since: addDays(d.revision_date as string, THREE_YEARS_DAYS) }));
         const undated = confirmed.filter((d) => !d.revision_date).length;
         if (stale.length === 0 && undated === 0)
-          return { status: "met", detail: `Every confirmed SDS was revised less than 3 years ago.` };
+          return { status: "met", detail: T.allRecent };
         const { valid } = validAnswer(rule, input.answers, today);
         // A confirmation covers the SDSs that had reached 3 years when it was given.
         const uncovered = valid?.answer === "yes" ? stale.filter((s) => s.since > valid.answered_at.slice(0, 10)) : stale;
         if (uncovered.length === 0 && undated === 0)
           return {
             status: "met",
-            detail: `You confirmed on ${usDate(valid!.answered_at)} that the supplier confirmed in writing that the older SDSs are unchanged, or that an update cannot be obtained and any new data was added.`,
+            detail: T.supplierConfirmed(usDate(valid!.answered_at)),
           };
         const parts: string[] = [];
         if (uncovered.length > 0) {
-          const shown = uncovered.slice(0, 5).map((s) => s.name).join(", ");
-          const more = uncovered.length > 5 ? ` and ${uncovered.length - 5} more` : "";
-          parts.push(`${plural(uncovered.length, "SDS", "SDSs")} 3 years old or more: ${shown}${more}. Ask the supplier for the current version and scan it, or keep the supplier's written confirmation that it is unchanged.`);
+          const shown = uncovered.slice(0, 5).map((s) => s.name);
+          parts.push(T.stale(uncovered.length, shown, Math.max(0, uncovered.length - 5)));
         }
         if (undated > 0)
-          parts.push(`${plural(undated, "confirmed SDS", "confirmed SDSs")} ${undated === 1 ? "has" : "have"} no revision date. Open ${undated === 1 ? "it" : "them"} and add the date shown on the SDS.`);
+          parts.push(T.undated(undated));
         return { status: "action", detail: parts.join(" "), canConfirmSupplierUnchanged: uncovered.length > 0 && undated === 0 };
       }
       default:
@@ -233,16 +232,16 @@ export function evaluateReadiness(input: ReadinessInput): Readiness {
     const { valid, expired } = validAnswer(rule, input.answers, today);
     if (rule.kind === "auto") return { rule, answer: valid, ...auto(rule) };
 
-    if (valid?.answer === "yes") return { rule, answer: valid, status: "met", detail: `Confirmed on ${usDate(valid.answered_at)}.` };
-    if (valid?.answer === "na") return { rule, answer: valid, status: "not_applicable", detail: `Marked not applicable on ${usDate(valid.answered_at)}.` };
+    if (valid?.answer === "yes") return { rule, answer: valid, status: "met", detail: T.confirmedOn(usDate(valid.answered_at)) };
+    if (valid?.answer === "na") return { rule, answer: valid, status: "not_applicable", detail: T.naOn(usDate(valid.answered_at)) };
     if (valid?.answer === "no") return { rule, answer: valid, status: "action", detail: rule.fix };
     return {
       rule,
       answer: null,
       status: "unanswered",
       detail: expired
-        ? `Last confirmed on ${usDate(expired.answered_at)}. Confirm it again: each answer is renewed every year and whenever the requirement changes.`
-        : "Answer this question to complete your check.",
+        ? T.expired(usDate(expired.answered_at))
+        : T.unanswered,
     };
   });
 

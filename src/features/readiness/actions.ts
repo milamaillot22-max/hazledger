@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import { z } from "zod";
 
 import { requireClinic } from "@/lib/auth/dal";
+import { getMessages } from "@/lib/i18n/locale";
 import { createClient } from "@/lib/supabase/server";
 
 import { CONFIRMABLE_AUTO_RULES, jurisdictionOf, rulesFor } from "./jurisdiction";
@@ -18,18 +19,19 @@ const schema = z.object({
 /** Saves the manager's answer to one readiness check, stamped with the rule's current version. */
 export async function answerReadinessCheck(_prev: AnswerState, formData: FormData): Promise<AnswerState> {
   const { user, clinic } = await requireClinic();
+  const e = (await getMessages()).t.readiness.errors;
   if (clinic.role !== "owner" && clinic.role !== "admin") {
-    return { status: "error", message: "Only clinic owners and admins can answer the inspection check." };
+    return { status: "error", message: e.editorsOnly };
   }
   const parsed = schema.safeParse({ rule_id: formData.get("rule_id"), answer: formData.get("answer") });
-  if (!parsed.success) return { status: "error", message: "Choose an answer." };
+  if (!parsed.success) return { status: "error", message: e.choose };
 
   const rule = rulesFor(jurisdictionOf(clinic.country, clinic.state)).find((r) => r.id === parsed.data.rule_id);
   const confirmable =
     !!rule && CONFIRMABLE_AUTO_RULES.has(rule.id) && rule.newProduct !== "training_required" && parsed.data.answer === "yes";
-  if (!rule || (rule.kind !== "manual" && !confirmable)) return { status: "error", message: "This check can't be answered." };
+  if (!rule || (rule.kind !== "manual" && !confirmable)) return { status: "error", message: e.cantAnswer };
   if (parsed.data.answer === "na" && !(rule.kind === "manual" && rule.allowNotApplicable)) {
-    return { status: "error", message: "This requirement applies to every clinic." };
+    return { status: "error", message: e.appliesToAll };
   }
 
   const supabase = await createClient();
@@ -44,7 +46,7 @@ export async function answerReadinessCheck(_prev: AnswerState, formData: FormDat
     },
     { onConflict: "clinic_id,rule_id" }
   );
-  if (error) return { status: "error", message: "We couldn't save your answer. Please try again." };
+  if (error) return { status: "error", message: e.cantSave };
   refresh();
   return { status: "ok" };
 }

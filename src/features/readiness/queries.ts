@@ -8,7 +8,9 @@ import { createClient } from "@/lib/supabase/server";
 import { summarizeOrders, type OrderItem } from "@/features/orders/match";
 
 import { evaluateReadiness, type AnswerRow, type ReadinessInput } from "./evaluate";
+import type { DetailLanguage } from "./details";
 import { jurisdictionOf, reviewedOn, rulesFor } from "./jurisdiction";
+import { rulesInFrench } from "./whmis-rules-fr";
 
 type Db = SupabaseClient<Database>;
 
@@ -16,7 +18,12 @@ type Db = SupabaseClient<Database>;
  * Everything the readiness rules read, for one clinic. Takes the client so the
  * page (member session, RLS) and the weekly job (service role) share one loader.
  */
-export async function loadReadinessInput(supabase: Db, clinicId: string, today: string): Promise<ReadinessInput> {
+export async function loadReadinessInput(
+  supabase: Db,
+  clinicId: string,
+  today: string,
+  language: DetailLanguage = "en"
+): Promise<ReadinessInput> {
   const [docs, clinic, staff, records, answers, orderItems] = await Promise.all([
     supabase
       .from("sds_documents")
@@ -39,6 +46,8 @@ export async function loadReadinessInput(supabase: Db, clinicId: string, today: 
   }
   const docRows = docs.data ?? [];
   const jurisdiction = jurisdictionOf(clinic.data!.country, clinic.data!.state);
+  // French is offered to Canadian clinics only (WHMIS rules have their French text).
+  const french = language === "fr" && jurisdiction.kind === "whmis";
   return {
     docs: docRows,
     teamAccess: { enabled: clinic.data!.public_access_enabled, posterPrintedAt: clinic.data!.qr_poster_printed_at },
@@ -50,15 +59,16 @@ export async function loadReadinessInput(supabase: Db, clinicId: string, today: 
     answers: (answers.data ?? []) as AnswerRow[],
     orders: summarizeOrders((orderItems.data ?? []) as OrderItem[], docRows),
     today,
-    rules: rulesFor(jurisdiction),
+    rules: french && jurisdiction.kind === "whmis" ? rulesInFrench(rulesFor(jurisdiction), jurisdiction.province) : rulesFor(jurisdiction),
+    language: french ? "fr" : "en",
     reviewedOn: reviewedOn(jurisdiction),
     dateStyle: jurisdiction.kind === "whmis" ? "iso" : "us",
   };
 }
 
-export async function getReadiness(clinicId: string) {
+export async function getReadiness(clinicId: string, language: DetailLanguage = "en") {
   const today = new Date().toISOString().slice(0, 10);
   const supabase = await createClient();
-  const input = await loadReadinessInput(supabase, clinicId, today);
+  const input = await loadReadinessInput(supabase, clinicId, today, language);
   return evaluateReadiness(input);
 }
