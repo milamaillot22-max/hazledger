@@ -5,7 +5,7 @@ import { resolveEntitlement } from "@/features/billing/entitlement";
 import { evaluateReadiness, nextActions } from "@/features/readiness/evaluate";
 import { loadReadinessInput } from "@/features/readiness/queries";
 import { RULES_REVIEWED_ON } from "@/features/readiness/rules";
-import { env } from "@/lib/env";
+import { env, getServerEnv } from "@/lib/env";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 import { buildDigest, mondayOf } from "./build";
@@ -38,7 +38,10 @@ export async function runWeeklyDigest(now: Date = new Date()): Promise<DigestRun
   try {
     await config.transport.verify();
   } catch (e) {
-    return { status: "smtp_failed", smtp: e instanceof Error ? e.message : String(e), sent: 0, skipped: 0, failed: [] };
+    // Names the account tried (never the password), so a wrong address is visible in the logs.
+    const user = getServerEnv().SMTP_USER;
+    const reason = e instanceof Error ? e.message : String(e);
+    return { status: "smtp_failed", smtp: `${reason} (user: ${user})`, sent: 0, skipped: 0, failed: [] };
   }
 
   const weekOf = mondayOf(now);
