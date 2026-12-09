@@ -5,7 +5,14 @@ import { AlertTriangle, CheckCircle2, Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { completeTraining } from "@/features/training/module-actions";
-import { contentLanguages, PICTOGRAM_NAMES, SIGNAL_WORDS, UI_TEXT, type Language, type ModuleContent } from "@/features/training/module";
+import {
+  contentLanguages,
+  PICTOGRAM_NAMES,
+  SIGNAL_WORDS,
+  UI_TEXT,
+  type Language,
+  type ModuleContent,
+} from "@/features/training/module";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -21,23 +28,26 @@ type Props = {
   initialLanguage: Language;
 };
 
-const NATIVE_NAMES: Record<Language, string> = { en: "English", es: "Español", fr: "Français" };
+const NATIVE_NAMES: Record<Language, string> = {
+  en: "English",
+  es: "Español",
+  fr: "Français",
+};
 
 export function TrainingFlow(p: Props) {
   const languages = contentLanguages(p.content);
-  const [lang, setLang] = useState<Language>(languages.includes(p.initialLanguage) ? p.initialLanguage : "en");
-  const [answers, setAnswers] = useState<(number | null)[]>(() => p.content.en.quiz.map(() => null));
-  const [signature, setSignature] = useState("");
-  const [confirmed, setConfirmed] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [lang, setLang] = useState<Language>(
+    languages.includes(p.initialLanguage) ? p.initialLanguage : "en",
+  );
+  const [answers, setAnswers] = useState<(number | null)[]>(() =>
+    p.content.en.quiz.map(() => null),
+  );
   const [done, setDone] = useState(false);
-  const [pending, start] = useTransition();
 
   const m = p.content[lang] ?? p.content.en;
   const t = UI_TEXT[lang];
   // French typography: a non-breaking space before the colon.
   const colon = lang === "fr" ? "\u00a0:" : ":";
-  const allRight = m.quiz.every((q, i) => answers[i] === q.answer);
 
   if (done) {
     return (
@@ -50,7 +60,11 @@ export function TrainingFlow(p: Props) {
 
   return (
     <div className="mt-6" lang={lang}>
-      <div role="radiogroup" aria-label="Language" className="inline-flex rounded-full bg-slate-100 p-1">
+      <div
+        role="radiogroup"
+        aria-label="Language"
+        className="inline-flex rounded-full bg-slate-100 p-1"
+      >
         {languages.map((l) => (
           <button
             key={l}
@@ -59,7 +73,12 @@ export function TrainingFlow(p: Props) {
             aria-checked={lang === l}
             lang={l}
             onClick={() => setLang(l)}
-            className={cn("rounded-full px-4 py-1.5 text-sm font-semibold", lang === l ? "bg-white text-slate-900 shadow-sm" : "text-slate-500")}
+            className={cn(
+              "rounded-full px-4 py-1.5 text-sm font-semibold",
+              lang === l
+                ? "bg-white text-slate-900 shadow-sm"
+                : "text-slate-500",
+            )}
           >
             {NATIVE_NAMES[l]}
           </button>
@@ -75,16 +94,20 @@ export function TrainingFlow(p: Props) {
 
       {(p.signalWord || p.pictograms.length > 0) && (
         <div className="mt-4 rounded-xl bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-200">
-          {p.signalWord && (p.signalWord === "Danger" || p.signalWord === "Warning") && (
-            <p>
-              {t.signalWord}
-              {colon} <strong>{SIGNAL_WORDS[lang][p.signalWord]}</strong>
-            </p>
-          )}
+          {p.signalWord &&
+            (p.signalWord === "Danger" || p.signalWord === "Warning") && (
+              <p>
+                {t.signalWord}
+                {colon} <strong>{SIGNAL_WORDS[lang][p.signalWord]}</strong>
+              </p>
+            )}
           {p.pictograms.length > 0 && (
             <p className="mt-1">
               {t.pictograms}
-              {colon} {p.pictograms.map((g) => PICTOGRAM_NAMES[lang][g] ?? g).join(" · ")}
+              {colon}{" "}
+              {p.pictograms
+                .map((g) => PICTOGRAM_NAMES[lang][g] ?? g)
+                .join(" · ")}
             </p>
           )}
         </div>
@@ -96,16 +119,65 @@ export function TrainingFlow(p: Props) {
       <Block title={t.emergency} items={m.emergency} tone="red" />
       {p.practiceNotes && (
         <section className="mt-6">
-          <h2 className="text-base font-semibold text-slate-900">{t.practice}</h2>
-          <p className="mt-1 text-[15px] whitespace-pre-line text-slate-700">{p.practiceNotes}</p>
+          <h2 className="text-base font-semibold text-slate-900">
+            {t.practice}
+          </h2>
+          <p className="mt-1 text-[15px] whitespace-pre-line text-slate-700">
+            {p.practiceNotes}
+          </p>
         </section>
       )}
-      <p className="mt-6 rounded-xl bg-slate-50 p-4 text-sm text-slate-700 ring-1 ring-slate-200/70">{t.findSds}</p>
+      <p className="mt-6 rounded-xl bg-slate-50 p-4 text-sm text-slate-700 ring-1 ring-slate-200/70">
+        {t.findSds}
+      </p>
 
+      <QuizAndSign
+        token={p.token}
+        lang={lang}
+        quiz={m.quiz}
+        answers={answers}
+        setAnswers={setAnswers}
+        onDone={() => setDone(true)}
+      />
+    </div>
+  );
+}
+
+type QuizQuestion = {
+  question: string;
+  options: string[];
+  answer: number;
+  explanation: string;
+};
+
+/** The quiz (every answer right), then the signature; shared by product trainings and the WHMIS course. */
+export function QuizAndSign({
+  token,
+  lang,
+  quiz,
+  answers,
+  setAnswers,
+  onDone,
+}: {
+  token: string;
+  lang: Language;
+  quiz: QuizQuestion[];
+  answers: (number | null)[];
+  setAnswers: (update: (a: (number | null)[]) => (number | null)[]) => void;
+  onDone: () => void;
+}) {
+  const t = UI_TEXT[lang];
+  const [signature, setSignature] = useState("");
+  const [confirmed, setConfirmed] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  const allRight = quiz.every((q, i) => answers[i] === q.answer);
+  return (
+    <>
       <section className="mt-8">
         <h2 className="text-base font-semibold text-slate-900">{t.quiz}</h2>
         <ol className="mt-3 space-y-5">
-          {m.quiz.map((q, i) => {
+          {quiz.map((q, i) => {
             const picked = answers[i];
             const wrong = picked !== null && picked !== q.answer;
             return (
@@ -118,12 +190,19 @@ export function TrainingFlow(p: Props) {
                     <button
                       key={j}
                       type="button"
-                      onClick={() => setAnswers((a) => a.map((x, k) => (k === i ? j : x)))}
+                      onClick={() =>
+                        setAnswers((a) => a.map((x, k) => (k === i ? j : x)))
+                      }
                       className={cn(
                         "rounded-xl px-4 py-3 text-left text-[15px] ring-1",
-                        picked === j && j === q.answer && "bg-emerald-50 text-emerald-900 ring-emerald-300",
-                        picked === j && j !== q.answer && "bg-red-50 text-red-900 ring-red-300",
-                        picked !== j && "bg-white text-slate-800 ring-slate-200"
+                        picked === j &&
+                          j === q.answer &&
+                          "bg-emerald-50 text-emerald-900 ring-emerald-300",
+                        picked === j &&
+                          j !== q.answer &&
+                          "bg-red-50 text-red-900 ring-red-300",
+                        picked !== j &&
+                          "bg-white text-slate-800 ring-slate-200",
                       )}
                     >
                       {o}
@@ -132,10 +211,15 @@ export function TrainingFlow(p: Props) {
                 </div>
                 {wrong && (
                   <p className="mt-2 flex gap-1.5 text-sm text-red-800">
-                    <AlertTriangle className="mt-0.5 size-4 shrink-0" /> {t.retry} {q.explanation}
+                    <AlertTriangle className="mt-0.5 size-4 shrink-0" />{" "}
+                    {t.retry} {q.explanation}
                   </p>
                 )}
-                {picked === q.answer && <p className="mt-2 text-sm text-emerald-800">{q.explanation}</p>}
+                {picked === q.answer && (
+                  <p className="mt-2 text-sm text-emerald-800">
+                    {q.explanation}
+                  </p>
+                )}
               </li>
             );
           })}
@@ -155,7 +239,12 @@ export function TrainingFlow(p: Props) {
             />
           </label>
           <label className="mt-3 flex items-start gap-2 text-sm text-slate-700">
-            <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} className="mt-0.5" />
+            <input
+              type="checkbox"
+              checked={confirmed}
+              onChange={(e) => setConfirmed(e.target.checked)}
+              className="mt-0.5"
+            />
             {t.confirm}
           </label>
           <Button
@@ -166,13 +255,13 @@ export function TrainingFlow(p: Props) {
               start(async () => {
                 setError(null);
                 const r = await completeTraining({
-                  token: p.token,
+                  token,
                   language: lang,
                   answers: answers.map((a) => a ?? -1).filter((a) => a >= 0),
                   signature,
                   confirmed: true,
                 });
-                if (r.ok) setDone(true);
+                if (r.ok) onDone();
                 else setError(r.error);
               })
             }
@@ -182,15 +271,34 @@ export function TrainingFlow(p: Props) {
           {error && <p className="mt-2 text-sm text-red-700">{error}</p>}
         </section>
       )}
-    </div>
+    </>
   );
 }
 
-function Block({ title, items, tone }: { title: string; items: string[]; tone?: "amber" | "red" }) {
+function Block({
+  title,
+  items,
+  tone,
+}: {
+  title: string;
+  items: string[];
+  tone?: "amber" | "red";
+}) {
   if (items.length === 0) return null;
   return (
     <section className="mt-6">
-      <h2 className={cn("text-base font-semibold", tone === "red" ? "text-red-800" : tone === "amber" ? "text-amber-800" : "text-slate-900")}>{title}</h2>
+      <h2
+        className={cn(
+          "text-base font-semibold",
+          tone === "red"
+            ? "text-red-800"
+            : tone === "amber"
+              ? "text-amber-800"
+              : "text-slate-900",
+        )}
+      >
+        {title}
+      </h2>
       <ul className="mt-2 list-disc space-y-1.5 pl-5 text-[15px] text-slate-700">
         {items.map((x, i) => (
           <li key={i}>{x}</li>

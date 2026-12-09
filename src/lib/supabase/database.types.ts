@@ -923,13 +923,15 @@ export type Database = {
           approved_by: string | null
           clinic_id: string
           content: Json
+          course_version: number | null
           created_at: string
           created_by: string
           id: string
+          kind: string
           model: string | null
           practice_notes: string | null
-          sds_id: string
-          sds_reviewed_at: string
+          sds_id: string | null
+          sds_reviewed_at: string | null
           status: string
           updated_at: string
         }
@@ -938,13 +940,15 @@ export type Database = {
           approved_by?: string | null
           clinic_id: string
           content: Json
+          course_version?: number | null
           created_at?: string
           created_by?: string
           id?: string
+          kind?: string
           model?: string | null
           practice_notes?: string | null
-          sds_id: string
-          sds_reviewed_at: string
+          sds_id?: string | null
+          sds_reviewed_at?: string | null
           status?: string
           updated_at?: string
         }
@@ -953,13 +957,15 @@ export type Database = {
           approved_by?: string | null
           clinic_id?: string
           content?: Json
+          course_version?: number | null
           created_at?: string
           created_by?: string
           id?: string
+          kind?: string
           model?: string | null
           practice_notes?: string | null
-          sds_id?: string
-          sds_reviewed_at?: string
+          sds_id?: string | null
+          sds_reviewed_at?: string | null
           status?: string
           updated_at?: string
         }
