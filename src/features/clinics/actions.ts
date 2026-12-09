@@ -11,27 +11,28 @@ import {
   US_STATE_CODES,
 } from "@/features/clinics/constants";
 import { getActiveClinic, getUser } from "@/lib/auth/dal";
+import { messagesFor } from "@/lib/i18n/messages";
 import { createClient } from "@/lib/supabase/server";
 
 const base = {
   name: z
     .string()
     .trim()
-    .min(2, "Enter your clinic's name.")
-    .max(120, "Keep the name under 120 characters."),
-  practiceType: z.enum(PRACTICE_TYPE_VALUES, { error: "Choose your practice type." }),
+    .min(2, "name_required")
+    .max(120, "name_too_long"),
+  practiceType: z.enum(PRACTICE_TYPE_VALUES, { error: "practice_required" }),
 };
 
 const clinicSchema = z.discriminatedUnion("country", [
   z.object({
     ...base,
     country: z.literal("US"),
-    state: z.enum(US_STATE_CODES, { error: "Select the state your clinic operates in." }),
+    state: z.enum(US_STATE_CODES, { error: "state_required" }),
   }),
   z.object({
     ...base,
     country: z.literal("CA"),
-    state: z.enum(CA_PROVINCE_CODES, { error: "Select the province your clinic operates in." }),
+    state: z.enum(CA_PROVINCE_CODES, { error: "province_required" }),
   }),
 ]);
 
@@ -49,6 +50,7 @@ export async function createClinic(
   const user = await getUser();
   if (!user) redirect(routes.login);
 
+  const e = messagesFor(formData.get("lang") === "fr" ? "fr" : "en").onboarding.errors;
   const country = CANADA_SIGNUP_OPEN && formData.get("country") === "CA" ? "CA" : "US";
   const parsed = clinicSchema.safeParse({
     country,
@@ -61,7 +63,7 @@ export async function createClinic(
     const fieldErrors: CreateClinicState["fieldErrors"] = {};
     for (const issue of parsed.error.issues) {
       const key = issue.path[0] as keyof NonNullable<CreateClinicState["fieldErrors"]>;
-      fieldErrors[key] ??= issue.message;
+      fieldErrors[key] ??= e[issue.message] ?? issue.message;
     }
     return { status: "error", fieldErrors };
   }
@@ -80,7 +82,7 @@ export async function createClinic(
   if (error) {
     return {
       status: "error",
-      message: "We couldn't create your clinic. Please try again.",
+      message: e.failed,
     };
   }
 

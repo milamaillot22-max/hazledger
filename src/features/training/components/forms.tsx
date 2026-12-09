@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { addStaffMember, recordTrainingSession, type FormState } from "@/features/training/actions";
 import type { TrainingTopic } from "@/features/training/status";
+import { messagesFor, type UiLocale } from "@/lib/i18n/messages";
 
 const FIELD =
   "h-11 rounded-xl border-slate-200 bg-white px-3.5 text-[15px] shadow-xs focus-visible:border-primary focus-visible:ring-sky-100";
@@ -50,7 +51,8 @@ function useResetOnSuccess(state: FormState) {
   return ref;
 }
 
-export function AddStaffForm() {
+export function AddStaffForm({ locale = "en" }: { locale?: UiLocale }) {
+  const m = messagesFor(locale).training.form;
   const [state, action] = useActionState<FormState, FormData>(addStaffMember, { status: "idle" });
   const ref = useResetOnSuccess(state);
   return (
@@ -58,7 +60,7 @@ export function AddStaffForm() {
       <div className="grid gap-4 sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,0.9fr)]">
         <div className="space-y-1.5">
           <Label htmlFor="full_name" className="text-slate-700">
-            Full name
+            {m.fullName}
           </Label>
           <Input
             id="full_name"
@@ -72,19 +74,19 @@ export function AddStaffForm() {
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="job_title" className="text-slate-700">
-            Role <span className="font-normal text-slate-400">(optional)</span>
+            {m.role} <span className="font-normal text-slate-400">{m.optional}</span>
           </Label>
-          <Input id="job_title" name="job_title" maxLength={80} placeholder="Dental assistant" className={FIELD} />
+          <Input id="job_title" name="job_title" maxLength={80} placeholder={m.rolePlaceholder} className={FIELD} />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="started_on" className="text-slate-700">
-            Start date <span className="font-normal text-slate-400">(optional)</span>
+            {m.startDate} <span className="font-normal text-slate-400">{m.optional}</span>
           </Label>
           <Input id="started_on" name="started_on" type="date" className={FIELD} />
         </div>
       </div>
       <Feedback state={state} />
-      <Submit icon={UserPlus}>Add to staff</Submit>
+      <Submit icon={UserPlus}>{m.addToStaff}</Submit>
     </form>
   );
 }
@@ -93,22 +95,25 @@ export function TrainingSessionForm({
   staff,
   today,
   topics,
+  locale = "en",
 }: {
+  locale?: UiLocale;
   topics: Record<TrainingTopic, string>;
   staff: { id: string; full_name: string; job_title: string | null }[];
   today: string;
 }) {
   const [state, action] = useActionState<FormState, FormData>(recordTrainingSession, { status: "idle" });
   const ref = useResetOnSuccess(state);
+  const m = messagesFor(locale).training.form;
 
   if (staff.length === 0) {
-    return <p className="text-sm text-slate-600">Add your team first, then record who attended each training.</p>;
+    return <p className="text-sm text-slate-600">{m.addTeamFirst}</p>;
   }
 
   return (
     <form ref={ref} action={action} className="space-y-5">
       <fieldset>
-        <legend className="text-sm font-medium text-slate-700">Who attended?</legend>
+        <legend className="text-sm font-medium text-slate-700">{m.whoAttended}</legend>
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
           {staff.map((s) => (
             <label
@@ -128,7 +133,7 @@ export function TrainingSessionForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor="topic" className="text-slate-700">
-            Type of training
+            {m.type}
           </Label>
           <select id="topic" name="topic" defaultValue="initial" className={`${FIELD} w-full border`}>
             {Object.entries(topics).map(([value, label]) => (
@@ -140,7 +145,7 @@ export function TrainingSessionForm({
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="trained_on" className="text-slate-700">
-            Date
+            {m.date}
           </Label>
           <Input
             id="trained_on"
@@ -154,25 +159,25 @@ export function TrainingSessionForm({
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="trainer" className="text-slate-700">
-            Given by <span className="font-normal text-slate-400">(optional)</span>
+            {m.givenBy} <span className="font-normal text-slate-400">{m.optional}</span>
           </Label>
-          <Input id="trainer" name="trainer" maxLength={120} placeholder="Practice manager" className={FIELD} />
+          <Input id="trainer" name="trainer" maxLength={120} placeholder={m.givenByPlaceholder} className={FIELD} />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="notes" className="text-slate-700">
-            Covered <span className="font-normal text-slate-400">(optional)</span>
+            {m.covered} <span className="font-normal text-slate-400">{m.optional}</span>
           </Label>
           <Input
             id="notes"
             name="notes"
             maxLength={1000}
-            placeholder="Labels, SDS access via QR, new etchant"
+            placeholder={m.coveredPlaceholder}
             className={FIELD}
           />
         </div>
       </div>
       <Feedback state={state} />
-      <Submit icon={GraduationCap}>Record training</Submit>
+      <Submit icon={GraduationCap}>{m.record}</Submit>
     </form>
   );
 }

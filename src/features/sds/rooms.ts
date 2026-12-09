@@ -32,8 +32,11 @@ export const ROOM_SUGGESTIONS = {
   medical: ["Exam room 1", "Exam room 2", "Procedure room", "Lab", "Sterilization", "Storage"],
 } as const;
 
-export function roomSuggestions(practiceType: string): readonly string[] {
-  if (["dental", "orthodontics", "oral_surgery"].includes(practiceType)) return ROOM_SUGGESTIONS.dental;
-  if (practiceType === "veterinary") return ROOM_SUGGESTIONS.veterinary;
-  return ROOM_SUGGESTIONS.medical;
+export function roomSuggestions(
+  practiceType: string,
+  names: Record<keyof typeof ROOM_SUGGESTIONS, readonly string[]> = ROOM_SUGGESTIONS
+): readonly string[] {
+  if (["dental", "orthodontics", "oral_surgery"].includes(practiceType)) return names.dental;
+  if (practiceType === "veterinary") return names.veterinary;
+  return names.medical;
 }

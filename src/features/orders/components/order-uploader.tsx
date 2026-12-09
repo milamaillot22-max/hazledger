@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { processOrderUpload } from "@/features/orders/actions";
 import { ORDER_FOLDER } from "@/features/orders/schema";
 import { ACCEPTED_MIME_TYPES, MAX_UPLOAD_BYTES, type AcceptedMimeType } from "@/features/sds/schema";
+import { messagesFor, type UiLocale } from "@/lib/i18n/messages";
 import { createClient } from "@/lib/supabase/client";
 
 const EXTENSIONS: Record<AcceptedMimeType, string> = {
@@ -19,7 +20,8 @@ const EXTENSIONS: Record<AcceptedMimeType, string> = {
 
 type Phase = { kind: "idle" } | { kind: "working"; name: string } | { kind: "done"; items: number } | { kind: "error"; message: string };
 
-export function OrderUploader({ clinicId, disabled }: { clinicId: string; disabled?: boolean }) {
+export function OrderUploader({ clinicId, disabled, locale = "en" }: { clinicId: string; disabled?: boolean; locale?: UiLocale }) {
+  const m = messagesFor(locale).orders.uploader;
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const [, start] = useTransition();
@@ -27,13 +29,13 @@ export function OrderUploader({ clinicId, disabled }: { clinicId: string; disabl
   const cameraInput = useRef<HTMLInputElement>(null);
 
   async function handle(file: File) {
-    if (!ACCEPTED_MIME_TYPES.includes(file.type as AcceptedMimeType)) return setPhase({ kind: "error", message: "Use a PDF, JPEG, PNG or WebP file." });
-    if (file.size === 0 || file.size > MAX_UPLOAD_BYTES) return setPhase({ kind: "error", message: "Use a file under 20 MB." });
+    if (!ACCEPTED_MIME_TYPES.includes(file.type as AcceptedMimeType)) return setPhase({ kind: "error", message: m.badType });
+    if (file.size === 0 || file.size > MAX_UPLOAD_BYTES) return setPhase({ kind: "error", message: m.tooLarge });
     const mime = file.type as AcceptedMimeType;
     const path = `${clinicId}/${ORDER_FOLDER}/${crypto.randomUUID()}.${EXTENSIONS[mime]}`;
     setPhase({ kind: "working", name: file.name });
     const { error } = await createClient().storage.from("sds-files").upload(path, file, { contentType: mime, upsert: false });
-    if (error) return setPhase({ kind: "error", message: "Upload failed. Check your connection and try again." });
+    if (error) return setPhase({ kind: "error", message: m.uploadFailed });
     start(async () => {
       const r = await processOrderUpload({ path, name: file.name, size: file.size, mime });
       setPhase(r.ok ? { kind: "done", items: r.items } : { kind: "error", message: r.error });
@@ -51,23 +53,23 @@ export function OrderUploader({ clinicId, disabled }: { clinicId: string; disabl
     <div className="rounded-2xl border border-dashed border-sky-200 bg-brand-soft/40 p-5" aria-live="polite">
       {phase.kind === "working" ? (
         <p className="flex items-center gap-2 text-sm font-medium text-slate-700">
-          <Loader2 className="size-4 animate-spin text-primary" /> Reading {phase.name}… usually under a minute.
+          <Loader2 className="size-4 animate-spin text-primary" /> {m.reading(phase.name)}
         </p>
       ) : (
         <>
-          <p className="text-sm font-semibold text-slate-900">Upload an order confirmation or an invoice</p>
-          <p className="mt-0.5 text-sm text-slate-600">PDF or photo. HazLedger lists the products and flags the chemicals.</p>
+          <p className="text-sm font-semibold text-slate-900">{m.title}</p>
+          <p className="mt-0.5 text-sm text-slate-600">{m.body}</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <Button type="button" size="sm" disabled={disabled} onClick={() => fileInput.current?.click()}>
-              <FileUp /> Choose a file
+              <FileUp /> {m.choose}
             </Button>
             <Button type="button" size="sm" variant="outline" disabled={disabled} onClick={() => cameraInput.current?.click()}>
-              <Camera /> Take a photo
+              <Camera /> {m.photo}
             </Button>
           </div>
           {phase.kind === "done" && (
             <p className="mt-3 flex items-center gap-1.5 text-sm text-emerald-700">
-              <CheckCircle2 className="size-4" /> {phase.items} line{phase.items === 1 ? "" : "s"} read. Sort them below.
+              <CheckCircle2 className="size-4" /> {m.done(phase.items)}
             </p>
           )}
           {phase.kind === "error" && (

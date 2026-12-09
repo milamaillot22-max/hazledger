@@ -4,27 +4,45 @@ import { LogoMark } from "@/components/brand/logo";
 import type { Solution } from "@/features/solutions/data";
 import { cn } from "@/lib/utils";
 
-/** Compact library preview built from a solution's own chemical list. */
+export type MockupText = {
+  aria: string;
+  library: string;
+  ready: string;
+  review: string;
+  current: string;
+  poster: string;
+  rows: { name: string; note: string }[];
+  rooms: string[];
+};
+
+/** Compact library preview built from a solution's own chemical list, or from translated text. */
 export function SectorMockup({
   solution,
   rows: rowCount = 5,
+  text,
   className,
 }: {
   solution: Solution;
   rows?: number;
+  text?: MockupText;
   className?: string;
 }) {
-  const rows = solution.chemicals.slice(0, rowCount);
+  const rows = (text?.rows ?? solution.chemicals).slice(0, rowCount);
+  const rooms = text?.rooms ?? solution.rooms;
   return (
-    <div className={cn("relative", className)} role="img" aria-label={`SDS library preview for ${solution.name.toLowerCase()}`}>
+    <div
+      className={cn("relative", className)}
+      role="img"
+      aria-label={text?.aria ?? `SDS library preview for ${solution.name.toLowerCase()}`}
+    >
       <div className="card-soft overflow-hidden rounded-2xl shadow-[0_1px_2px_rgb(15_23_42/0.04),0_24px_60px_-28px_rgb(15_23_42/0.2)]">
         <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/60 px-4 py-3">
           <span className="flex items-center gap-2 text-slate-900">
             <LogoMark className="size-4" />
-            <span className="font-heading text-[13px] font-semibold tracking-tight">SDS library</span>
+            <span className="font-heading text-[13px] font-semibold tracking-tight">{text?.library ?? "SDS library"}</span>
           </span>
           <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10.5px] font-medium text-emerald-700 ring-1 ring-emerald-100">
-            Inspection-ready
+            {text?.ready ?? "Inspection-ready"}
           </span>
         </div>
         <ul>
@@ -43,7 +61,7 @@ export function SectorMockup({
                   )}
                 >
                   {review ? <Clock3 className="size-3" /> : <CheckCircle2 className="size-3" />}
-                  {review ? "Review" : "Current"}
+                  {review ? (text?.review ?? "Review") : (text?.current ?? "Current")}
                 </span>
               </li>
             );
@@ -57,8 +75,8 @@ export function SectorMockup({
           <QrCode className="size-[18px]" />
         </span>
         <div>
-          <p className="text-[12px] font-semibold text-slate-900">Team QR poster</p>
-          <p className="text-[10.5px] text-slate-500">{solution.rooms.slice(0, 3).join(" · ")}</p>
+          <p className="text-[12px] font-semibold text-slate-900">{text?.poster ?? "Team QR poster"}</p>
+          <p className="text-[10.5px] text-slate-500">{rooms.slice(0, 3).join(" · ")}</p>
         </div>
       </div>
     </div>

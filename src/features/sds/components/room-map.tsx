@@ -8,11 +8,13 @@ import { Button } from "@/components/ui/button";
 import { routes } from "@/config/site";
 import { addWorkArea, removeWorkArea, setProductRoom, type RoomState } from "@/features/sds/room-actions";
 import type { WorkArea } from "@/features/sds/rooms";
+import { messagesFor, type UiLocale } from "@/lib/i18n/messages";
 import { cn } from "@/lib/utils";
 
 const IDLE: RoomState = { status: "idle" };
 
-export function AddRoomForm({ suggestions, existing }: { suggestions: readonly string[]; existing: string[] }) {
+export function AddRoomForm({ suggestions, existing, locale = "en" }: { suggestions: readonly string[]; existing: string[]; locale?: UiLocale }) {
+  const m = messagesFor(locale).rooms;
   const [state, action, pending] = useActionState(addWorkArea, IDLE);
   const left = suggestions.filter((s) => !existing.some((e) => e.toLowerCase() === s.toLowerCase()));
   return (
@@ -23,17 +25,17 @@ export function AddRoomForm({ suggestions, existing }: { suggestions: readonly s
           required
           minLength={2}
           maxLength={60}
-          placeholder="Room name, e.g. Operatory 1"
-          aria-label="Room name"
+          placeholder={m.namePlaceholder}
+          aria-label={m.nameLabel}
           className="h-10 min-w-56 flex-1 rounded-xl border border-slate-200 px-3 text-[15px] outline-none focus:border-primary"
         />
         <Button type="submit" disabled={pending}>
-          {pending ? <Loader2 className="animate-spin" /> : <Plus />} Add room
+          {pending ? <Loader2 className="animate-spin" /> : <Plus />} {m.add}
         </Button>
       </form>
       {left.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
-          Quick add:
+          {m.quickAdd}
           {left.map((s) => (
             <form key={s} action={action}>
               <input type="hidden" name="name" value={s} />
@@ -49,18 +51,19 @@ export function AddRoomForm({ suggestions, existing }: { suggestions: readonly s
   );
 }
 
-export function RoomHeader({ area, count, canEdit }: { area: WorkArea; count: number; canEdit: boolean }) {
+export function RoomHeader({ area, count, canEdit, locale = "en" }: { area: WorkArea; count: number; canEdit: boolean; locale?: UiLocale }) {
+  const m = messagesFor(locale).rooms;
   const [pending, start] = useTransition();
   return (
     <div className="flex min-w-24 flex-col items-center gap-1">
       <span className="text-xs font-semibold text-slate-900">{area.name}</span>
-      <span className="text-[11px] text-slate-500">{count} product{count === 1 ? "" : "s"}</span>
+      <span className="text-[11px] text-slate-500">{m.count(count)}</span>
       <div className="flex items-center gap-1 print:hidden">
         <Link
           href={`${routes.teamAccessPrint}?area=${area.id}`}
           className="inline-flex size-6 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100"
-          aria-label={`Print the QR poster for ${area.name}`}
-          title="Print this room's QR poster"
+          aria-label={m.printPoster(area.name)}
+          title={m.printTitle}
         >
           <Printer className="size-3.5" />
         </Link>
@@ -69,10 +72,10 @@ export function RoomHeader({ area, count, canEdit }: { area: WorkArea; count: nu
             type="button"
             disabled={pending}
             onClick={() => {
-              if (window.confirm(`Remove the room “${area.name}”? Products stay in your library.`)) start(() => removeWorkArea({ areaId: area.id }));
+              if (window.confirm(m.confirmRemove(area.name))) start(() => removeWorkArea({ areaId: area.id }));
             }}
             className="inline-flex size-6 items-center justify-center rounded-md text-slate-400 hover:bg-red-50 hover:text-red-600"
-            aria-label={`Remove ${area.name}`}
+            aria-label={m.remove(area.name)}
           >
             <X className="size-3.5" />
           </button>

@@ -4,8 +4,10 @@ import { useState } from "react";
 import { Check, Copy } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { messagesFor, type UiLocale } from "@/lib/i18n/messages";
 
-export function CopyLinkButton({ url }: { url: string }) {
+export function CopyLinkButton({ url, locale = "en" }: { url: string; locale?: UiLocale }) {
+  const m = messagesFor(locale).teamAccess;
   const [copied, setCopied] = useState(false);
   return (
     <Button
@@ -24,7 +26,7 @@ export function CopyLinkButton({ url }: { url: string }) {
       }}
     >
       {copied ? <Check data-icon="inline-start" className="text-success" /> : <Copy data-icon="inline-start" />}
-      {copied ? "Copied" : "Copy link"}
+      {copied ? m.copied : m.copyLink}
     </Button>
   );
 }

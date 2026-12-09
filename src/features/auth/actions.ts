@@ -7,6 +7,7 @@ import { z } from "zod";
 import { routes, siteConfig } from "@/config/site";
 import { safeNextPath } from "@/lib/auth/redirect";
 import { env } from "@/lib/env";
+import { messagesFor } from "@/lib/i18n/messages";
 import { createClient } from "@/lib/supabase/server";
 
 export type MagicLinkState =
@@ -15,7 +16,7 @@ export type MagicLinkState =
   | { status: "error"; message: string; email?: string };
 
 const emailSchema = z.object({
-  email: z.email("Enter a valid work email.").trim().toLowerCase(),
+  email: z.email("invalid_email").trim().toLowerCase(),
   next: z.string().optional(),
   /** Acquisition source (e.g. "dental-compliance"), stored on new accounts. */
   source: z
@@ -25,6 +26,8 @@ const emailSchema = z.object({
     .catch(undefined),
   plan: z.enum(["starter", "pro"]).optional().catch(undefined),
   billing: z.enum(["monthly", "annual"]).optional().catch(undefined),
+  /** Interface language of the form; stored on new accounts. */
+  lang: z.enum(["en", "fr"]).optional().catch(undefined),
 });
 
 async function getOrigin() {
@@ -48,18 +51,20 @@ export async function sendMagicLink(
     source: formData.get("source") ?? undefined,
     plan: formData.get("plan") ?? undefined,
     billing: formData.get("billing") ?? undefined,
+    lang: formData.get("lang") ?? undefined,
   });
+  const e = messagesFor(formData.get("lang") === "fr" ? "fr" : "en").auth.errors;
   if (!parsed.success) {
     return {
       status: "error",
-      message: parsed.error.issues[0]?.message ?? "Enter a valid work email.",
+      message: e.invalidEmail,
       email: String(formData.get("email") ?? ""),
     };
   }
 
-  const { email, next, source, plan, billing } = parsed.data;
+  const { email, next, source, plan, billing, lang } = parsed.data;
   const signupData = Object.fromEntries(
-    Object.entries({ signup_source: source, selected_plan: plan, selected_billing: billing }).filter(([, v]) => v)
+    Object.entries({ signup_source: source, selected_plan: plan, selected_billing: billing, language: lang }).filter(([, v]) => v)
   );
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithOtp({
@@ -83,10 +88,10 @@ export async function sendMagicLink(
     console.error("Magic link failed", { code, status: error.status, message: error.message });
     const message =
       error.status === 429 || code === "over_email_send_rate_limit"
-        ? "Too many sign-in emails were sent recently. Please wait a few minutes and try again."
+        ? e.rateLimited
         : code === "email_address_not_authorized"
-          ? `Email sign-in isn't available for this address yet. Email ${siteConfig.contactEmail} and we'll get you in.`
-          : `We couldn't send your sign-in link. Please try again in a moment, or email ${siteConfig.contactEmail}. (Reason: ${code})`;
+          ? e.notAuthorized(siteConfig.contactEmail)
+          : e.failed(siteConfig.contactEmail, code);
     return { status: "error", message, email };
   }
 

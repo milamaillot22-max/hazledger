@@ -6,25 +6,27 @@ import { usePathname } from "next/navigation";
 import { routes } from "@/config/site";
 import { cn } from "@/lib/utils";
 
-const ITEMS = [
-  { href: routes.dashboard, label: "Overview", exact: true },
-  { href: routes.sdsLibrary, label: "SDS library", exact: false },
-  { href: routes.orders, label: "Orders", exact: false },
-  { href: routes.training, label: "Training", exact: false },
-  { href: routes.bloodborne, label: "Bloodborne", exact: false, usOnly: true },
-  { href: routes.readiness, label: "Inspection check", exact: false },
-  { href: routes.teamAccess, label: "Team QR", exact: false },
-  { href: routes.billing, label: "Billing", exact: false },
+type NavKey = "overview" | "sds" | "orders" | "training" | "bloodborne" | "readiness" | "teamQr" | "billing";
+
+const ITEMS: { href: string; key: NavKey; exact: boolean; usOnly?: boolean }[] = [
+  { href: routes.dashboard, key: "overview", exact: true },
+  { href: routes.sdsLibrary, key: "sds", exact: false },
+  { href: routes.orders, key: "orders", exact: false },
+  { href: routes.training, key: "training", exact: false },
+  { href: routes.bloodborne, key: "bloodborne", exact: false, usOnly: true },
+  { href: routes.readiness, key: "readiness", exact: false },
+  { href: routes.teamAccess, key: "teamQr", exact: false },
+  { href: routes.billing, key: "billing", exact: false },
 ];
 
-export function AppNav({ country }: { country: "US" | "CA" }) {
+export function AppNav({ country, labels, navLabel }: { country: "US" | "CA"; labels: Record<NavKey, string>; navLabel: string }) {
   const pathname = usePathname();
   return (
     <nav
-      aria-label="App"
+      aria-label={navLabel}
       className="-mx-1 flex min-w-0 items-center gap-1 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     >
-      {ITEMS.filter((item) => !("usOnly" in item && item.usOnly && country !== "US")).map((item) => {
+      {ITEMS.filter((item) => !(item.usOnly && country !== "US")).map((item) => {
         const active = item.exact
           ? pathname === item.href
           : pathname === item.href || (pathname.startsWith(`${item.href}/`) && !pathname.startsWith(routes.sdsScan));
@@ -38,7 +40,7 @@ export function AppNav({ country }: { country: "US" | "CA" }) {
               active ? "bg-brand-soft text-sky-700" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
             )}
           >
-            {item.label}
+            {labels[item.key]}
           </Link>
         );
       })}

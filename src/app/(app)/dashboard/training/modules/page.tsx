@@ -13,20 +13,26 @@ import {
 } from "@/features/readiness/jurisdiction";
 import { moduleOutdated } from "@/features/training/module";
 import { listTrainingModules } from "@/features/training/module-queries";
+import { getMessages } from "@/lib/i18n/locale";
+import type { Messages } from "@/lib/i18n/messages";
 
-export const metadata: Metadata = { title: "Micro-trainings" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getMessages();
+  return { title: t.modules.metaTitle };
+}
 
-export default function TrainingModulesPage() {
+export default async function TrainingModulesPage() {
+  const { t } = await getMessages();
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
       <Link
         href={routes.training}
         className="inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-primary"
       >
-        <ArrowLeft className="size-4" /> Training
+        <ArrowLeft className="size-4" /> {t.modules.back}
       </Link>
       <h1 className="mt-3 text-2xl font-semibold text-slate-900 sm:text-3xl">
-        Micro-trainings
+        {t.modules.title}
       </h1>
       <Suspense
         fallback={
@@ -44,14 +50,12 @@ export default function TrainingModulesPage() {
 
 const LINK = "font-medium whitespace-nowrap text-sky-700 hover:underline";
 
-function Intro({ j }: { j: Jurisdiction }) {
+function Intro({ j, t }: { j: Jurisdiction; t: Messages }) {
+  const m = t.modules;
   if (j.kind === "osha") {
     return (
       <p className="mt-1 max-w-3xl text-[15px] text-slate-600">
-        A 3-minute training per product, written from its confirmed SDS, in
-        English and Spanish. You read and approve it once; each employee
-        completes it on a phone with 3 questions and a signature, and it is
-        recorded in your training log as a new-hazard training.{" "}
+        {m.introUs}{" "}
         <a
           href="https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.1200"
           target="_blank"
@@ -60,7 +64,7 @@ function Intro({ j }: { j: Jurisdiction }) {
         >
           29 CFR 1910.1200(h)(1), (h)(3)
         </a>{" "}
-        · training in a language employees understand:{" "}
+        · {m.languageNoteUs}{" "}
         <a
           href="https://www.osha.gov/laws-regs/standardinterpretations/2010-04-28"
           target="_blank"
@@ -75,10 +79,7 @@ function Intro({ j }: { j: Jurisdiction }) {
   const source = trainingSource(j);
   return (
     <p className="mt-1 max-w-3xl text-[15px] text-slate-600">
-      A 3-minute WHMIS training per product, written from its confirmed SDS, in
-      English and French. You read and approve it once; each worker completes it
-      on a phone with 3 questions and a signature, and it is recorded in your
-      training log as a new-product training.{" "}
+      {m.introCa}{" "}
       <a
         href={source.url}
         target="_blank"
@@ -92,24 +93,22 @@ function Intro({ j }: { j: Jurisdiction }) {
 }
 
 async function Modules() {
-  const { clinic } = await requirePlan();
+  const [{ clinic }, { locale, t }] = await Promise.all([requirePlan(), getMessages()]);
+  const m = t.modules;
   const canEdit = clinic.role === "owner" || clinic.role === "admin";
   const j = jurisdictionOf(clinic.country, clinic.state);
   const rows = await listTrainingModules(clinic.id);
   if (rows.length === 0) {
     return (
       <>
-        <Intro j={j} />
-        <p className="mt-8 text-sm text-slate-500">
-          Confirm SDSs in your library first: each confirmed product gets its
-          training here.
-        </p>
+        <Intro j={j} t={t} />
+        <p className="mt-8 text-sm text-slate-500">{m.confirmFirst}</p>
       </>
     );
   }
   return (
     <>
-      <Intro j={j} />
+      <Intro j={j} t={t} />
       <ul className="mt-6 divide-y divide-slate-100 rounded-2xl border border-slate-200/80 bg-white">
         {rows.map((r) => {
           const outdated =
@@ -123,21 +122,19 @@ async function Modules() {
                 <p className="font-medium text-slate-900">{r.productName}</p>
                 <p className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-500">
                   {!r.mod ? (
-                    "No training yet"
+                    m.noTraining
                   ) : outdated ? (
                     <span className="inline-flex items-center gap-1 text-amber-700">
-                      <RefreshCw className="size-3.5" /> The SDS was updated:
-                      write the training again
+                      <RefreshCw className="size-3.5" /> {m.outdated}
                     </span>
                   ) : r.mod.status === "approved" ? (
                     <span className="inline-flex items-center gap-1 text-emerald-700">
-                      <CheckCircle2 className="size-3.5" /> Approved ·{" "}
-                      {r.completed} of {r.assigned} completed
+                      <CheckCircle2 className="size-3.5" />{" "}
+                      {m.approvedCount(r.completed, r.assigned)}
                     </span>
                   ) : (
                     <span className="inline-flex items-center gap-1 text-sky-700">
-                      <CircleDashed className="size-3.5" /> Draft: read and
-                      approve it
+                      <CircleDashed className="size-3.5" /> {m.draft}
                     </span>
                   )}
                 </p>
@@ -148,14 +145,15 @@ async function Modules() {
                     href={`${routes.trainingModules}/${r.mod.id}`}
                     className="text-sm font-semibold text-primary hover:underline"
                   >
-                    {r.mod.status === "approved" ? "Open and assign" : "Review"}
+                    {r.mod.status === "approved" ? m.openAssign : m.review}
                   </Link>
                 )}
                 {(!r.mod || outdated) && (
                   <GenerateModuleButton
                     sdsId={r.sdsId}
                     disabled={!canEdit}
-                    label={outdated ? "Write it again" : "Write the training"}
+                    label={outdated ? m.writeAgain : m.write}
+                    locale={locale}
                   />
                 )}
               </div>

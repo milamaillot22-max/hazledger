@@ -10,28 +10,29 @@ import { limitsFor, QR_GRACE_DAYS, TRIAL_DAYS, TRIAL_MAX_SDS, type Entitlement }
 import { confirmCheckoutSession, getBillingState } from "@/features/billing/server";
 import { requireClinic } from "@/lib/auth/dal";
 import { getStripe, isStripeConfigured } from "@/lib/stripe";
+import { getMessages } from "@/lib/i18n/locale";
+import type { Messages } from "@/lib/i18n/messages";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Billing" };
-
-const ERRORS: Record<string, string> = {
-  forbidden: "Only the clinic owner or an admin can manage billing.",
-  invalid_plan: "That plan isn't available. Please try again.",
-  not_configured: "Online payments aren't switched on yet. Email us and we'll set up your plan.",
-  no_customer: "There's no subscription to manage yet. Choose a plan below.",
-  checkout_failed: "We couldn't open the secure checkout. Please try again.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getMessages();
+  return { title: t.billing.metaTitle };
+}
 
 const DAY_MS = 86_400_000;
 /** First charge date if a trial starts now (request time; this page is dynamic). */
 const trialEndFromNow = () => new Date(Date.now() + TRIAL_DAYS * DAY_MS);
-const usDate = (d: Date) => d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+/** Long date in the clinic's convention: "March 4, 2027" (US, English Canada) or "4 mars 2027" (French). */
+function longDate(d: Date, country: string, fr: boolean) {
+  return d.toLocaleDateString(country === "CA" ? (fr ? "fr-CA" : "en-CA") : "en-US", { month: "long", day: "numeric", year: "numeric" });
+}
 
-export default function BillingPage({ searchParams }: PageProps<"/dashboard/billing">) {
+export default async function BillingPage({ searchParams }: PageProps<"/dashboard/billing">) {
+  const { t } = await getMessages();
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
-      <h1 className="text-2xl font-semibold text-slate-900 sm:text-3xl">Billing</h1>
-      <p className="mt-1 text-[15px] text-slate-600">Your plan, usage and invoices. Payments are processed securely by Stripe.</p>
+      <h1 className="text-2xl font-semibold text-slate-900 sm:text-3xl">{t.billing.title}</h1>
+      <p className="mt-1 text-[15px] text-slate-600">{t.billing.intro}</p>
       <Suspense fallback={<div className="mt-8 h-72 animate-pulse rounded-2xl bg-slate-100" />}>
         <BillingContent searchParams={searchParams} />
       </Suspense>
@@ -40,10 +41,14 @@ export default function BillingPage({ searchParams }: PageProps<"/dashboard/bill
 }
 
 async function BillingContent({ searchParams }: { searchParams: PageProps<"/dashboard/billing">["searchParams"] }) {
-  const [{ clinic }, params] = await Promise.all([requireClinic(), searchParams]);
+  const [{ clinic }, params, { locale, t }] = await Promise.all([requireClinic(), searchParams, getMessages()]);
+  const m = t.billing;
+  const ca = clinic.country === "CA";
+  const date = (d: Date) => longDate(d, clinic.country, locale === "fr");
+  const money = (n: number) => (ca ? m.moneyCa(n) : m.money(n));
   let { entitlement, usage } = await getBillingState(clinic.id);
   const canManage = clinic.role === "owner" || clinic.role === "admin";
-  const error = typeof params.error === "string" ? ERRORS[params.error] : undefined;
+  const error = typeof params.error === "string" ? m.errors[params.error] : undefined;
   const success = params.checkout === "success";
 
   // Back from Checkout: activate now (don't wait for the webhook), then go print the team poster.
@@ -64,29 +69,29 @@ async function BillingContent({ searchParams }: { searchParams: PageProps<"/dash
   return (
     <div className="mt-8 space-y-6">
       {success ? (
-        <Notice tone="success">Thank you — your subscription is being activated. It can take a few seconds to appear here.</Notice>
+        <Notice tone="success">{m.thanks}</Notice>
       ) : null}
       {error ? <Notice tone="warning">{error}</Notice> : null}
       {!isStripeConfigured() && canManage ? (
-        <Notice tone="warning">Online payments aren&apos;t switched on yet. Email us and we&apos;ll set up your plan.</Notice>
+        <Notice tone="warning">{m.notConfigured}</Notice>
       ) : null}
 
       <section className="grid gap-4 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] sm:p-8">
         <div>
-          <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase">Current plan</p>
-          <StatusLine entitlement={entitlement} />
+          <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase">{m.currentPlan}</p>
+          <StatusLine entitlement={entitlement} t={t} date={date} />
         </div>
         {paying ? (
           <dl className="grid grid-cols-2 gap-3">
-            <Usage label="SDSs in library" value={usage.sdsCount} max={limits.maxSds} />
-            <Usage label="AI scans this month" value={usage.scansThisMonth} max={limits.scansPerMonth} />
+            <Usage label={m.sdsInLibrary} value={usage.sdsCount} max={limits.maxSds} unlimited={m.unlimited} />
+            <Usage label={m.scansThisMonth} value={usage.scansThisMonth} max={limits.scansPerMonth} unlimited={m.unlimited} />
           </dl>
         ) : null}
         {paying && canManage ? (
           <form action={openBillingPortal} className="sm:col-span-2">
             <button className="inline-flex h-11 items-center gap-2 rounded-xl bg-white px-5 text-sm font-semibold text-slate-800 ring-1 ring-slate-200 hover:bg-slate-50">
               <CreditCard className="size-4" />
-              Manage subscription, card &amp; invoices
+              {m.manage}
             </button>
           </form>
         ) : null}
@@ -95,50 +100,48 @@ async function BillingContent({ searchParams }: { searchParams: PageProps<"/dash
       {!paying ? (
         <section>
           <h2 className="font-heading text-lg font-semibold text-slate-900">
-            {firstTime ? `Start your ${TRIAL_DAYS}-day free trial` : "Restart your plan"}
+            {firstTime ? m.startTrial(TRIAL_DAYS) : m.restart}
           </h2>
           <p className="mt-1 text-sm text-slate-600">
-            {firstTime
-              ? `Add your card — you pay $0 today. Your first charge is on ${usDate(firstChargeOn)}; cancel before then and you pay nothing. The trial includes up to ${TRIAL_MAX_SDS} SDSs.`
-              : "Per location. Billed automatically each period. Cancel anytime."}
+            {firstTime ? m.trialBody(date(firstChargeOn), TRIAL_MAX_SDS) : m.restartBody}
           </p>
           <div className="mt-5 grid gap-6 rounded-3xl bg-white p-6 shadow-lg shadow-sky-900/5 ring-2 ring-sky-300 sm:p-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
             <div className="flex flex-col">
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="text-lg font-semibold text-slate-900">{plan.name}</h3>
                 <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-[11px] font-semibold text-sky-700 ring-1 ring-sky-100">
-                  Everything included
+                  {m.everything}
                 </span>
               </div>
-              <p className="mt-1 text-sm text-slate-600">{plan.tagline}</p>
+              <p className="mt-1 text-sm text-slate-600">{ca ? m.planCa.tagline : plan.tagline}</p>
               <p className="mt-4">
-                <span className="font-heading text-4xl font-semibold text-slate-900 tabular">${plan.monthly}</span>
-                <span className="text-sm text-slate-500"> / month per location</span>
+                <span className="font-heading text-4xl font-semibold text-slate-900 tabular">{money(plan.monthly)}</span>
+                <span className="text-sm text-slate-500">{m.perMonth}</span>
               </p>
+              {ca ? <p className="mt-1 text-xs text-slate-500">{m.currencyNoteCa}</p> : null}
               {canManage ? (
                 <div className="mt-auto grid gap-2 pt-6">
                   <form action={startCheckout}>
                     <input type="hidden" name="plan" value={plan.id} />
                     <input type="hidden" name="billing" value="monthly" />
                     <button className="h-11 w-full rounded-md btn-glow bg-primary text-sm font-semibold text-white hover:bg-primary-hover">
-                      {firstTime ? `Start free trial — then $${plan.monthly}/month` : `Restart — $${plan.monthly}/month`}
+                      {firstTime ? m.startCta(money(plan.monthly)) : m.restartCta(money(plan.monthly))}
                     </button>
                   </form>
                   <form action={startCheckout}>
                     <input type="hidden" name="plan" value={plan.id} />
                     <input type="hidden" name="billing" value="annual" />
                     <button className="h-11 w-full rounded-xl bg-white text-sm font-semibold text-slate-800 ring-1 ring-slate-200 hover:bg-slate-50">
-                      {firstTime ? "Or yearly after the trial: " : "Or yearly: "}${priceFor(plan, "annual").billedAmount.toLocaleString("en-US")}/year — save{" "}
-                      {ANNUAL_DISCOUNT_PERCENT}%
+                      {(firstTime ? m.yearlyAfterTrial : m.yearly)(money(priceFor(plan, "annual").billedAmount), ANNUAL_DISCOUNT_PERCENT)}
                     </button>
                   </form>
                 </div>
               ) : (
-                <p className="mt-auto pt-6 text-sm text-slate-500">Ask your clinic owner to start the plan.</p>
+                <p className="mt-auto pt-6 text-sm text-slate-500">{m.askOwner}</p>
               )}
             </div>
             <ul className="space-y-2 border-t border-slate-100 pt-6 md:border-t-0 md:border-l md:pt-0 md:pl-8">
-              {[...plan.limits, ...plan.features.map((f) => f.label)].map((f) => (
+              {(ca ? [...m.planCa.limits, ...m.planCa.features] : [...plan.limits, ...plan.features.map((f) => f.label)]).map((f) => (
                 <li key={f} className="flex items-start gap-2 text-sm text-slate-700">
                   <Check className="mt-0.5 size-4 shrink-0 text-success" />
                   {f}
@@ -151,14 +154,14 @@ async function BillingContent({ searchParams }: { searchParams: PageProps<"/dash
 
       <p className="flex items-start gap-2 text-xs leading-relaxed text-slate-500">
         <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-success" />
-        Cancel anytime from this page. If your subscription ends, your team&apos;s QR access stays on for {QR_GRACE_DAYS} more days,
-        then pauses until you choose a plan. Your library is kept.
+        {m.cancelNote(QR_GRACE_DAYS)}
       </p>
     </div>
   );
 }
 
-function StatusLine({ entitlement: e }: { entitlement: Entitlement }) {
+function StatusLine({ entitlement: e, t, date }: { entitlement: Entitlement; t: Messages; date: (d: Date) => string }) {
+  const m = t.billing;
   const planName = (id: string) => PLANS.find((p) => p.id === id)?.name ?? id;
   if (e.kind === "trialing" || e.kind === "subscribed") {
     return (
@@ -166,21 +169,21 @@ function StatusLine({ entitlement: e }: { entitlement: Entitlement }) {
         <p className="mt-2 flex items-center gap-2 font-heading text-2xl font-semibold text-slate-900">
           {planName(e.plan)}
           <span className="rounded-full bg-success-soft px-2 py-0.5 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-100">
-            {e.kind === "trialing" ? "Free trial" : "Active"}
+            {e.kind === "trialing" ? m.freeTrial : m.active}
           </span>
         </p>
         <p className="mt-1 text-sm text-slate-600">
-          {e.cycle === "annual" ? "Billed yearly" : "Billed monthly"}
+          {e.cycle === "annual" ? m.billedYearly : m.billedMonthly}
           {e.kind === "trialing" && e.trialEndsAt
             ? e.cancelAtPeriodEnd
-              ? ` · trial ends on ${usDate(e.trialEndsAt)}, you won't be charged`
-              : ` · first payment on ${usDate(e.trialEndsAt)}`
+              ? m.trialEndsNoCharge(date(e.trialEndsAt))
+              : m.firstPayment(date(e.trialEndsAt))
             : null}
-          {e.kind === "trialing" ? ` · up to ${TRIAL_MAX_SDS} SDSs during the trial` : null}
+          {e.kind === "trialing" ? m.trialCap(TRIAL_MAX_SDS) : null}
           {e.kind === "subscribed" && e.renewsAt
             ? e.cancelAtPeriodEnd
-              ? ` · ends on ${usDate(e.renewsAt)}`
-              : ` · renews on ${usDate(e.renewsAt)}`
+              ? m.endsOn(date(e.renewsAt))
+              : m.renewsOn(date(e.renewsAt))
             : null}
         </p>
       </>
@@ -192,7 +195,7 @@ function StatusLine({ entitlement: e }: { entitlement: Entitlement }) {
         <p className="mt-2 font-heading text-2xl font-semibold text-slate-900">{planName(e.plan)}</p>
         <p className="mt-1 flex items-center gap-1.5 text-sm font-medium text-amber-700">
           <AlertTriangle className="size-4" />
-          Your last payment didn&apos;t go through. Update your card to keep your plan.
+          {m.pastDue}
         </p>
       </>
     );
@@ -200,32 +203,32 @@ function StatusLine({ entitlement: e }: { entitlement: Entitlement }) {
   if (e.kind === "ended") {
     return (
       <>
-        <p className="mt-2 font-heading text-2xl font-semibold text-slate-900">Subscription ended</p>
+        <p className="mt-2 font-heading text-2xl font-semibold text-slate-900">{m.ended}</p>
         <p className="mt-1 text-sm text-slate-600">
           {e.qrLive && e.qrUntil
-            ? `Team QR access stays on until ${usDate(e.qrUntil)}. Choose a plan to keep it on and add SDSs.`
-            : "Team QR access is paused. Choose a plan to switch it back on — your library is kept."}
+            ? m.qrUntil(date(e.qrUntil))
+            : m.qrPaused}
         </p>
       </>
     );
   }
   return (
     <>
-      <p className="mt-2 font-heading text-2xl font-semibold text-slate-900">No plan yet</p>
+      <p className="mt-2 font-heading text-2xl font-semibold text-slate-900">{m.noPlan}</p>
       <p className="mt-1 text-sm text-slate-600">
-        Start your {TRIAL_DAYS}-day free trial below to scan SDSs and switch on your team QR poster.
+        {m.noPlanBody(TRIAL_DAYS)}
       </p>
     </>
   );
 }
 
-function Usage({ label, value, max }: { label: string; value: number; max: number | null }) {
+function Usage({ label, value, max, unlimited }: { label: string; value: number; max: number | null; unlimited: string }) {
   return (
     <div className="rounded-2xl border border-slate-200/80 px-4 py-3">
       <dt className="text-xs text-slate-500">{label}</dt>
       <dd className="font-heading text-xl font-semibold text-slate-900 tabular">
         {value}
-        <span className="text-sm font-normal text-slate-500">{max === null ? " · unlimited" : ` / ${max}`}</span>
+        <span className="text-sm font-normal text-slate-500">{max === null ? unlimited : ` / ${max}`}</span>
       </dd>
     </div>
   );

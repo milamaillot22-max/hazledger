@@ -21,6 +21,7 @@ import {
   UI_TEXT,
 } from "@/features/training/module";
 import { requireClinic } from "@/lib/auth/dal";
+import { getMessages } from "@/lib/i18n/locale";
 import { env } from "@/lib/env";
 import type { Json } from "@/lib/supabase/database.types";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -30,15 +31,17 @@ type Result = { ok: true } | { ok: false; error: string };
 
 async function requireEditor() {
   const ctx = await requireClinic();
-  if (ctx.clinic.role !== "owner" && ctx.clinic.role !== "admin") throw new Error("Only clinic owners and admins can manage trainings.");
-  return ctx;
+  const { locale, t } = await getMessages();
+  const e = t.modules.errors;
+  if (ctx.clinic.role !== "owner" && ctx.clinic.role !== "admin") throw new Error(e.editorsOnly);
+  return { ...ctx, e, locale, t };
 }
 
 /** Writes (or rewrites) the micro-training of a confirmed SDS. A rewrite needs a new approval. */
 export async function generateTrainingModule(input: { sdsId: string }): Promise<Result & { moduleId?: string }> {
-  const { user, clinic } = await requireEditor();
+  const { user, clinic, e: m, locale, t } = await requireEditor();
   const sdsId = z.uuid().safeParse(input.sdsId);
-  if (!sdsId.success) return { ok: false, error: "Invalid request." };
+  if (!sdsId.success) return { ok: false, error: m.invalid };
   const supabase = await createClient();
   const { data: sds } = await supabase
     .from("sds_documents")
@@ -47,7 +50,7 @@ export async function generateTrainingModule(input: { sdsId: string }): Promise<
     .eq("id", sdsId.data)
     .maybeSingle();
   if (!sds || sds.status !== "current" || sds.archived_at || !sds.reviewed_at || !sds.product_name) {
-    return { ok: false, error: "Confirm this SDS in your library first: trainings are written from confirmed SDSs only." };
+    return { ok: false, error: m.confirmSds };
   }
 
   try {
@@ -80,20 +83,22 @@ export async function generateTrainingModule(input: { sdsId: string }): Promise<
       )
       .select("id")
       .single();
-    if (error || !data) return { ok: false, error: "We couldn't save this training. Please try again." };
+    if (error || !data) return { ok: false, error: m.cantSave };
     revalidatePath(routes.trainingModules);
     return { ok: true, moduleId: data.id };
   } catch (e) {
-    if (e instanceof ScannerError) return { ok: false, error: e.message };
+    if (e instanceof ScannerError) {
+      return { ok: false, error: locale === "en" ? e.message : (t.sdsErrors.scanner[e.code] ?? m.writeFailed) };
+    }
     console.error("[training] generation failed", e);
-    return { ok: false, error: "Something went wrong while writing this training. Please try again." };
+    return { ok: false, error: m.writeFailed };
   }
 }
 
 /** Opens the clinic's general WHMIS course (Canadian clinics), as a draft to read and approve. */
 export async function startWhmisCourse(): Promise<Result> {
-  const { user, clinic } = await requireEditor();
-  if (clinic.country !== "CA") return { ok: false, error: "The WHMIS course is for Canadian clinics." };
+  const { user, clinic, e } = await requireEditor();
+  if (clinic.country !== "CA") return { ok: false, error: e.caOnly };
   const supabase = await createClient();
   const { data: existing } = await supabase
     .from("training_modules")
@@ -111,7 +116,7 @@ export async function startWhmisCourse(): Promise<Result> {
       status: "draft",
       created_by: user.id,
     });
-    if (error) return { ok: false, error: "We couldn't open the course. Please try again." };
+    if (error) return { ok: false, error: e.cantOpen };
   }
   revalidatePath(routes.trainingWhmis);
   return { ok: true };
@@ -121,16 +126,16 @@ const approveSchema = z.object({ id: z.uuid(), practiceNotes: z.string().trim().
 
 /** The manager read both languages and approves the module for the team. */
 export async function approveTrainingModule(input: z.input<typeof approveSchema>): Promise<Result> {
-  const { user, clinic } = await requireEditor();
+  const { user, clinic, e } = await requireEditor();
   const parsed = approveSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, error: "Practice notes are limited to 1,000 characters." };
+  if (!parsed.success) return { ok: false, error: e.notesTooLong };
   const supabase = await createClient();
   const { error } = await supabase
     .from("training_modules")
     .update({ status: "approved", approved_by: user.id, approved_at: new Date().toISOString(), practice_notes: parsed.data.practiceNotes || null })
     .eq("clinic_id", clinic.id)
     .eq("id", parsed.data.id);
-  if (error) return { ok: false, error: "We couldn't approve this training. Please try again." };
+  if (error) return { ok: false, error: e.cantApprove };
   revalidatePath(routes.trainingModules);
   revalidatePath(routes.trainingWhmis);
   return { ok: true };
@@ -142,9 +147,9 @@ export type AssignResult = { ok: true; links: { name: string; url: string }[] } 
 
 /** One private link per employee, valid ASSIGNMENT_VALID_DAYS days. */
 export async function assignTrainingModule(input: z.input<typeof assignSchema>): Promise<AssignResult> {
-  const { user, clinic } = await requireEditor();
+  const { user, clinic, e } = await requireEditor();
   const parsed = assignSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, error: "Choose at least one employee." };
+  if (!parsed.success) return { ok: false, error: e.chooseEmployee };
   const supabase = await createClient();
   const { data: mod } = await supabase
     .from("training_modules")
@@ -152,7 +157,7 @@ export async function assignTrainingModule(input: z.input<typeof assignSchema>):
     .eq("clinic_id", clinic.id)
     .eq("id", parsed.data.moduleId)
     .maybeSingle();
-  if (!mod || mod.status !== "approved") return { ok: false, error: "Approve this training before assigning it." };
+  if (!mod || mod.status !== "approved") return { ok: false, error: e.approveFirst };
 
   const { data: staff } = await supabase
     .from("staff_members")
@@ -160,7 +165,7 @@ export async function assignTrainingModule(input: z.input<typeof assignSchema>):
     .eq("clinic_id", clinic.id)
     .in("id", parsed.data.staffIds);
   const active = (staff ?? []).filter((s) => !s.left_on || s.left_on > new Date().toISOString().slice(0, 10));
-  if (active.length === 0) return { ok: false, error: "Choose at least one current employee." };
+  if (active.length === 0) return { ok: false, error: e.chooseCurrent };
 
   const expires = new Date(Date.now() + ASSIGNMENT_VALID_DAYS * 86_400_000).toISOString();
   const rows = active.map((s) => ({
@@ -172,7 +177,7 @@ export async function assignTrainingModule(input: z.input<typeof assignSchema>):
     expires_at: expires,
   }));
   const { error } = await supabase.from("training_assignments").insert(rows);
-  if (error) return { ok: false, error: "We couldn't create the links. Please try again." };
+  if (error) return { ok: false, error: e.cantCreateLinks };
   revalidatePath(routes.trainingModules);
   revalidatePath(routes.trainingWhmis);
   const base = env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
@@ -180,12 +185,12 @@ export async function assignTrainingModule(input: z.input<typeof assignSchema>):
 }
 
 export async function withdrawAssignment(input: { id: string }): Promise<Result> {
-  const { clinic } = await requireEditor();
+  const { clinic, e } = await requireEditor();
   const id = z.uuid().safeParse(input.id);
-  if (!id.success) return { ok: false, error: "Invalid request." };
+  if (!id.success) return { ok: false, error: e.invalid };
   const supabase = await createClient();
   const { error } = await supabase.from("training_assignments").delete().eq("clinic_id", clinic.id).eq("id", id.data).is("completed_at", null);
-  if (error) return { ok: false, error: "We couldn't withdraw this link." };
+  if (error) return { ok: false, error: e.cantWithdraw };
   revalidatePath(routes.trainingModules);
   revalidatePath(routes.trainingWhmis);
   return { ok: true };
@@ -205,7 +210,10 @@ const completeSchema = z.object({
  */
 export async function completeTraining(input: z.input<typeof completeSchema>): Promise<Result> {
   const parsed = completeSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, error: "Answer every question, sign and confirm." };
+  if (!parsed.success) {
+    const lang = LANGUAGES.find((l) => l === input.language) ?? "en";
+    return { ok: false, error: UI_TEXT[lang].incomplete };
+  }
   const { token, language, answers, signature } = parsed.data;
   const t = UI_TEXT[language];
   const admin = createAdminClient();
@@ -267,13 +275,13 @@ export async function completeTraining(input: z.input<typeof completeSchema>): P
     })
     .select("id")
     .single();
-  if (recordError || !record) return { ok: false, error: "Something went wrong. Please try again." };
+  if (recordError || !record) return { ok: false, error: t.failed };
 
   const { error } = await admin
     .from("training_assignments")
     .update({ completed_at: now.toISOString(), language, quiz_correct: grade.correct, quiz_total: grade.total, signature, training_record_id: record.id })
     .eq("id", a.id)
     .is("completed_at", null);
-  if (error) return { ok: false, error: "Something went wrong. Please try again." };
+  if (error) return { ok: false, error: t.failed };
   return { ok: true };
 }

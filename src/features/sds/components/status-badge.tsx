@@ -10,7 +10,7 @@ const STYLES = {
   archived: { label: "Archived", icon: Archive, className: "bg-slate-100 text-slate-600 ring-slate-200" },
 } as const;
 
-export function SdsStatusBadge({ status, className }: { status: string; className?: string }) {
+export function SdsStatusBadge({ status, className, label }: { status: string; className?: string; label?: string }) {
   const s = STYLES[status as keyof typeof STYLES] ?? {
     label: status,
     icon: AlertTriangle,
@@ -26,7 +26,7 @@ export function SdsStatusBadge({ status, className }: { status: string; classNam
       )}
     >
       <Icon className={cn("size-3.5", status === "processing" && "animate-spin")} />
-      {s.label}
+      {label ?? s.label}
     </span>
   );
 }

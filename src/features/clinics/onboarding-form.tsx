@@ -24,27 +24,33 @@ import {
   US_STATES,
 } from "@/features/clinics/constants";
 import { PRACTICE_ICONS } from "@/features/clinics/practice-icons";
+import { messagesFor, type UiLocale } from "@/lib/i18n/messages";
 import { cn } from "@/lib/utils";
 
 const FIELD_CLASS =
   "h-12 rounded-xl border-slate-200 bg-white px-4 text-[15px] shadow-xs placeholder:text-slate-400 focus-visible:border-primary focus-visible:ring-sky-100";
 
-export function OnboardingForm() {
+export function OnboardingForm({ locale = "en" }: { locale?: UiLocale }) {
+  const t = messagesFor(locale);
+  const m = t.onboarding;
   const [state, formAction] = useActionState<CreateClinicState, FormData>(
     createClinic,
     { status: "idle" }
   );
   // Controlled so values survive React's automatic form reset after an action.
   const [name, setName] = useState("");
-  const [country, setCountry] = useState<Country>("US");
+  // French comes from the Canadian pages: start on Canada when its sign-up is open.
+  const [country, setCountry] = useState<Country>(CANADA_SIGNUP_OPEN && locale === "fr" ? "CA" : "US");
   const [usState, setUsState] = useState("");
-  const regions = country === "CA" ? CA_PROVINCES : US_STATES;
-  const regionLabel = country === "CA" ? "Province" : "State";
+  const regions =
+    country === "CA" ? CA_PROVINCES.map((p) => ({ code: p.code, name: t.provinces[p.code] ?? p.name })) : US_STATES;
+  const regionLabel = country === "CA" ? m.province : m.state;
   const [practiceType, setPracticeType] = useState("");
   const errors = state.fieldErrors ?? {};
 
   return (
     <form action={formAction} noValidate>
+      <input type="hidden" name="lang" value={locale} />
       {state.message ? (
         <div
           role="alert"
@@ -57,7 +63,7 @@ export function OnboardingForm() {
 
       {CANADA_SIGNUP_OPEN ? (
         <fieldset className="mb-6">
-          <legend className="text-sm font-medium text-slate-700">Country</legend>
+          <legend className="text-sm font-medium text-slate-700">{m.country}</legend>
           <input type="hidden" name="country" value={country} />
           <div className="mt-2 inline-flex rounded-xl bg-slate-100 p-1">
             {COUNTRIES.map((c) => (
@@ -76,7 +82,7 @@ export function OnboardingForm() {
                     : "text-slate-600 hover:text-slate-900"
                 )}
               >
-                {c.name}
+                {m.countries[c.code] ?? c.name}
               </button>
             ))}
           </div>
@@ -84,13 +90,13 @@ export function OnboardingForm() {
       ) : null}
 
       <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_240px]">
-        <Field label="Clinic name" htmlFor="name" error={errors.name}>
+        <Field label={m.clinicName} htmlFor="name" error={errors.name}>
           <Input
             id="name"
             name="name"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="e.g. Sunset Family Dental"
+            placeholder={m.namePlaceholder}
             autoComplete="organization"
             aria-invalid={Boolean(errors.name) || undefined}
             aria-describedby={errors.name ? "name-error" : undefined}
@@ -108,7 +114,7 @@ export function OnboardingForm() {
               aria-describedby={errors.state ? "state-error" : undefined}
               className={cn(FIELD_CLASS, "h-12! w-full data-placeholder:text-slate-400")}
             >
-              <SelectValue placeholder={`Select a ${regionLabel.toLowerCase()}`} />
+              <SelectValue placeholder={country === "CA" ? m.selectProvince : m.selectState} />
             </SelectTrigger>
             <SelectContent position="popper" className="max-h-72 rounded-xl">
               {regions.map((s) => (
@@ -126,10 +132,10 @@ export function OnboardingForm() {
         aria-describedby={errors.practiceType ? "practiceType-error" : undefined}
       >
         <legend className="text-base font-semibold text-slate-900">
-          What type of practice is it?
+          {m.practiceQuestion}
         </legend>
         <p className="mt-1 text-sm text-slate-600">
-          We tailor your chemical templates and safety checklists to your specialty.
+          {m.practiceHelp}
         </p>
 
         <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -165,10 +171,10 @@ export function OnboardingForm() {
                 </span>
                 <span>
                   <span className="block text-[15px] font-semibold text-slate-900">
-                    {p.label}
+                    {t.practiceTypes[p.value] ?? p.label}
                   </span>
                   <span className="mt-0.5 block text-xs leading-snug text-slate-500">
-                    {p.hint}
+                    {m.practiceHints[p.value] ?? p.hint}
                   </span>
                 </span>
                 {selected ? (
@@ -191,11 +197,12 @@ export function OnboardingForm() {
         <p className="flex items-start gap-2 text-sm text-slate-500 sm:items-center">
           <ShieldCheck className="mt-0.5 size-4 shrink-0 text-success sm:mt-0" />
           <span>
-            You&apos;ll be the <span className="font-semibold text-slate-700">Owner</span> of
-            this clinic. Invite your team next.
+            {m.ownerPrefix}
+            <span className="font-semibold text-slate-700">{m.owner}</span>
+            {m.ownerSuffix}
           </span>
         </p>
-        <SubmitButton />
+        <SubmitButton creating={m.creating} create={m.create} />
       </div>
     </form>
   );
@@ -227,18 +234,18 @@ function Field({
   );
 }
 
-function SubmitButton() {
+function SubmitButton({ creating, create }: { creating: string; create: string }) {
   const { pending } = useFormStatus();
   return (
     <Button type="submit" size="xl" disabled={pending} className="w-full sm:w-auto">
       {pending ? (
         <>
           <Loader2 data-icon="inline-start" className="animate-spin" />
-          Creating your clinic…
+          {creating}
         </>
       ) : (
         <>
-          Create my clinic
+          {create}
           <ArrowRight data-icon="inline-end" />
         </>
       )}

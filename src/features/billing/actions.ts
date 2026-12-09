@@ -8,6 +8,7 @@ import { routes } from "@/config/site";
 import { TRIAL_DAYS, trialEligible } from "@/features/billing/entitlement";
 import { ensurePrice, getBillingState, saveCustomer } from "@/features/billing/server";
 import { requireClinic } from "@/lib/auth/dal";
+import { getUiLocale } from "@/lib/i18n/locale";
 import { getServerEnv } from "@/lib/env";
 import { getStripe } from "@/lib/stripe";
 import { hasAdminClient } from "@/lib/supabase/admin";
@@ -66,11 +67,13 @@ export async function startCheckout(formData: FormData) {
   }
 
   const withTrial = trialEligible(state.row);
+  const fr = (await getUiLocale()) === "fr";
 
   const price = await ensurePrice(stripe, plan, billing);
   const base = await origin();
   const session = await stripe.checkout.sessions.create({
     mode: "subscription",
+    locale: fr ? "fr-CA" : "auto",
     customer: customerId,
     client_reference_id: clinic.id,
     line_items: [{ price, quantity: 1 }],
@@ -88,7 +91,11 @@ export async function startCheckout(formData: FormData) {
     automatic_tax: { enabled: getServerEnv().STRIPE_AUTOMATIC_TAX === "true" },
     custom_text: {
       submit: {
-        message: withTrial
+        message: fr
+          ? withTrial
+            ? `Gratuit pendant ${TRIAL_DAYS} jours, puis facturé automatiquement, sauf si vous annulez avant la fin de l'essai (Facturation → Gérer l'abonnement). En commençant votre essai, vous acceptez les conditions d'utilisation de HazLedger (${base}${routes.terms}).`
+            : `Facturé automatiquement à chaque période jusqu'à ce que vous annuliez (Facturation → Gérer l'abonnement). En vous abonnant, vous acceptez les conditions d'utilisation de HazLedger (${base}${routes.terms}).`
+          : withTrial
           ? `Free for ${TRIAL_DAYS} days, then billed automatically unless you cancel before the trial ends (Billing → Manage subscription). By starting your trial you agree to the HazLedger Terms of Service (${base}${routes.terms}).`
           : `Billed automatically each period until you cancel (Billing → Manage subscription). By subscribing you agree to the HazLedger Terms of Service (${base}${routes.terms}).`,
       },
@@ -112,6 +119,7 @@ export async function openBillingPortal() {
 
   const portal = await stripe.billingPortal.sessions.create({
     customer: customerId,
+    locale: (await getUiLocale()) === "fr" ? "fr-CA" : "auto",
     return_url: `${await origin()}${routes.billing}`,
   });
   redirect(portal.url);
