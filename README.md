@@ -141,9 +141,9 @@ even if the job is retried. Unsubscribe: signed link → `/digest/unsubscribe` (
 scanners can't unsubscribe anyone) and one-click `List-Unsubscribe` (RFC 8058).
 
 Off until these are set in Vercel: `SMTP_USER`, `SMTP_PASSWORD` (an Infomaniak mailbox;
-`SMTP_HOST`/`SMTP_PORT` default to `mail.infomaniak.com:587`, STARTTLS), `DIGEST_FROM`
-(an address or alias of that mailbox), `CRON_SECRET`, `DIGEST_SIGNING_SECRET`, plus
-`SUPABASE_SERVICE_ROLE_KEY`. Apply migration `20261209100000_readiness_and_digest.sql` first.
+`SMTP_HOST`/`SMTP_PORT` default to `mail.infomaniak.com:587`, STARTTLS) and `CRON_SECRET`, plus
+`SUPABASE_SERVICE_ROLE_KEY`. Optional: `DIGEST_FROM` (defaults to "HazLedger <SMTP_USER>") and
+`DIGEST_SIGNING_SECRET` (defaults to a key derived from the service role key). Apply migration `20261209100000_readiness_and_digest.sql` first.
 
 ## Billing (Stripe)
 
