@@ -109,8 +109,10 @@ export function AssignModule({ moduleId, staff, disabled }: { moduleId: string; 
           start(async () => {
             setError(null);
             const r = await assignTrainingModule({ moduleId, staffIds: [...selected] });
-            if (r.ok) setLinks(r.links);
-            else setError(r.error);
+            if (r.ok) {
+              setLinks(r.links);
+              setSelected(new Set());
+            } else setError(r.error);
           })
         }
       >
