@@ -11,6 +11,7 @@ const ITEMS = [
   { href: routes.sdsLibrary, label: "SDS library", exact: false },
   { href: routes.orders, label: "Orders", exact: false },
   { href: routes.training, label: "Training", exact: false },
+  { href: routes.bloodborne, label: "Bloodborne", exact: false },
   { href: routes.readiness, label: "Inspection check", exact: false },
   { href: routes.teamAccess, label: "Team QR", exact: false },
   { href: routes.billing, label: "Billing", exact: false },
