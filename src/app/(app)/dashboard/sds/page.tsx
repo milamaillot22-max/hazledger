@@ -13,6 +13,20 @@ import { requirePlan } from "@/features/billing/server";
 
 export const metadata: Metadata = { title: "SDS library" };
 
+/** The written HazCom program is an OSHA document (29 CFR 1910.1200(e)). */
+async function WrittenProgramButton() {
+  const { clinic } = await requirePlan();
+  if (clinic.country !== "US") return null;
+  return (
+    <Button asChild size="xl" variant="outline" className="border-slate-200 bg-white text-slate-800">
+      <Link href={routes.hazcomProgram}>
+        <FileText data-icon="inline-start" />
+        Written program
+      </Link>
+    </Button>
+  );
+}
+
 export default function SdsLibraryPage({ searchParams }: PageProps<"/dashboard/sds">) {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
@@ -34,12 +48,9 @@ export default function SdsLibraryPage({ searchParams }: PageProps<"/dashboard/s
               Workplace labels
             </Link>
           </Button>
-          <Button asChild size="xl" variant="outline" className="border-slate-200 bg-white text-slate-800">
-            <Link href={routes.hazcomProgram}>
-              <FileText data-icon="inline-start" />
-              Written program
-            </Link>
-          </Button>
+          <Suspense fallback={null}>
+            <WrittenProgramButton />
+          </Suspense>
           <Button asChild size="xl" variant="outline" className="border-slate-200 bg-white text-slate-800">
             <Link href={routes.sdsReport}>
               <ClipboardList data-icon="inline-start" />

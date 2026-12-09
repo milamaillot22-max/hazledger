@@ -12,7 +12,7 @@ import { listSdsDocuments } from "@/features/sds/queries";
 import { hasTrainingOnRecord } from "@/features/training/queries";
 import {
   practiceTypeLabel,
-  stateName,
+  regionName,
 } from "@/features/clinics/constants";
 
 export const metadata: Metadata = { title: "Dashboard" };
@@ -64,7 +64,7 @@ async function DashboardContent() {
     <>
       <div className="flex flex-col gap-1">
         <p className="text-sm text-muted-foreground">
-          {practiceTypeLabel(clinic.practiceType)} · {stateName(clinic.state)}
+          {practiceTypeLabel(clinic.practiceType)} · {regionName(clinic.country, clinic.state)}
         </p>
         <h1 className="text-2xl font-semibold text-slate-900 sm:text-3xl">{clinic.name}</h1>
       </div>
@@ -172,11 +172,13 @@ async function DashboardContent() {
       )}
 
       <section aria-labelledby="hazcom-kit" className="mt-6 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-lg shadow-slate-200/50">
-        <h2 id="hazcom-kit" className="text-base font-semibold text-foreground">Your HazCom paperwork</h2>
+        <h2 id="hazcom-kit" className="text-base font-semibold text-foreground">Your {clinic.country === "US" ? "HazCom" : "WHMIS"} paperwork</h2>
         <p className="text-sm text-muted-foreground">Generated from your library and always up to date. Print what an inspector asks for.</p>
         <ul className="mt-4 grid gap-3 sm:grid-cols-3">
           {[
-            { href: routes.hazcomProgram, icon: FileText, title: "Written program", body: "1910.1200(e)(1) draft with your chemical list" },
+            ...(clinic.country === "US"
+              ? [{ href: routes.hazcomProgram, icon: FileText, title: "Written program", body: "1910.1200(e)(1) draft with your chemical list" }]
+              : []),
             { href: routes.sdsLabels, icon: Tags, title: "Workplace labels", body: "For spray bottles, trays and other containers" },
             { href: routes.sdsReport, icon: ClipboardList, title: "Inspection report", body: "Dated SDS index with items to check" },
           ].map(({ href, icon: Icon, title, body }) => (

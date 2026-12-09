@@ -11,20 +11,20 @@ const ITEMS = [
   { href: routes.sdsLibrary, label: "SDS library", exact: false },
   { href: routes.orders, label: "Orders", exact: false },
   { href: routes.training, label: "Training", exact: false },
-  { href: routes.bloodborne, label: "Bloodborne", exact: false },
+  { href: routes.bloodborne, label: "Bloodborne", exact: false, usOnly: true },
   { href: routes.readiness, label: "Inspection check", exact: false },
   { href: routes.teamAccess, label: "Team QR", exact: false },
   { href: routes.billing, label: "Billing", exact: false },
 ];
 
-export function AppNav() {
+export function AppNav({ country }: { country: "US" | "CA" }) {
   const pathname = usePathname();
   return (
     <nav
       aria-label="App"
       className="-mx-1 flex min-w-0 items-center gap-1 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     >
-      {ITEMS.map((item) => {
+      {ITEMS.filter((item) => !("usOnly" in item && item.usOnly && country !== "US")).map((item) => {
         const active = item.exact
           ? pathname === item.href
           : pathname === item.href || (pathname.startsWith(`${item.href}/`) && !pathname.startsWith(routes.sdsScan));

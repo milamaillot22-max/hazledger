@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { summarizeOrders, type OrderItem } from "@/features/orders/match";
 
 import { evaluateReadiness, type AnswerRow, type ReadinessInput } from "./evaluate";
+import { jurisdictionOf, reviewedOn, rulesFor } from "./jurisdiction";
 
 type Db = SupabaseClient<Database>;
 
@@ -23,7 +24,7 @@ export async function loadReadinessInput(supabase: Db, clinicId: string, today: 
       .eq("clinic_id", clinicId)
       .neq("status", "failed")
       .limit(5000),
-    supabase.from("clinics").select("public_access_enabled, qr_poster_printed_at").eq("id", clinicId).single(),
+    supabase.from("clinics").select("public_access_enabled, qr_poster_printed_at, country, state").eq("id", clinicId).single(),
     supabase.from("staff_members").select("id, full_name, left_on").eq("clinic_id", clinicId).limit(500),
     supabase.from("training_records").select("staff_member_id, topic, trained_on").eq("clinic_id", clinicId).limit(5000),
     supabase.from("readiness_answers").select("rule_id, answer, rule_version, answered_at").eq("clinic_id", clinicId),
@@ -37,6 +38,7 @@ export async function loadReadinessInput(supabase: Db, clinicId: string, today: 
     if (r.error) throw new Error(`Failed to load readiness data: ${r.error.message}`);
   }
   const docRows = docs.data ?? [];
+  const jurisdiction = jurisdictionOf(clinic.data!.country, clinic.data!.state);
   return {
     docs: docRows,
     teamAccess: { enabled: clinic.data!.public_access_enabled, posterPrintedAt: clinic.data!.qr_poster_printed_at },
@@ -48,6 +50,9 @@ export async function loadReadinessInput(supabase: Db, clinicId: string, today: 
     answers: (answers.data ?? []) as AnswerRow[],
     orders: summarizeOrders((orderItems.data ?? []) as OrderItem[], docRows),
     today,
+    rules: rulesFor(jurisdiction),
+    reviewedOn: reviewedOn(jurisdiction),
+    dateStyle: jurisdiction.kind === "whmis" ? "iso" : "us",
   };
 }
 

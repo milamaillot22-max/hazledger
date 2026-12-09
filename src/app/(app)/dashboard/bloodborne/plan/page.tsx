@@ -5,6 +5,7 @@ import { ArrowLeft } from "lucide-react";
 
 import { routes, siteConfig } from "@/config/site";
 import { requirePlan } from "@/features/billing/server";
+import { requireUsClinic } from "@/lib/auth/dal";
 import { HBV_STATUSES, TRAINING_ELEMENTS, usDate } from "@/features/bloodborne/check";
 import { getBbpOverview } from "@/features/bloodborne/queries";
 import { PrintButton } from "@/features/team-access/components/print-button";
@@ -57,6 +58,7 @@ export default function PlanPage() {
 
 async function Plan() {
   const { clinic } = await requirePlan();
+  requireUsClinic(clinic);
   const o = await getBbpOverview(clinic.id, clinic.practiceType);
   const p = o.program;
   const jobs = p?.exposure_jobs ?? [];

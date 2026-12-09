@@ -9,7 +9,7 @@ import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { routes } from "@/config/site";
 import { SignOutButton } from "@/features/auth/sign-out-button";
-import { stateName } from "@/features/clinics/constants";
+import { regionName } from "@/features/clinics/constants";
 import { getActiveClinic, getUser } from "@/lib/auth/dal";
 
 export const metadata: Metadata = {
@@ -48,13 +48,19 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         </div>
         <div className="mx-auto flex h-11 max-w-6xl items-center px-3 sm:px-5">
           <Suspense fallback={null}>
-            <AppNav />
+            <ClinicNav />
           </Suspense>
         </div>
       </header>
       <div className="flex-1">{children}</div>
     </div>
   );
+}
+
+/** OSHA-only pages (Bloodborne) are hidden for clinics outside the United States. */
+async function ClinicNav() {
+  const clinic = await getActiveClinic();
+  return <AppNav country={clinic?.country ?? "US"} />;
 }
 
 async function ClinicBadge() {
@@ -66,7 +72,7 @@ async function ClinicBadge() {
       <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-semibold text-sky-700 ring-1 ring-sky-100">
         {clinic.state}
       </span>
-      <span className="sr-only">{stateName(clinic.state)}</span>
+      <span className="sr-only">{regionName(clinic.country, clinic.state)}</span>
     </div>
   );
 }

@@ -89,10 +89,50 @@ export const US_STATE_CODES = US_STATES.map((s) => s.code) as [
   ...UsStateCode[],
 ];
 
+export const COUNTRIES = [
+  { code: "US", name: "United States" },
+  { code: "CA", name: "Canada" },
+] as const;
+
+export type Country = (typeof COUNTRIES)[number]["code"];
+export const COUNTRY_CODES = COUNTRIES.map((c) => c.code) as [Country, ...Country[]];
+
+/**
+ * Canadian provinces whose WHMIS employer rules HazLedger covers, each
+ * checked article by article against the text in force:
+ * ON: OHSA R.S.O. 1990 c O.1 + R.R.O. 1990, Reg. 860;
+ * BC: OHS Regulation Part 5; QC: CQLR c S-2.1, r 8.1.
+ * The database accepts exactly these (clinics_ca_province_check).
+ */
+export const CA_PROVINCES = [
+  { code: "BC", name: "British Columbia" },
+  { code: "ON", name: "Ontario" },
+  { code: "QC", name: "Québec" },
+] as const;
+
+export type CaProvinceCode = (typeof CA_PROVINCES)[number]["code"];
+export const CA_PROVINCE_CODES = CA_PROVINCES.map((p) => p.code) as [
+  CaProvinceCode,
+  ...CaProvinceCode[],
+];
+
+/**
+ * Canadian sign-up opens once the WHMIS rule set, the Canadian emergency
+ * numbers and the French interface are live (Québec requires French:
+ * CQLR c S-2.1, s 62.4).
+ */
+export const CANADA_SIGNUP_OPEN = false;
+
 export function practiceTypeLabel(value: string) {
   return PRACTICE_TYPES.find((p) => p.value === value)?.label ?? value;
 }
 
 export function stateName(code: string) {
   return US_STATES.find((s) => s.code === code)?.name ?? code;
+}
+
+/** State or province name for a clinic, by country. */
+export function regionName(country: string, code: string) {
+  if (country === "CA") return CA_PROVINCES.find((p) => p.code === code)?.name ?? code;
+  return stateName(code);
 }

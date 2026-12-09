@@ -87,7 +87,7 @@ export async function runWeeklyDigest(now: Date = new Date()): Promise<DigestRun
       ]);
 
       await admin.from("readiness_snapshots").upsert(
-        { clinic_id: clinicId, taken_on: today, ...readiness.score, rules_reviewed_on: RULES_REVIEWED_ON },
+        { clinic_id: clinicId, taken_on: today, ...readiness.score, rules_reviewed_on: input.reviewedOn ?? RULES_REVIEWED_ON },
         { onConflict: "clinic_id,taken_on" }
       );
 
