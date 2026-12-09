@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 
+import { PictogramImage } from "@/components/marketing/ghs-pictogram";
 import type { WhmisProvince } from "@/features/readiness/whmis-rules";
 import { QuizAndSign } from "@/features/training/components/training-flow";
 import { UI_TEXT } from "@/features/training/module";
@@ -76,14 +77,20 @@ export function WhmisCourseFlow(p: Props) {
         <p className="mt-2">{c.pictograms.text}</p>
         <ul className="mt-3 grid gap-2 sm:grid-cols-2">
           {WHMIS_PICTOGRAMS.map((code) => (
-            <li key={code} className="rounded-xl bg-white p-3 ring-1 ring-slate-200">
-              <p className="font-semibold text-slate-900">{c.pictograms.items[code].name}</p>
-              <p className="mt-0.5 text-sm text-slate-700">{c.pictograms.items[code].meaning}</p>
+            <li key={code} className="flex gap-3 rounded-xl bg-white p-3 ring-1 ring-slate-200">
+              <PictogramImage code={code} label={c.pictograms.items[code].name} className="size-14" />
+              <span>
+                <span className="block font-semibold text-slate-900">{c.pictograms.items[code].name}</span>
+                <span className="mt-0.5 block text-sm text-slate-700">{c.pictograms.items[code].meaning}</span>
+              </span>
             </li>
           ))}
         </ul>
         <p className="mt-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200">{c.pictograms.noPictogram}</p>
-        <p className="mt-2 text-sm text-slate-600">{c.pictograms.environment}</p>
+        <p className="mt-2 flex items-center gap-3 text-sm text-slate-600">
+          <PictogramImage code="GHS09" label="" className="size-10" />
+          {c.pictograms.environment}
+        </p>
       </Section>
 
       <Section title={c.signalWords.heading}>

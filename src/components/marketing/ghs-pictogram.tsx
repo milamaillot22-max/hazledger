@@ -1,23 +1,5 @@
-import {
-  Fish,
-  Flame,
-  FlaskConical,
-  PersonStanding,
-  Skull,
-  TriangleAlert,
-} from "lucide-react";
-
 import type { GhsPictogram } from "@/features/sds/types";
 import { cn } from "@/lib/utils";
-
-const ICONS: Partial<Record<GhsPictogram, typeof Flame>> = {
-  GHS02: Flame,
-  GHS05: FlaskConical,
-  GHS06: Skull,
-  GHS07: TriangleAlert,
-  GHS08: PersonStanding,
-  GHS09: Fish,
-};
 
 export const GHS_LABELS: Record<GhsPictogram, string> = {
   GHS01: "Explosive",
@@ -31,23 +13,20 @@ export const GHS_LABELS: Record<GhsPictogram, string> = {
   GHS09: "Environmental hazard",
 };
 
-/** Compact GHS diamond (red border on white, per GHS convention). */
-export function GhsDiamond({
-  code,
-  className,
-}: {
-  code: GhsPictogram;
-  className?: string;
-}) {
-  const Icon = ICONS[code] ?? TriangleAlert;
+/**
+ * Official hazard pictograms, served from /public/pictograms (see the README
+ * there for their sources): the nine GHS pictograms, and the WHMIS
+ * biohazardous infectious materials pictogram (code BIOHAZARD).
+ */
+export function PictogramImage({ code, label, className }: { code: GhsPictogram | "BIOHAZARD"; label: string; className?: string }) {
   return (
-    <span
-      title={`${code} · ${GHS_LABELS[code]}`}
-      className={cn("relative inline-flex size-5 items-center justify-center", className)}
-    >
-      <span className="absolute inset-[2px] rotate-45 rounded-[2px] border-[1.5px] border-[#c8102e] bg-white" />
-      <Icon className="relative size-2.5 text-slate-900" strokeWidth={2.5} />
-      <span className="sr-only">{GHS_LABELS[code]}</span>
-    </span>
+    // Static SVGs: next/image adds nothing for them.
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={`/pictograms/${code}.svg`} alt={label} title={label} width={64} height={64} className={cn("inline-block size-5 shrink-0", className)} />
   );
+}
+
+/** A GHS pictogram (red diamond on white), labelled in English. */
+export function GhsDiamond({ code, className }: { code: GhsPictogram; className?: string }) {
+  return <PictogramImage code={code} label={GHS_LABELS[code] ?? code} className={className} />;
 }

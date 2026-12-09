@@ -3,7 +3,9 @@
 import { useState, useTransition } from "react";
 import { AlertTriangle, CheckCircle2, Loader2 } from "lucide-react";
 
+import { PictogramImage } from "@/components/marketing/ghs-pictogram";
 import { Button } from "@/components/ui/button";
+import type { GhsPictogram } from "@/features/sds/types";
 import { completeTraining } from "@/features/training/module-actions";
 import {
   contentLanguages,
@@ -102,13 +104,20 @@ export function TrainingFlow(p: Props) {
               </p>
             )}
           {p.pictograms.length > 0 && (
-            <p className="mt-1">
-              {t.pictograms}
-              {colon}{" "}
-              {p.pictograms
-                .map((g) => PICTOGRAM_NAMES[lang][g] ?? g)
-                .join(" · ")}
-            </p>
+            <div className="mt-2">
+              <p>
+                {t.pictograms}
+                {colon}
+              </p>
+              <ul className="mt-1.5 flex flex-wrap gap-x-4 gap-y-2">
+                {p.pictograms.map((g) => (
+                  <li key={g} className="flex items-center gap-2">
+                    {/^GHS0[1-9]$/.test(g) && <PictogramImage code={g as GhsPictogram} label="" className="size-10" />}
+                    {PICTOGRAM_NAMES[lang][g] ?? g}
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
         </div>
       )}
