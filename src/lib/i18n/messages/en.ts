@@ -718,6 +718,10 @@ export const en = {
     yearlyAfterTrial: (price: string, pct: number) => `Or yearly after the trial: ${price}/year — save ${pct}%`,
     yearly: (price: string, pct: number) => `Or yearly: ${price}/year — save ${pct}%`,
     askOwner: "Ask your clinic owner to start the plan.",
+    exportTitle: "Your data",
+    exportBody: (ca: boolean) =>
+      `Download everything in one ZIP file: your chemical list with archived products, the original SDS files, your staff, training log and inspection check answers${ca ? "" : ", and your sharps injury log"}. Available at any time, with or without a subscription.`,
+    exportCta: "Export all data",
     cancelNote: (days: number) =>
       `Cancel anytime from this page. If your subscription ends, your team's QR access stays on for ${days} more days, then pauses until you choose a plan. Your library is kept.`,
     freeTrial: "Free trial",

@@ -25,6 +25,7 @@ export const routes = {
   bloodbornePlan: "/dashboard/bloodborne/plan",
   inspectionDay: "/dashboard/readiness/inspection-day",
   billing: "/dashboard/billing",
+  dataExport: "/dashboard/export",
   teamAccess: "/dashboard/team-access",
   team: "/dashboard/team",
   teamAccessPrint: "/dashboard/team-access/print",

@@ -724,6 +724,10 @@ export const fr: Messages = {
     yearlyAfterTrial: (price: string, pct: number) => `Ou à l'année après l'essai : ${price} par année, ${pct} % d'économie`,
     yearly: (price: string, pct: number) => `Ou à l'année : ${price} par année, ${pct} % d'économie`,
     askOwner: "Demandez au propriétaire de la clinique de démarrer le forfait.",
+    exportTitle: "Vos données",
+    exportBody: (ca: boolean) =>
+      `Téléchargez tout dans un seul fichier ZIP : votre liste de produits, y compris les produits archivés, les fichiers originaux des FDS, votre personnel, votre registre de formation et vos réponses à la vérification d'inspection${ca ? "" : ", ainsi que votre registre des blessures par objets piquants ou tranchants"}. Disponible en tout temps, avec ou sans abonnement.`,
+    exportCta: "Exporter toutes les données",
     cancelNote: (days: number) =>
       `Annulable en tout temps à partir de cette page. Si votre abonnement prend fin, l'accès QR de votre équipe reste actif pendant ${days} jours, puis est mis en pause jusqu'à ce que vous choisissiez un forfait. Votre bibliothèque est conservée.`,
     freeTrial: "Essai gratuit",
