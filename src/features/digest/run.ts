@@ -8,7 +8,7 @@ import { RULES_REVIEWED_ON } from "@/features/readiness/rules";
 import { env, getServerEnv } from "@/lib/env";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-import { buildDigest, mondayOf } from "./build";
+import { buildDigest, digestLanguage, mondayOf, type DigestLanguage } from "./build";
 import { getDigestConfig } from "./mailer";
 import { unsubscribeQuery } from "./unsubscribe";
 
@@ -63,9 +63,9 @@ export async function runWeeklyDigest(now: Date = new Date()): Promise<DigestRun
     }
     const clinicId = row.clinic_id;
     const clinic = row.clinics as { name: string; country: string | null; state: string | null } | null;
-    // Québec clinics read the email in French (the interface default there); the rest of Canada and the US in English.
-    const language = clinic?.country === "CA" && clinic.state === "QC" ? "fr" : "en";
-    const clinicName = clinic?.name ?? (language === "fr" ? "Votre clinique" : "Your clinic");
+    // Clinic default: French in Québec (the interface default there), English elsewhere.
+    // Each Canadian recipient then gets the language they chose in the app (user_metadata.language).
+    const language = digestLanguage(clinic?.country ?? null, clinic?.state ?? null, null);
 
     // Claim the week first: a second run for the same week stops here.
     const claim = await admin.from("digest_sends").insert({ clinic_id: clinicId, week_of: weekOf, recipient_count: 0 });
@@ -78,6 +78,15 @@ export async function runWeeklyDigest(now: Date = new Date()): Promise<DigestRun
     try {
       const input = await loadReadinessInput(admin, clinicId, today, language);
       const readiness = evaluateReadiness(input);
+      // Next steps in the other language, loaded only when a recipient reads it.
+      const steps = new Map<DigestLanguage, string[]>([[language, nextActions(readiness).map((c) => c.rule.title)]]);
+      const stepsIn = async (lang: DigestLanguage) => {
+        if (!steps.has(lang)) {
+          const other = evaluateReadiness(await loadReadinessInput(admin, clinicId, today, lang));
+          steps.set(lang, nextActions(other).map((c) => c.rule.title));
+        }
+        return steps.get(lang)!;
+      };
 
       const [previous, confirmed, archived, training, staff, members, ordered] = await Promise.all([
         admin.from("readiness_snapshots").select("percent").eq("clinic_id", clinicId).lt("taken_on", today).order("taken_on", { ascending: false }).limit(1).maybeSingle(),
@@ -94,7 +103,8 @@ export async function runWeeklyDigest(now: Date = new Date()): Promise<DigestRun
         { onConflict: "clinic_id,taken_on" }
       );
 
-      const named = (rows: { product_name: string | null }[] | null) => (rows ?? []).map((r) => r.product_name?.trim() || (language === "fr" ? "Produit sans nom" : "Unnamed product"));
+      const named = (rows: { product_name: string | null }[] | null, lang: DigestLanguage) =>
+        (rows ?? []).map((r) => r.product_name?.trim() || (lang === "fr" ? "Produit sans nom" : "Unnamed product"));
       const base = env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
       let sentHere = 0;
 
@@ -102,18 +112,20 @@ export async function runWeeklyDigest(now: Date = new Date()): Promise<DigestRun
         const { data: u } = await admin.auth.admin.getUserById(m.user_id);
         const to = u?.user?.email;
         if (!to) continue;
+        const lang = digestLanguage(clinic?.country ?? null, clinic?.state ?? null, u.user?.user_metadata?.language);
+        const clinicName = clinic?.name ?? (lang === "fr" ? "Votre clinique" : "Your clinic");
         const query = unsubscribeQuery(config.signingSecret, clinicId, m.user_id);
         const digest = buildDigest({
           clinicName,
           program: input.dateStyle === "iso" ? "WHMIS" : "HazCom",
-          language,
+          language: lang,
           weekOf,
           score: readiness.score,
           previousPercent: previous.data?.percent ?? null,
-          nextSteps: nextActions(readiness).map((c) => c.rule.title),
+          nextSteps: await stepsIn(lang),
           activity: {
-            sdsConfirmed: named(confirmed.data),
-            sdsArchived: named(archived.data),
+            sdsConfirmed: named(confirmed.data, lang),
+            sdsArchived: named(archived.data, lang),
             trainingRecords: training.count ?? 0,
             staffAdded: staff.count ?? 0,
             orderLines: ordered.count ?? 0,
@@ -121,7 +133,7 @@ export async function runWeeklyDigest(now: Date = new Date()): Promise<DigestRun
           },
           appUrl: `${base}${routes.dashboard}`,
           readinessUrl: `${base}${routes.readiness}`,
-          unsubscribeUrl: `${base}/digest/unsubscribe?${query}${language === "fr" ? "&l=fr" : ""}`,
+          unsubscribeUrl: `${base}/digest/unsubscribe?${query}${lang === "fr" ? "&l=fr" : ""}`,
         });
         await config.transport.sendMail({
           from: config.from,

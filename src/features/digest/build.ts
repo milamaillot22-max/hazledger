@@ -35,6 +35,17 @@ export type DigestInput = {
 
 export type Digest = { subject: string; text: string; html: string };
 
+/**
+ * Language of one recipient's email. French exists for Canadian clinics only:
+ * the language the user chose in the app wins (user_metadata.language, kept in
+ * sync by the language switch), otherwise French in Québec, English elsewhere.
+ */
+export function digestLanguage(country: string | null, state: string | null, chosen: unknown): DigestLanguage {
+  if (country !== "CA") return "en";
+  if (chosen === "fr" || chosen === "en") return chosen;
+  return state === "QC" ? "fr" : "en";
+}
+
 const MAX_STEPS = 5;
 const MAX_NAMES = 6;
 
