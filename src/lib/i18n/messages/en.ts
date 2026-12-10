@@ -570,7 +570,8 @@ export const en = {
     title: "Inspection check",
     print: "Print / save as PDF",
     introCa: (region: string) => `Every point a ${region} inspector checks under WHMIS, with the article of law it comes from.`,
-    introUs: "Every point an OSHA inspector checks under the Hazard Communication Standard, with the paragraph it comes from.",
+    introUs:
+      "Every point an OSHA inspector checks under the Hazard Communication Standard, and the eyewash your corrosive products call for, each with the paragraph it comes from.",
     introEnd: "HazLedger verifies what your records show; you confirm what only you can see.",
     inspectionDay: "Inspection day",
     status: { met: "In order", action: "To fix", unanswered: "To confirm", not_applicable: "Not applicable" },
@@ -592,7 +593,7 @@ export const en = {
     allInOrder: (program: string) => `Every ${program} point is in order.`,
     nextSteps: "Next steps",
     more: (n: number) => `and ${n} more below`,
-    areas: { chemicals: "Chemical list", sds: "Safety data sheets", labels: "Labels", training: "Training", program: "Written program" },
+    areas: { chemicals: "Chemical list", sds: "Safety data sheets", labels: "Labels", training: "Training", emergency: "Emergency washing", program: "Written program" },
     programReview: "Program review",
     goodToKnow: "Good to know",
     checkedAgainst: "Rules checked against the text in force of",
@@ -601,7 +602,7 @@ export const en = {
     olderThan5: (n: number) => `${n} SDS${n === 1 ? "" : "s"} revised more than 5 years ago. `,
     archivedCount: (n: number) => `${n} archived product${n === 1 ? "" : "s"}. `,
     checkedUs: (date: string) =>
-      `Rules checked against the text of 29 CFR 1910.1200 on ${date}. Your answers are renewed every year. This check covers the Hazard Communication Standard.`,
+      `Rules checked against the text of 29 CFR 1910.1200 and 1910.151(c) on ${date}. Your answers are renewed every year. This check covers the Hazard Communication Standard and emergency eyewash for corrosive products.`,
     verified: "Verified by HazLedger",
     confirmedByYou: "Confirmed by you",
     yes: "Yes",

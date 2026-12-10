@@ -20,6 +20,7 @@
 import type { AhaText } from "@/components/marketing/aha-demo";
 import type { GalleryText } from "@/components/marketing/clinic-gallery";
 import type { WhmisProvince } from "@/features/readiness/whmis-rules";
+import type { RuleArea } from "@/features/readiness/rules";
 
 export type CanadaLocale = "en" | "fr";
 
@@ -123,7 +124,7 @@ export type CanadaText = {
     checkedOn: (date: string) => string;
     sources: string;
     otherProvinces: string;
-    areas: Record<"chemicals" | "sds" | "labels" | "training" | "program", string>;
+    areas: Record<RuleArea, string>;
     automatic: string;
     confirmed: string;
     automaticHint: string;
@@ -324,7 +325,7 @@ export const CANADA_TEXT: Record<CanadaLocale, CanadaText> = {
       checkedOn: (date) => `Requirements verified against the official text in force on ${date}.`,
       sources: "Official texts",
       otherProvinces: "Other provinces",
-      areas: { chemicals: "Product inventory", sds: "Safety data sheets", labels: "Labelling", training: "Training", program: "WHMIS program" },
+      areas: { chemicals: "Product inventory", sds: "Safety data sheets", labels: "Labelling", training: "Training", emergency: "Emergency washing", program: "WHMIS program" },
       automatic: "Automated check",
       confirmed: "Annual attestation",
       automaticHint: "based on your SDS library, labels and training records.",
@@ -587,7 +588,7 @@ export const CANADA_TEXT: Record<CanadaLocale, CanadaText> = {
       checkedOn: (date) => `Exigences vérifiées selon le texte officiel en vigueur le ${date}.`,
       sources: "Textes officiels",
       otherProvinces: "Autres provinces",
-      areas: { chemicals: "Inventaire des produits", sds: "Fiches de données de sécurité", labels: "Étiquetage", training: "Formation", program: "Programme SIMDUT" },
+      areas: { chemicals: "Inventaire des produits", sds: "Fiches de données de sécurité", labels: "Étiquetage", training: "Formation", emergency: "Lavage d'urgence", program: "Programme SIMDUT" },
       automatic: "Vérification automatique",
       confirmed: "Attestation annuelle",
       automaticHint: "établie à partir de votre bibliothèque de FDS, de vos étiquettes et de vos registres de formation.",

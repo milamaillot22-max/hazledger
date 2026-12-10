@@ -3,6 +3,8 @@
  * French (Canadian clinics). Pure data, used by evaluate.ts.
  */
 
+import type { HazardTrigger } from "./hazards.ts";
+
 export type DetailLanguage = "en" | "fr";
 
 const list = (names: string[], more: number, and: string) => names.join(", ") + (more > 0 ? ` ${and} ${more}` : "");
@@ -56,6 +58,16 @@ const en = {
   expired: (date: string) =>
     `Last confirmed on ${date}. Confirm it again: each answer is renewed every year and whenever the requirement changes.`,
   unanswered: "Answer this question to complete your check.",
+  noTriggerProduct: {
+    corrosive: "No confirmed SDS in your library lists a corrosive hazard (H314, H318). This check applies once one does.",
+    qc_severe:
+      "No confirmed SDS in your library lists a corrosive hazard (H314, H318) or a toxic hazard through the skin (H310, H311). This check applies once one does.",
+    qc_irritant: "No other confirmed SDS lists an eye or skin hazard (H312, H315, H319, H320). This check applies once one does.",
+    eye_skin: "No confirmed SDS in your library lists an eye or skin hazard. This check applies once one does.",
+  } as Record<HazardTrigger, string>,
+  triggerProducts: (names: string[], more: number) => `Products concerned: ${list(names, more, "and")}${more > 0 ? " more" : ""}.`,
+  triggerAdded: (names: string[], more: number) =>
+    `Added since your last answer: ${list(names, more, "and")}${more > 0 ? " more" : ""}. Confirm again that these products are covered.`,
 };
 
 export type DetailText = typeof en;
@@ -115,6 +127,17 @@ const fr: DetailText = {
   expired: (date) =>
     `Dernière confirmation le ${date}. Confirmez de nouveau : chaque réponse est renouvelée chaque année et chaque fois que l'exigence change.`,
   unanswered: "Répondez à cette question pour terminer votre vérification.",
+  noTriggerProduct: {
+    corrosive: "Aucune FDS confirmée de votre bibliothèque n'indique de danger corrosif (H314, H318). Cette vérification s'applique dès qu'une FDS en indique un.",
+    qc_severe:
+      "Aucune FDS confirmée de votre bibliothèque n'indique de danger corrosif (H314, H318) ni de toxicité par contact cutané (H310, H311). Cette vérification s'applique dès qu'une FDS en indique un.",
+    qc_irritant:
+      "Aucune autre FDS confirmée n'indique de danger pour les yeux ou la peau (H312, H315, H319, H320). Cette vérification s'applique dès qu'une FDS en indique un.",
+    eye_skin: "Aucune FDS confirmée de votre bibliothèque n'indique de danger pour les yeux ou la peau. Cette vérification s'applique dès qu'une FDS en indique un.",
+  },
+  triggerProducts: (names, more) => `Produits visés : ${names.join(", ")}${more > 0 ? ` et ${more} autre${s(more)}` : ""}.`,
+  triggerAdded: (names, more) =>
+    `Ajouté${names.length + more > 1 ? "s" : ""} depuis votre dernière réponse : ${names.join(", ")}${more > 0 ? ` et ${more} autre${s(more)}` : ""}. Confirmez de nouveau que ces produits sont couverts.`,
 };
 
 export const DETAILS: Record<DetailLanguage, DetailText> = { en, fr };

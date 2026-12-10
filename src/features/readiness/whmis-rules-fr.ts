@@ -168,6 +168,14 @@ export const WHMIS_RULES_FR: Record<WhmisProvince, Record<string, RuleTextFr>> =
         "Votre formation a-t-elle couvert : la lecture des étiquettes et des FDS, l'utilisation, le stockage, la manipulation et l'élimination sécuritaires de vos produits, et vos mesures d'urgence?",
       fix: NEXT_SESSION,
     },
+    bc_eyewash: {
+      title: "Installations de lavage d'urgence dans l'aire de travail",
+      requirement:
+        "Des installations de lavage d'urgence appropriées sont fournies dans l'aire de travail lorsque les yeux ou la peau d'un travailleur peuvent être exposés à des matières nocives ou corrosives, ou à des matières susceptibles de brûler ou d'irriter. L'équipement suit le risque : pour un produit corrosif, une douche oculaire à eau tempérée et à débit continu d'au moins 15 minutes, à 5 secondes de marche et à 6 m au plus; pour un irritant, une douche oculaire à eau tempérée et à débit continu ou, pour un irritant léger, un moyen efficace de rincer les yeux. L'eau est potable, ou une solution saline isotonique dans un appareil portatif.",
+      question:
+        "Pour chacun de ces produits, la douche oculaire qu'exige le risque est-elle installée dans l'aire de travail, avec de l'eau potable ou une solution saline?",
+      fix: "Évaluez le risque de chaque produit (tableau 5-2), installez la douche oculaire qu'exige le tableau 5-3 dans l'aire de travail, puis confirmez ici.",
+    },
     bc_program_review: {
       title: "Programme SIMDUT revu au moins une fois par année",
       requirement:
@@ -251,6 +259,21 @@ export const WHMIS_RULES_FR: Record<WhmisProvince, Record<string, RuleTextFr>> =
         "Votre formation a-t-elle couvert : les étiquettes et les FDS, les dangers de chaque produit, l'utilisation et l'élimination sécuritaires, la procédure d'urgence, et la manière d'accéder aux FDS et de les imprimer?",
       fix: NEXT_SESSION,
     },
+    qc_eyewash: {
+      title: "Douche oculaire ou douche de secours à portée immédiate",
+      requirement:
+        "Des douches oculaires ou des douches de secours sont mises à la disposition des travailleurs lorsqu'une matière corrosive ou une autre matière dangereuse est susceptible de causer rapidement des dommages graves ou irréversibles à la peau ou aux yeux, ou qu'une matière toxique est susceptible d'être rapidement absorbée par la peau ou les yeux. Elles sont clairement identifiées, d'accès facile, à la portée immédiate des travailleurs exposés et alimentées en eau tiède si elles ont été installées ou modifiées à compter du 2 août 2002.",
+      question:
+        "Pour chacun de ces produits, une douche oculaire ou une douche de secours est-elle clairement identifiée, d'accès facile et à la portée immédiate des travailleurs exposés?",
+      fix: "Installez une douche oculaire ou une douche de secours à la portée immédiate de chaque poste où ces produits sont utilisés, identifiez-la clairement, puis confirmez ici.",
+    },
+    qc_rinsing: {
+      title: "Équipement de rinçage des yeux et de lavage de la peau près du poste",
+      requirement:
+        "Lorsque des produits présentent d'autres dangers pour les yeux ou la peau, des équipements pour le rinçage des yeux ou le lavage de la peau, tels une douche portable, un rince-yeux ou toute autre pièce de robinetterie, sont mis à la disposition des travailleurs aux environs de leur poste, suivant la nature des dangers.",
+      question: "Un équipement pour rincer les yeux ou laver la peau se trouve-t-il aux environs du poste où ces produits sont utilisés?",
+      fix: "Mettez un rince-yeux ou un équipement de rinçage adéquat aux environs du poste où ces produits sont utilisés, puis confirmez ici.",
+    },
     qc_program_update: {
       title: "Programme de formation et d'information mis à jour chaque année",
       requirement:
@@ -284,6 +307,10 @@ export const WHMIS_SOURCES_FR: Record<WhmisProvince, { label: string; url: strin
     {
       label: "Règlement sur l'information concernant les produits dangereux, RLRQ, c. S-2.1, r. 8.1",
       url: "https://www.legisquebec.gouv.qc.ca/fr/document/cr/S-2.1,%20r.%208.1",
+    },
+    {
+      label: "Règlement sur la santé et la sécurité du travail, RLRQ, c. S-2.1, r. 13",
+      url: "https://www.legisquebec.gouv.qc.ca/fr/document/cr/S-2.1,%20r.%2013",
     },
   ],
 };

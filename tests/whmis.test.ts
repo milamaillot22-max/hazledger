@@ -30,7 +30,11 @@ const yes = (rule_id: string, answered_at = "2026-12-01T10:00:00Z") => ({ rule_i
 function ready(province: "ON" | "BC" | "QC"): ReadinessInput {
   const rules = WHMIS_RULES[province];
   return {
-    docs: [sds(), sds({ product_name: "Opti-Cide3" })],
+    docs: [
+      sds({ hazard_statements: [{ code: "H319", text: "Causes serious eye irritation." }] }),
+      sds({ product_name: "Opti-Cide3" }),
+      sds({ product_name: "Etch-Rite 38% phosphoric acid", pictograms: ["GHS05"], hazard_statements: [{ code: "H314", text: "Causes severe skin burns and eye damage." }] }),
+    ],
     teamAccess: { enabled: true, posterPrintedAt: "2026-11-15T09:00:00Z" },
     staff: [{ id: "a", left_on: null, full_name: "Ana" }],
     records: [{ staff_member_id: "a", topic: "initial", trained_on: "2026-11-20" }],

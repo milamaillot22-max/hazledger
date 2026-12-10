@@ -28,7 +28,9 @@ test("documents point to existing readiness rules and cover every rule", () => {
       covered.add(id);
     }
   }
-  assert.deepEqual([...ids].filter((id) => !covered.has(id)), []);
+  // Emergency washing is equipment the inspector sees in the work area, not a document.
+  const documented = RULES.filter((r) => r.area !== "emergency").map((r) => r.id);
+  assert.deepEqual(documented.filter((id) => !covered.has(id)), []);
 });
 
 test("never promises compliance or certification", () => {

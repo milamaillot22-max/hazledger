@@ -575,7 +575,8 @@ export const fr: Messages = {
     print: "Imprimer / enregistrer en PDF",
     introCa: (region: string) =>
       `Chaque point qu'un inspecteur vérifie en matière de SIMDUT (${region}), avec l'article de loi dont il découle.`,
-    introUs: "Chaque point qu'un inspecteur de l'OSHA vérifie selon la Hazard Communication Standard, avec le paragraphe dont il découle.",
+    introUs:
+      "Chaque point qu'un inspecteur de l'OSHA vérifie selon la Hazard Communication Standard, et la douche oculaire qu'exigent vos produits corrosifs, avec le paragraphe dont chacun découle.",
     introEnd: "HazLedger vérifie ce que montrent vos dossiers; vous confirmez ce qui ne peut être constaté que sur place.",
     inspectionDay: "Jour d'inspection",
     status: { met: "En règle", action: "À corriger", unanswered: "À confirmer", not_applicable: "Sans objet" },
@@ -597,7 +598,7 @@ export const fr: Messages = {
     allInOrder: (program: string) => `Chaque point ${program} est en règle.`,
     nextSteps: "Prochaines étapes",
     more: (n: number) => `et ${n} autre${n > 1 ? "s" : ""} ci-dessous`,
-    areas: { chemicals: "Liste des produits", sds: "Fiches de données de sécurité", labels: "Étiquettes", training: "Formation", program: "Programme écrit" },
+    areas: { chemicals: "Liste des produits", sds: "Fiches de données de sécurité", labels: "Étiquettes", training: "Formation", emergency: "Lavage d'urgence", program: "Programme écrit" },
     programReview: "Revue du programme",
     goodToKnow: "Bon à savoir",
     checkedAgainst: "Règles vérifiées par rapport au texte en vigueur de",
@@ -606,7 +607,7 @@ export const fr: Messages = {
     olderThan5: (n: number) => `${n} FDS ${n > 1 ? "révisées" : "révisée"} il y a plus de 5 ans. `,
     archivedCount: (n: number) => `${n} ${n > 1 ? "produits archivés" : "produit archivé"}. `,
     checkedUs: (date: string) =>
-      `Règles vérifiées par rapport au texte de 29 CFR 1910.1200 le ${date}. Vos réponses sont renouvelées chaque année. Cette vérification couvre la Hazard Communication Standard.`,
+      `Règles vérifiées par rapport au texte de 29 CFR 1910.1200 et 1910.151(c) le ${date}. Vos réponses sont renouvelées chaque année. Cette vérification couvre la Hazard Communication Standard et la douche oculaire pour les produits corrosifs.`,
     verified: "Vérifié par HazLedger",
     confirmedByYou: "Confirmé par vous",
     yes: "Oui",

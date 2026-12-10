@@ -6,6 +6,7 @@
 import type { OrdersSummary } from "../orders/match.ts";
 import { summarizeTraining, type StaffInput, type TrainingInput } from "../training/status.ts";
 import { DETAILS, type DetailLanguage } from "./details.ts";
+import { triggers } from "./hazards.ts";
 import { ANSWER_VALID_DAYS, RULES, type Rule } from "./rules.ts";
 
 const THREE_YEARS_DAYS = 3 * 365;
@@ -25,6 +26,12 @@ export type ReadinessDoc = {
   product_name: string | null;
   revision_date: string | null;
   archived_at: string | null;
+  /** When the SDS was confirmed into the library. */
+  reviewed_at?: string | null;
+  /** GHS pictogram codes read from the SDS (GHS01–GHS09). */
+  pictograms?: string[] | null;
+  /** Hazard statements read from the SDS: [{ code, text }]. */
+  hazard_statements?: unknown;
 };
 
 export type ReadinessInput = {
@@ -125,7 +132,7 @@ export function evaluateReadiness(input: ReadinessInput): Readiness {
         return { status: "met", detail: T.listed(confirmed.length) };
 
       case "full_sds_each_product":
-        if (library.length === 0) return { status: "action", detail: "No SDS on file yet. Scan the SDS of each product you use." };
+        if (library.length === 0) return { status: "action", detail: T.noSds };
         if (labelsOnly.length > 0)
           return { status: "action", detail: T.labelsOnly(labelsOnly.length) };
         return { status: "met", detail: T.fullSds(library.length) };
@@ -145,7 +152,7 @@ export function evaluateReadiness(input: ReadinessInput): Readiness {
       }
 
       case "sds_reviewed":
-        if (library.length === 0) return { status: "action", detail: "No SDS on file yet. Scan the SDS of each product you use." };
+        if (library.length === 0) return { status: "action", detail: T.noSds };
         if (awaiting.length > 0)
           return { status: "action", detail: T.awaiting(awaiting.length) };
         return { status: "met", detail: T.allConfirmed(confirmed.length) };
@@ -231,6 +238,25 @@ export function evaluateReadiness(input: ReadinessInput): Readiness {
   const checks: CheckResult[] = rules.map((rule: Rule) => {
     const { valid, expired } = validAnswer(rule, input.answers, today);
     if (rule.kind === "auto") return { rule, answer: valid, ...auto(rule) };
+
+    if (rule.appliesTo) {
+      // Applies only while a confirmed product carries the hazard; a product
+      // confirmed after the answer asks the question again.
+      const trigger = rule.appliesTo;
+      const hits = confirmed.filter((d) => triggers(d, trigger));
+      if (hits.length === 0) return { rule, answer: null, status: "not_applicable", detail: T.noTriggerProduct[trigger] };
+      const names = hits.map((d) => d.product_name?.trim() || T.unnamedProduct);
+      const products = T.triggerProducts(names.slice(0, 5), Math.max(0, names.length - 5));
+      const answeredOn = valid?.answered_at.slice(0, 10) ?? "";
+      const newer = hits.filter((d) => (d.reviewed_at ?? "").slice(0, 10) > answeredOn);
+      if (valid && newer.length > 0) {
+        const added = newer.map((d) => d.product_name?.trim() || T.unnamedProduct);
+        return { rule, answer: null, status: "unanswered", detail: T.triggerAdded(added.slice(0, 5), Math.max(0, added.length - 5)) };
+      }
+      if (valid?.answer === "yes") return { rule, answer: valid, status: "met", detail: `${T.confirmedOn(usDate(valid.answered_at))} ${products}` };
+      if (valid?.answer === "no") return { rule, answer: valid, status: "action", detail: `${rule.fix} ${products}` };
+      return { rule, answer: null, status: "unanswered", detail: `${products} ${expired ? T.expired(usDate(expired.answered_at)) : T.unanswered}` };
+    }
 
     if (valid?.answer === "yes") return { rule, answer: valid, status: "met", detail: T.confirmedOn(usDate(valid.answered_at)) };
     if (valid?.answer === "na") return { rule, answer: valid, status: "not_applicable", detail: T.naOn(usDate(valid.answered_at)) };
