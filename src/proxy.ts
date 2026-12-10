@@ -24,5 +24,6 @@ export const config = {
     "/onboarding/:path*",
     "/login",
     "/signup",
+    "/invite/:path*",
   ],
 };

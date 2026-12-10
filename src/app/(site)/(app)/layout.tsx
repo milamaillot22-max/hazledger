@@ -97,13 +97,13 @@ async function ClinicBadge() {
   const clinic = await getActiveClinic();
   if (!clinic) return null;
   return (
-    <div className="hidden min-w-0 items-center gap-2 sm:flex">
+    <Link href={routes.team} className="hidden min-w-0 items-center gap-2 rounded-md hover:opacity-80 sm:flex">
       <span className="truncate text-sm font-medium text-foreground">{clinic.name}</span>
       <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-semibold text-sky-700 ring-1 ring-sky-100">
         {clinic.state}
       </span>
       <span className="sr-only">{regionName(clinic.country, clinic.state)}</span>
-    </div>
+    </Link>
   );
 }
 

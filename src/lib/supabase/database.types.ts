@@ -328,6 +328,53 @@ export type Database = {
           },
         ]
       }
+      clinic_invitations: {
+        Row: {
+          accepted_at: string | null
+          accepted_by: string | null
+          clinic_id: string
+          created_at: string
+          email: string
+          expires_at: string
+          id: string
+          invited_by: string
+          role: string
+          token: string
+        }
+        Insert: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          clinic_id: string
+          created_at?: string
+          email: string
+          expires_at?: string
+          id?: string
+          invited_by: string
+          role?: string
+          token: string
+        }
+        Update: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          clinic_id?: string
+          created_at?: string
+          email?: string
+          expires_at?: string
+          id?: string
+          invited_by?: string
+          role?: string
+          token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "clinic_invitations_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: false
+            referencedRelation: "clinics"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       clinic_members: {
         Row: {
           clinic_id: string
@@ -1045,6 +1092,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_clinic_invitation: {
+        Args: { p_token: string }
+        Returns: string
+      }
+      remove_clinic_member: {
+        Args: { p_clinic_id: string; p_user_id: string }
+        Returns: undefined
+      }
       emergency_guides_pending: {
         Args: { p_limit: number }
         Returns: string[]

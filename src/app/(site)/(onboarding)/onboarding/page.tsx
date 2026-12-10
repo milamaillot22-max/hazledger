@@ -6,6 +6,8 @@ import { Check } from "lucide-react";
 import { routes } from "@/config/site";
 import { OnboardingForm } from "@/features/clinics/onboarding-form";
 import { CANADA_SIGNUP_OPEN } from "@/features/clinics/constants";
+import { openInvitationsFor } from "@/features/team/queries";
+import { teamMessages } from "@/features/team/messages";
 import { getActiveClinic, requireUser } from "@/lib/auth/dal";
 import { getMessages } from "@/lib/i18n/locale";
 import type { Messages } from "@/lib/i18n/messages";
@@ -18,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t.onboarding.metaTitle };
 }
 
-export default function OnboardingPage() {
+export default function OnboardingPage({ searchParams }: PageProps<"/onboarding">) {
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
       <Suspense fallback={<HeaderSkeleton />}>
@@ -27,7 +29,7 @@ export default function OnboardingPage() {
 
       <div className="mt-10 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-lg shadow-slate-200/50 sm:p-10">
         <Suspense fallback={<FormSkeleton />}>
-          <OnboardingGate />
+          <OnboardingGate searchParams={searchParams} />
         </Suspense>
       </div>
     </div>
@@ -93,13 +95,27 @@ function HeaderSkeleton() {
   );
 }
 
-async function OnboardingGate() {
-  await requireUser();
-  if (await getActiveClinic()) redirect(routes.dashboard);
+async function OnboardingGate({ searchParams }: { searchParams: PageProps<"/onboarding">["searchParams"] }) {
+  const [user, params] = await Promise.all([requireUser(), searchParams]);
+  // "Add a location" (team page) creates another clinic; otherwise one clinic is set up here.
+  const addingLocation = params.new === "1";
+  if (!addingLocation && (await getActiveClinic())) redirect(routes.dashboard);
   const { locale } = await getMessages();
+  // Invited by colleagues: offer to join their clinic before creating a new one.
+  const invitations = addingLocation ? [] : await openInvitationsFor(user.email);
+  const m = teamMessages(locale).accept;
   return (
     <div lang={locale}>
-      <OnboardingForm locale={locale} />
+      {invitations.map((i) => (
+        <div key={i.token} className="mb-8 rounded-2xl border border-sky-200 bg-brand-soft p-5">
+          <p className="font-semibold text-slate-900">{m.pendingOnOnboarding}</p>
+          <p className="mt-1 text-sm text-slate-700">{m.pendingOnOnboardingBody}</p>
+          <a href={`/invite/${i.token}`} className="mt-3 inline-block text-sm font-semibold text-primary underline underline-offset-2">
+            {m.open} · {i.clinic}
+          </a>
+        </div>
+      ))}
+      <OnboardingForm locale={locale} addingLocation={addingLocation} />
     </div>
   );
 }

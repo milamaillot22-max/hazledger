@@ -8,11 +8,12 @@ import { currencyForCountry } from "@/config/pricing";
 import { routes } from "@/config/site";
 import { TRIAL_DAYS, trialEligible } from "@/features/billing/entitlement";
 import { ensurePrice, getBillingState, saveCustomer } from "@/features/billing/server";
-import { requireClinic } from "@/lib/auth/dal";
+import { listMyClinics, requireClinic } from "@/lib/auth/dal";
 import { getUiLocale } from "@/lib/i18n/locale";
 import { getServerEnv } from "@/lib/env";
 import { getStripe } from "@/lib/stripe";
 import { hasAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
 
 const BILLING_ROLES = new Set(["owner", "admin"]);
 
@@ -75,7 +76,8 @@ export async function startCheckout(formData: FormData) {
     await stripe.customers.update(customerId, { preferred_locales: preferredLocales });
   }
 
-  const withTrial = trialEligible(state.row);
+  // One free trial per account: an added location starts paid.
+  const withTrial = trialEligible(state.row) && !(await otherLocationHadPlan(clinic.id));
 
   const price = await ensurePrice(stripe, plan, billing, currencyForCountry(clinic.country));
   const base = await origin();
@@ -131,4 +133,13 @@ export async function openBillingPortal() {
     return_url: `${await origin()}${routes.billing}`,
   });
   redirect(portal.url);
+}
+
+/** Another clinic of this user already had a trial or a subscription. */
+async function otherLocationHadPlan(clinicId: string) {
+  const others = (await listMyClinics()).filter((c) => c.id !== clinicId && c.role === "owner").map((c) => c.id);
+  if (others.length === 0) return false;
+  const supabase = await createClient();
+  const { data } = await supabase.from("clinic_billing").select("trial_used, status").in("clinic_id", others);
+  return (data ?? []).some((b) => b.trial_used || b.status);
 }
