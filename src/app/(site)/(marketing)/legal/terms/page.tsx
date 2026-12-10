@@ -79,7 +79,9 @@ const SECTIONS: LegalSection[] = [
     title: "Your data",
     body: [
       "You own the documents and records you add. We process them only to provide the service, as described in our Privacy Policy. You can export or ask us to delete your data at any time by emailing us.",
-      "Personal information your clinic entrusts to us, including its workers' information, is processed on the clinic's behalf, solely to provide the service. We protect it with appropriate security measures, notify you without delay of any confidentiality incident affecting it, and destroy it within 30 days after your clinic's account is closed, except records the law requires us to keep. For clinics in Québec, this section is the written contract required by section 18.3 of the Act respecting the protection of personal information in the private sector.",
+      "Personal information your clinic entrusts to us, including its workers' information, is processed on the clinic's behalf, solely to provide the service. We protect it with appropriate security measures; notify your clinic's person in charge of the protection of personal information without delay of any breach or attempted breach of these confidentiality obligations, including any confidentiality incident; allow you to verify that confidentiality, including by providing on request the information and documents that demonstrate it; and destroy it within 30 days after your clinic's account is closed, except records the law requires us to keep.",
+      "To provide the service, we rely on the service providers named in our privacy policy, some of which are located outside your province or country. Each is bound by a written agreement that limits use of the information to providing the service, requires security measures and provides for notice of any breach. For clinics in Québec, these communications follow the protective measures set out in our privacy impact assessment, a summary of which we provide on request. We update the list of these providers in our privacy policy before any change.",
+      "For clinics in Québec, this section is the written contract required by section 18.3 and the written agreement required by section 17 of the Act respecting the protection of personal information in the private sector.",
     ],
   },
   {
@@ -139,7 +141,7 @@ export default function TermsPage() {
   return (
     <LegalPage
       title="Terms of Service"
-      updated="December 9, 2026"
+      updated="December 10, 2026"
       intro={`These terms are an agreement between you (the clinic and its users) and ${siteConfig.name}. By starting a trial or subscribing, you agree to them.`}
       sections={SECTIONS}
       translation={{ href: routes.termsFr, label: "Version française", lang: "fr-CA" }}

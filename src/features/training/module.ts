@@ -147,6 +147,8 @@ export const UI_TEXT: Record<Language, Record<string, string>> = {
     failed: "Something went wrong. Please try again.",
     signalWord: "Signal word",
     pictograms: "Pictograms",
+    privacyNotice: "Your answers and signature go to {clinic}, which keeps them in its training records. HazLedger hosts them on its behalf, including in the United States.",
+    privacyLink: "Privacy policy",
   },
   es: {
     intro: "Lea esta breve capacitación, responda 3 preguntas y firme. Toma unos 3 minutos.",
@@ -168,6 +170,8 @@ export const UI_TEXT: Record<Language, Record<string, string>> = {
     failed: "Ocurrió un error. Inténtelo de nuevo.",
     signalWord: "Palabra de advertencia",
     pictograms: "Pictogramas",
+    privacyNotice: "Sus respuestas y su firma se envían a {clinic}, que las conserva en su registro de capacitación. HazLedger las aloja por su cuenta, incluso en los Estados Unidos.",
+    privacyLink: "Política de privacidad",
   },
   fr: {
     intro: "Lisez cette courte formation, répondez à 3 questions, puis signez. Comptez environ 3 minutes.",
@@ -189,6 +193,8 @@ export const UI_TEXT: Record<Language, Record<string, string>> = {
     failed: "Une erreur est survenue. Veuillez réessayer.",
     signalWord: "Mention d'avertissement",
     pictograms: "Pictogrammes",
+    privacyNotice: "Vos réponses et votre signature sont transmises à {clinic}, qui les conserve dans son registre de formation. HazLedger les héberge pour son compte, notamment aux États-Unis.",
+    privacyLink: "Politique de confidentialité",
   },
 };
 
