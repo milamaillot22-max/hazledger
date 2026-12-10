@@ -100,8 +100,8 @@ export async function startCheckout(formData: FormData) {
       submit: {
         message: fr
           ? withTrial
-            ? `Gratuit pendant ${TRIAL_DAYS} jours, puis facturé automatiquement, sauf si vous annulez avant la fin de l'essai (Facturation → Gérer l'abonnement). En commençant votre essai, vous acceptez les conditions d'utilisation de HazLedger (${base}${routes.terms}).`
-            : `Facturé automatiquement à chaque période jusqu'à ce que vous annuliez (Facturation → Gérer l'abonnement). En vous abonnant, vous acceptez les conditions d'utilisation de HazLedger (${base}${routes.terms}).`
+            ? `Gratuit pendant ${TRIAL_DAYS} jours, puis facturé automatiquement, sauf si vous annulez avant la fin de l'essai (Facturation → Gérer l'abonnement). En commençant votre essai, vous acceptez les conditions d'utilisation de HazLedger (${base}${routes.termsFr}).`
+            : `Facturé automatiquement à chaque période jusqu'à ce que vous annuliez (Facturation → Gérer l'abonnement). En vous abonnant, vous acceptez les conditions d'utilisation de HazLedger (${base}${routes.termsFr}).`
           : withTrial
           ? `Free for ${TRIAL_DAYS} days, then billed automatically unless you cancel before the trial ends (Billing → Manage subscription). By starting your trial you agree to the HazLedger Terms of Service (${base}${routes.terms}).`
           : `Billed automatically each period until you cancel (Billing → Manage subscription). By subscribing you agree to the HazLedger Terms of Service (${base}${routes.terms}).`,

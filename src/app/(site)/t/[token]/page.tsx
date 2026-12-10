@@ -4,11 +4,11 @@ import { Suspense } from "react";
 import { GraduationCap } from "lucide-react";
 
 import { LogoMark } from "@/components/brand/logo";
-import { siteConfig } from "@/config/site";
+import { routes, siteConfig } from "@/config/site";
 import { pickStaffLanguage } from "@/features/team-access/staff-text";
 import { TrainingFlow } from "@/features/training/components/training-flow";
 import { WhmisCourseFlow } from "@/features/training/components/whmis-course-flow";
-import { contentLanguages, UI_TEXT } from "@/features/training/module";
+import { contentLanguages, UI_TEXT, type Language } from "@/features/training/module";
 import { getPublicTraining } from "@/features/training/module-queries";
 
 export const metadata: Metadata = {
@@ -30,12 +30,27 @@ export default function PublicTrainingPage({ params }: PageProps<"/t/[token]">) 
   );
 }
 
-function Footer({ cite }: { cite?: string }) {
+function Footer({ cite, notice }: { cite?: string; notice?: { language: Language; clinicName: string } }) {
+  const text = notice && UI_TEXT[notice.language];
   return (
-    <footer className="mt-12 flex items-center justify-center gap-1.5 text-xs text-slate-400">
-      <LogoMark className="size-4" />
-      {siteConfig.name}
-      {cite && ` · ${cite}`}
+    <footer className="mt-12 text-xs text-slate-400">
+      {notice && text && (
+        // Notice at collection (Québec private sector Act, s. 8): who receives the worker's answers and where they are hosted.
+        <p lang={notice.language} className="mx-auto mb-4 max-w-md text-center leading-relaxed">
+          {text.privacyNotice.replace("{clinic}", notice.clinicName)}{" "}
+          <a
+            href={notice.language === "fr" ? routes.privacyFr : routes.privacy}
+            className="underline underline-offset-2 hover:text-slate-600"
+          >
+            {text.privacyLink}
+          </a>
+        </p>
+      )}
+      <p className="flex items-center justify-center gap-1.5">
+        <LogoMark className="size-4" />
+        {siteConfig.name}
+        {cite && ` · ${cite}`}
+      </p>
     </footer>
   );
 }
@@ -74,7 +89,7 @@ async function Training({ params }: { params: PageProps<"/t/[token]">["params"] 
           practiceNotes={training.practiceNotes}
           province={training.province}
         />
-        <Footer cite={training.cite} />
+        <Footer cite={training.cite} notice={{ language: initialLanguage, clinicName: training.clinicName }} />
       </>
     );
   }
@@ -92,7 +107,7 @@ async function Training({ params }: { params: PageProps<"/t/[token]">["params"] 
         signalWord={training.signalWord}
         pictograms={training.pictograms}
       />
-      <Footer cite={training.cite} />
+      <Footer cite={training.cite} notice={{ language: initialLanguage, clinicName: training.clinicName }} />
     </>
   );
 }

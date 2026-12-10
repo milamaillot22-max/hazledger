@@ -22,7 +22,7 @@ const operatorFr = siteConfig.legalEntity
 const amount = (n: number) => n.toLocaleString("fr-CA").replace(/\s/g, " ");
 
 export const LEGAL_UPDATED_FR = "10 décembre 2026";
-export const TERMS_UPDATED_FR = "9 décembre 2026";
+export const TERMS_UPDATED_FR = "10 décembre 2026";
 
 export const LEGAL_LABELS_FR = {
   eyebrow: "Renseignements juridiques",
@@ -97,7 +97,9 @@ export const TERMS_FR = {
       title: "Vos données",
       body: [
         "Les documents et les registres que vous ajoutez vous appartiennent. Nous les traitons uniquement pour fournir le service, comme le décrit notre politique de confidentialité. Vous pouvez en tout temps exporter vos données ou en demander la suppression en nous écrivant.",
-        "Les renseignements personnels que votre clinique nous confie, notamment ceux de ses travailleurs, nous sont communiqués à titre de mandataire, pour l'exécution du service. Nous nous engageons à les utiliser uniquement à cette fin, à prendre les mesures de sécurité propres à en assurer la confidentialité, à vous aviser sans délai de tout incident de confidentialité les concernant et à les détruire dans les 30 jours suivant la fermeture du compte de votre clinique, à l'exception des documents que la loi nous oblige à conserver. Le présent article constitue le contrat écrit prévu à l'article 18.3 de la Loi sur la protection des renseignements personnels dans le secteur privé.",
+        "Les renseignements personnels que votre clinique nous confie, notamment ceux de ses travailleurs, nous sont communiqués à titre de mandataire, pour l'exécution du service. Nous nous engageons à les utiliser uniquement à cette fin ; à prendre les mesures de sécurité propres à en assurer la confidentialité ; à aviser sans délai la personne responsable de la protection des renseignements personnels de votre clinique de toute violation ou tentative de violation de ces obligations de confidentialité, y compris de tout incident de confidentialité ; à vous permettre d'effectuer toute vérification relative à cette confidentialité, notamment en vous remettant sur demande les renseignements et les documents qui la démontrent ; et à les détruire dans les 30 jours suivant la fermeture du compte de votre clinique, à l'exception des documents que la loi nous oblige à conserver.",
+        "Pour exécuter le service, nous faisons appel aux fournisseurs nommés dans notre politique de confidentialité, dont certains sont situés à l'extérieur du Québec. Chacun est lié par une entente écrite qui limite l'usage des renseignements à l'exécution du service, impose des mesures de sécurité et prévoit l'avis de toute violation. Ces communications s'effectuent selon les mesures de protection retenues dans notre évaluation des facteurs relatifs à la vie privée, dont nous vous remettons un résumé sur demande. Nous mettons à jour la liste de ces fournisseurs dans notre politique de confidentialité avant tout changement.",
+        "Le présent article constitue le contrat écrit prévu à l'article 18.3 et l'entente écrite prévue à l'article 17 de la Loi sur la protection des renseignements personnels dans le secteur privé.",
       ],
     },
     {
