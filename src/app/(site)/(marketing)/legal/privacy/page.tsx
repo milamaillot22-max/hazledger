@@ -29,18 +29,20 @@ const SECTIONS: LegalSection[] = [
         "Clinic data: clinic name, country, state or province, practice type and team roles.",
         "Training records: names of trained workers, modules completed, dates and signatures.",
         "Documents you upload: SDS PDFs, label photos and the records extracted from them.",
+        "Supply orders: supplier invoices and order confirmations you upload or forward to your clinic's order inbox. They can include the name of the staff member who placed the order.",
+        "US clinics only, if you use the bloodborne pathogens module: each employee's hepatitis B vaccination status and dates, which OSHA 29 CFR 1910.1030 requires you to keep. Only owners and admins can see it. The module is not available to clinics outside the United States.",
         "Billing data: plan, billing status and your billing name and address. Card details are collected and stored by Stripe, never by us.",
         "Technical data: basic logs needed to run and secure the service (for example IP address and request times).",
       ],
       "We collect this information directly from you, through the service's forms and the documents you upload, or automatically, through the service's technical logs.",
-      "We do not want patient information or other protected health information; please don't upload it.",
+      "Keep patient information and other health information out of the service: apart from the hepatitis B vaccination status described above, it is not designed to hold them.",
     ],
   },
   {
     title: "How we use it",
     body: [
       [
-        "To provide the service: store your SDS library, extract SDS content, and serve your team's QR view.",
+        "To provide the service: store your SDS library, extract the content of your SDS and supplier invoices, keep your training records, send your weekly summary, and serve your team's QR view.",
         "To bill your subscription and send account and billing emails.",
         "To keep the service secure, prevent abuse and fix problems.",
       ],
@@ -55,9 +57,9 @@ const SECTIONS: LegalSection[] = [
         "Supabase — database, file storage and sign-in (hosted in the United States, us-east-1).",
         "Vercel — website and application hosting, and anonymous, cookie-free visit statistics (Vercel Web Analytics).",
         "Stripe — payments, invoices and tax calculation.",
-        "Anthropic — AI extraction of the SDS documents you choose to scan.",
+        "Anthropic — AI extraction of the SDS and supplier invoices you choose to process.",
         "Google — optional sign-in with Google.",
-        "Infomaniak (Switzerland) — sending account emails such as sign-in links.",
+        "Infomaniak (Switzerland) — account emails such as sign-in links, the weekly summary, and the mailbox that receives the orders forwarded to your order inbox.",
       ],
     ],
   },
@@ -110,7 +112,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy Policy"
-      updated="December 9, 2026"
+      updated="December 10, 2026"
       intro={`This policy explains how ${siteConfig.name} handles information when you use our website and service.`}
       sections={SECTIONS}
       translation={{ href: routes.privacyFr, label: "Version française", lang: "fr-CA" }}
