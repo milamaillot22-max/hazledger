@@ -436,6 +436,7 @@ export const en = {
       givenByPlaceholder: "Practice manager",
       covered: "Covered",
       coveredPlaceholder: "Labels, SDS access via QR, new etchant",
+      coveredHint: "Describe what the session covered. Leave out health information and reasons for absence.",
       record: "Record training",
     },
     errors: {
