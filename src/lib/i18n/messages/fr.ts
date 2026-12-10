@@ -51,7 +51,7 @@ export const fr: Messages = {
     setupTitle: "Soyez prêt pour une inspection",
     stepsDone: (done, total) => `${done} étape${done === 1 ? "" : "s"} sur ${total} terminée${done === 1 ? "" : "s"}`,
     steps: {
-      clinic: { title: "Créer votre clinique", body: "C'est fait : vous en êtes le propriétaire." },
+      clinic: { title: "Créer votre clinique", body: "C'est fait : vous en êtes propriétaire." },
       poster: { title: "Imprimer l'affiche QR de l'équipe", body: "Le personnel la lit pour accéder aux FDS et aux mesures d'urgence." },
       scan: { title: "Numériser votre première FDS", body: "Une photo de l'étiquette ou le PDF." },
       confirm: { title: "La confirmer pour votre équipe", body: "Les FDS vérifiées deviennent accessibles par l'affiche." },
@@ -111,7 +111,7 @@ export const fr: Messages = {
     reviewFields: "Vérifier les champs extraits",
     confirmedOn: (date) => `Confirmée le ${date}`,
     compare: "Comparez avec le document à gauche, corrigez ce qui ne correspond pas, puis confirmez.",
-    readOnly: "Seuls les propriétaires et les administrateurs peuvent modifier cette fiche.",
+    readOnly: "Seules les personnes propriétaires ou administratrices de la clinique peuvent modifier cette fiche.",
     archivedTitle: "Fiche archivée · non visible par votre équipe",
     archivedOn: "Archivée le",
     lastUsed: "Dernière utilisation",
@@ -196,7 +196,7 @@ export const fr: Messages = {
       { title: "Les photos fonctionnent aussi", body: "Posez la page à plat sous un bon éclairage, avec tous les bords et tout le texte dans le cadre." },
       { title: "Vous n'avez que le contenant?", body: "Photographiez l'étiquette. Nous saisissons les dangers et vous rappelons d'obtenir la FDS complète." },
     ],
-    editorsOnly: "Seuls les propriétaires et administrateurs de la clinique peuvent ajouter des FDS. Demandez l'accès à votre gestionnaire.",
+    editorsOnly: "Seules les personnes propriétaires ou administratrices de la clinique peuvent ajouter des FDS. Demandez l'accès à votre gestionnaire.",
     paused: "Les nouvelles numérisations sont en pause",
     seePlans: "Voir les forfaits",
     steps: ["Téléversement sécurisé", "Lecture du document", "Extraction des dangers et des 16 rubriques", "Validation des numéros CAS et des dates"],
@@ -216,7 +216,7 @@ export const fr: Messages = {
     privacy: "Stocké de façon privée pour votre clinique · chiffré en transit et au repos",
   },
   sdsErrors: {
-    editorsOnly: "Seuls les propriétaires et administrateurs de la clinique peuvent modifier la bibliothèque de FDS.",
+    editorsOnly: "Seules les personnes propriétaires ou administratrices de la clinique peuvent modifier la bibliothèque de FDS.",
     cantScan: "Ce fichier ne peut pas être numérisé. Utilisez un PDF, JPEG, PNG ou WebP de moins de 20 Mo.",
     badLocation: "Emplacement de téléversement invalide.",
     cantCreate: "Nous n'avons pas pu créer la fiche. Veuillez réessayer.",
@@ -267,7 +267,7 @@ export const fr: Messages = {
     back: "Bibliothèque de FDS",
     title: "Plan des locaux",
     introUs:
-      "Indiquez les produits utilisés ou entreposés dans chaque local. Chaque local a sa propre affiche QR qui s'ouvre sur ses produits, et l'assistant d'urgence les affiche en premier. Les FDS sont facilement accessibles aux employés dans leurs aires de travail, 29 CFR 1910.1200(g)(8); la liste des produits chimiques peut être tenue par aire de travail, (e)(1)(i).",
+      "Indiquez les produits utilisés ou entreposés dans chaque local. Chaque local a sa propre affiche QR qui s'ouvre sur ses produits, et l'assistant d'urgence les affiche en premier. Les FDS sont facilement accessibles au personnel dans ses aires de travail, 29 CFR 1910.1200(g)(8); la liste des produits chimiques peut être tenue par aire de travail, (e)(1)(i).",
     introCa:
       "Indiquez les produits utilisés ou entreposés dans chaque local. Chaque local a sa propre affiche QR qui s'ouvre sur ses produits, et l'assistant d'urgence les affiche en premier : les travailleurs trouvent la bonne FDS là où ils travaillent.",
     rooms: "Locaux",
@@ -293,7 +293,7 @@ export const fr: Messages = {
       medical: ["Salle d'examen 1", "Salle d'examen 2", "Salle d'intervention", "Laboratoire", "Stérilisation", "Entreposage"],
     },
     errors: {
-      editorsOnly: "Seuls les propriétaires et administrateurs de la clinique peuvent modifier le plan des locaux.",
+      editorsOnly: "Seules les personnes propriétaires ou administratrices de la clinique peuvent modifier le plan des locaux.",
       nameTooShort: "Entrez un nom de local (2 caractères ou plus).",
       exists: "Ce local existe déjà.",
       cantAdd: "Nous n'avons pas pu ajouter ce local.",
@@ -329,9 +329,9 @@ export const fr: Messages = {
     cites: {
       US: {
         badge: "Hazard Communication · 29 CFR 1910.1200",
-        training: "Formation des employés · 1910.1200(h)",
+        training: "Formation du personnel · 1910.1200(h)",
         access:
-          "Les FDS sont accessibles en version électronique à tous les employés, à chaque quart de travail, par le code QR de l'équipe affiché dans chaque aire de travail, sans connexion (29 CFR 1910.1200(g)(8)).",
+          "Les FDS sont accessibles en version électronique à tout le personnel, à chaque quart de travail, par le code QR de l'équipe affiché dans chaque aire de travail, sans connexion (29 CFR 1910.1200(g)(8)).",
       },
       ON: {
         badge: "SIMDUT · Ontario · LSST (Ont.) art. 37 à 42, Règl. 860",
@@ -378,7 +378,7 @@ export const fr: Messages = {
     noneArchived: "Aucun produit archivé.",
     archivedUs: (n: number) => `${n} ${n > 1 ? "produits archivés sont conservés" : "produit archivé est conservé"} au dossier pendant 30 ans, avec les dates d'utilisation.`,
     archivedCa: (n: number) => `${n} ${n > 1 ? "produits archivés sont conservés" : "produit archivé est conservé"} au dossier avec les dates d'utilisation.`,
-    accessUs: "Accès des employés :",
+    accessUs: "Accès du personnel :",
     accessCa: "Accès des travailleurs :",
     source: (app: string) => `Index produit à partir des fiches de FDS conservées dans ${app}, vérifiées et confirmées par la clinique.`,
     reviewedBy: "Vérifié par :",
@@ -467,7 +467,7 @@ export const fr: Messages = {
       record: "Inscrire la formation",
     },
     errors: {
-      editorsOnly: "Seuls les propriétaires et administrateurs de la clinique peuvent modifier les dossiers de formation.",
+      editorsOnly: "Seules les personnes propriétaires ou administratrices de la clinique peuvent modifier les dossiers de formation.",
       fullName: "Entrez le nom complet de la personne.",
       cantAdd: "Nous n'avons pas pu ajouter cette personne. Veuillez réessayer.",
       added: (name: string) => `${name} fait maintenant partie du personnel.`,
@@ -487,8 +487,8 @@ export const fr: Messages = {
     back: "Formation",
     title: "Microformations",
     introUs:
-      "Une formation de 3 minutes par produit, rédigée à partir de sa FDS confirmée, en anglais et en espagnol. Vous la lisez et l'approuvez une fois; chaque employé la suit sur un téléphone avec 3 questions et une signature, et elle est inscrite dans votre registre comme formation sur un nouveau danger.",
-    languageNoteUs: "formation dans une langue que les employés comprennent :",
+      "Une formation de 3 minutes par produit, rédigée à partir de sa FDS confirmée, en anglais et en espagnol. Vous la lisez et l'approuvez une fois; chaque membre du personnel la suit sur un téléphone avec 3 questions et une signature, et elle est inscrite dans votre registre comme formation sur un nouveau danger.",
+    languageNoteUs: "formation dans une langue que le personnel comprend :",
     introCa:
       "Une formation SIMDUT de 3 minutes par produit, rédigée à partir de sa FDS confirmée, en français et en anglais. Vous la lisez et l'approuvez une fois; chaque travailleur la suit sur un téléphone avec 3 questions et une signature, et elle est inscrite dans votre registre comme formation sur un nouveau produit.",
     confirmFirst: "Confirmez d'abord des FDS dans votre bibliothèque : chaque produit confirmé obtient sa formation ici.",
@@ -510,7 +510,7 @@ export const fr: Messages = {
     approve: "Approuver",
     approveBodyStart:
       "Vérifiez que les deux versions correspondent à la FDS et à votre clinique. Ajoutez vos propres procédures ci-dessous (où le produit est utilisé, qui aviser, où se trouve la douche oculaire) : ",
-    approveBodyUs: "elles font partie de ce que les employés doivent apprendre selon 29 CFR 1910.1200(h)(3)(iii).",
+    approveBodyUs: "elles font partie de ce que le personnel doit apprendre selon 29 CFR 1910.1200(h)(3)(iii).",
     approveBodyCaStart: "les procédures propres au lieu de travail font partie de la formation exigée par votre province (",
     approveBodyCaEnd: ").",
     writeInFrench:
@@ -518,7 +518,7 @@ export const fr: Messages = {
     assignEmployees: "Assigner aux travailleurs",
     assignBody: "Chaque personne reçoit un lien privé. Le terminer inscrit une formation sur un nouveau produit dans votre registre.",
     linksSent: "Liens envoyés",
-    formerEmployee: "Ancien travailleur",
+    formerEmployee: "Ancien membre du personnel",
     completed: (date: string, language: string, correct: number, total: number) =>
       `Terminée le ${date} (${language}, questionnaire ${correct}/${total})`,
     openUntil: (date: string) => `Ouvert jusqu'au ${date}`,
@@ -537,7 +537,7 @@ export const fr: Messages = {
         "Où les produits sont entreposés, comment les éliminer, qui aviser après un déversement ou une exposition, où se trouvent la douche oculaire et la trousse de premiers soins.",
       assign: "Assigner aux travailleurs",
       assignBody: "Chaque personne reçoit un lien privé. Les travailleurs sans formation SIMDUT initiale au dossier sont présélectionnés.",
-      formerWorker: "Ancien travailleur",
+      formerWorker: "Ancien membre du personnel",
     },
     controls: {
       openCourse: "Ouvrir le cours pour ma clinique",
@@ -554,7 +554,7 @@ export const fr: Messages = {
       withdraw: "Retirer",
     },
     errors: {
-      editorsOnly: "Seuls les propriétaires et administrateurs de la clinique peuvent gérer les formations.",
+      editorsOnly: "Seules les personnes propriétaires ou administratrices de la clinique peuvent gérer les formations.",
       invalid: "Requête invalide.",
       confirmSds: "Confirmez d'abord cette FDS dans votre bibliothèque : les formations sont rédigées à partir de FDS confirmées seulement.",
       cantSave: "Nous n'avons pas pu enregistrer cette formation. Veuillez réessayer.",
@@ -563,9 +563,9 @@ export const fr: Messages = {
       cantOpen: "Nous n'avons pas pu ouvrir le cours. Veuillez réessayer.",
       notesTooLong: "Les notes de la clinique sont limitées à 1 000 caractères.",
       cantApprove: "Nous n'avons pas pu approuver cette formation. Veuillez réessayer.",
-      chooseEmployee: "Choisissez au moins un travailleur.",
+      chooseEmployee: "Choisissez au moins une personne.",
       approveFirst: "Approuvez cette formation avant de l'assigner.",
-      chooseCurrent: "Choisissez au moins un travailleur actuel.",
+      chooseCurrent: "Choisissez au moins une personne actuellement en poste.",
       cantCreateLinks: "Nous n'avons pas pu créer les liens. Veuillez réessayer.",
       cantWithdraw: "Nous n'avons pas pu retirer ce lien.",
     },
@@ -625,7 +625,7 @@ export const fr: Messages = {
     noNewHazard: "Aucun nouveau danger : confirmer",
     supplierConfirmed: "Confirmation écrite du fournisseur : confirmer",
     errors: {
-      editorsOnly: "Seuls les propriétaires et administrateurs de la clinique peuvent répondre à la vérification d'inspection.",
+      editorsOnly: "Seules les personnes propriétaires ou administratrices de la clinique peuvent répondre à la vérification d'inspection.",
       choose: "Choisissez une réponse.",
       cantAnswer: "On ne peut pas répondre à ce point.",
       appliesToAll: "Cette exigence s'applique à toutes les cliniques.",
@@ -697,7 +697,7 @@ export const fr: Messages = {
     title: "Facturation",
     intro: "Votre forfait, votre utilisation et vos factures. Les paiements sont traités de façon sécurisée par Stripe.",
     errors: {
-      forbidden: "Seul le propriétaire ou un administrateur de la clinique peut gérer la facturation.",
+      forbidden: "Seules les personnes propriétaires ou administratrices de la clinique peuvent gérer la facturation.",
       invalid_plan: "Ce forfait n'est pas offert. Veuillez réessayer.",
       not_configured: "Les paiements en ligne ne sont pas encore activés. Écrivez-nous et nous configurerons votre forfait.",
       no_customer: "Il n'y a pas encore d'abonnement à gérer. Choisissez un forfait ci-dessous.",
@@ -723,7 +723,7 @@ export const fr: Messages = {
     restartCta: (price: string) => `Réactiver : ${price} par mois`,
     yearlyAfterTrial: (price: string, pct: number) => `Ou à l'année après l'essai : ${price} par année, ${pct} % d'économie`,
     yearly: (price: string, pct: number) => `Ou à l'année : ${price} par année, ${pct} % d'économie`,
-    askOwner: "Demandez au propriétaire de la clinique de démarrer le forfait.",
+    askOwner: "Demandez à la personne propriétaire de la clinique de démarrer le forfait.",
     exportTitle: "Vos données",
     exportBody: (ca: boolean) =>
       `Téléchargez tout dans un seul fichier ZIP : votre liste de produits, y compris les produits archivés, les fichiers originaux des FDS, votre personnel, votre registre de formation et vos réponses à la vérification d'inspection${ca ? "" : ", ainsi que votre registre des blessures par objets piquants ou tranchants"}. Disponible en tout temps, avec ou sans abonnement.`,
@@ -827,7 +827,7 @@ export const fr: Messages = {
       done: (n: number) => `${n} ligne${n > 1 ? "s lues" : " lue"}. Triez-les ci-dessous.`,
     },
     errors: {
-      editorsOnly: "Seuls les propriétaires et administrateurs de la clinique peuvent importer des commandes.",
+      editorsOnly: "Seules les personnes propriétaires ou administratrices de la clinique peuvent importer des commandes.",
       badFile: "Utilisez un fichier PDF, JPEG, PNG ou WebP de moins de 20 Mo.",
       badLocation: "Emplacement de téléversement invalide.",
       needsPlan: "L'importation de commandes exige un forfait actif. Ouvrez Facturation pour continuer.",
