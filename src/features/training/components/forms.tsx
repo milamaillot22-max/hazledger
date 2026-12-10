@@ -172,8 +172,12 @@ export function TrainingSessionForm({
             name="notes"
             maxLength={1000}
             placeholder={m.coveredPlaceholder}
+            aria-describedby="notes-hint"
             className={FIELD}
           />
+          <p id="notes-hint" className="text-xs text-slate-500">
+            {m.coveredHint}
+          </p>
         </div>
       </div>
       <Feedback state={state} />

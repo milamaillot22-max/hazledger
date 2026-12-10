@@ -441,6 +441,7 @@ export const fr: Messages = {
       givenByPlaceholder: "Gestionnaire de la clinique",
       covered: "Contenu",
       coveredPlaceholder: "Étiquettes, accès aux FDS par QR, nouveau mordançant",
+      coveredHint: "Décrivez le contenu de la formation. N'inscrivez aucun renseignement de santé ni aucun motif d'absence.",
       record: "Inscrire la formation",
     },
     errors: {

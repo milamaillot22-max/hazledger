@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { routes, siteConfig } from "@/config/site";
 import { CANADA_TEXT, PROVINCE_ORDER, canadaPath, type CanadaLocale } from "@/features/canada/content";
+import { PICTOGRAMS_PATH, PICTOGRAMS_TEXT } from "@/features/canada/pictograms";
 
 const linkClass =
   "rounded-md px-3 py-2 text-[14.5px] font-medium text-slate-600 transition-colors outline-none hover:text-slate-950 focus-visible:ring-2 focus-visible:ring-sky-300";
@@ -88,6 +89,11 @@ export function CanadaShell({
           <div className="max-w-xs">
             <Logo badge tone="dark" href={home} label={t.nav.home} />
             <p className="mt-4 text-sm leading-relaxed text-white/70">{t.footer.tagline}</p>
+            <p className="mt-4 text-sm">
+              <Link href={PICTOGRAMS_PATH[locale]} className="text-white/70 underline underline-offset-2 hover:text-white">
+                {PICTOGRAMS_TEXT[locale].footerLink}
+              </Link>
+            </p>
           </div>
           <div>
             <p className="text-sm font-semibold">{t.nav.provinces}</p>
