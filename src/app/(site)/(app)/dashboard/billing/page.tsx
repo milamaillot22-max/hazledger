@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AlertTriangle, Check, CheckCircle2, CreditCard, ShieldCheck } from "lucide-react";
 
-import { ANNUAL_DISCOUNT_PERCENT, getPlan, PLANS, priceFor } from "@/config/pricing";
+import { ANNUAL_DISCOUNT_PERCENT, currencyForCountry, getPlan, monthlyPrice, PLANS, priceFor } from "@/config/pricing";
 import { routes } from "@/config/site";
 import { openBillingPortal, startCheckout } from "@/features/billing/actions";
 import { limitsFor, QR_GRACE_DAYS, TRIAL_DAYS, TRIAL_MAX_SDS, type Entitlement } from "@/features/billing/entitlement";
@@ -46,6 +46,7 @@ async function BillingContent({ searchParams }: { searchParams: PageProps<"/dash
   const ca = clinic.country === "CA";
   const date = (d: Date) => longDate(d, clinic.country, locale === "fr");
   const money = (n: number) => (ca ? m.moneyCa(n) : m.money(n));
+  const currency = currencyForCountry(clinic.country);
   let { entitlement, usage } = await getBillingState(clinic.id);
   const canManage = clinic.role === "owner" || clinic.role === "admin";
   const error = typeof params.error === "string" ? m.errors[params.error] : undefined;
@@ -115,7 +116,7 @@ async function BillingContent({ searchParams }: { searchParams: PageProps<"/dash
               </div>
               <p className="mt-1 text-sm text-slate-600">{ca ? m.planCa.tagline : plan.tagline}</p>
               <p className="mt-4">
-                <span className="font-heading text-4xl font-semibold text-slate-900 tabular">{money(plan.monthly)}</span>
+                <span className="font-heading text-4xl font-semibold text-slate-900 tabular">{money(monthlyPrice(plan, currency))}</span>
                 <span className="text-sm text-slate-500">{m.perMonth}</span>
               </p>
               {ca ? <p className="mt-1 text-xs text-slate-500">{m.currencyNoteCa}</p> : null}
@@ -125,14 +126,14 @@ async function BillingContent({ searchParams }: { searchParams: PageProps<"/dash
                     <input type="hidden" name="plan" value={plan.id} />
                     <input type="hidden" name="billing" value="monthly" />
                     <button className="h-11 w-full rounded-md btn-glow bg-primary text-sm font-semibold text-white hover:bg-primary-hover">
-                      {firstTime ? m.startCta(money(plan.monthly)) : m.restartCta(money(plan.monthly))}
+                      {firstTime ? m.startCta(money(monthlyPrice(plan, currency))) : m.restartCta(money(monthlyPrice(plan, currency)))}
                     </button>
                   </form>
                   <form action={startCheckout}>
                     <input type="hidden" name="plan" value={plan.id} />
                     <input type="hidden" name="billing" value="annual" />
                     <button className="h-11 w-full rounded-xl bg-white text-sm font-semibold text-slate-800 ring-1 ring-slate-200 hover:bg-slate-50">
-                      {(firstTime ? m.yearlyAfterTrial : m.yearly)(money(priceFor(plan, "annual").billedAmount), ANNUAL_DISCOUNT_PERCENT)}
+                      {(firstTime ? m.yearlyAfterTrial : m.yearly)(money(priceFor(plan, "annual", currency).billedAmount), ANNUAL_DISCOUNT_PERCENT)}
                     </button>
                   </form>
                 </div>

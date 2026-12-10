@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import { currencyForCountry } from "@/config/pricing";
 import { routes } from "@/config/site";
 import { TRIAL_DAYS, trialEligible } from "@/features/billing/entitlement";
 import { ensurePrice, getBillingState, saveCustomer } from "@/features/billing/server";
@@ -76,7 +77,7 @@ export async function startCheckout(formData: FormData) {
 
   const withTrial = trialEligible(state.row);
 
-  const price = await ensurePrice(stripe, plan, billing);
+  const price = await ensurePrice(stripe, plan, billing, currencyForCountry(clinic.country));
   const base = await origin();
   const session = await stripe.checkout.sessions.create({
     mode: "subscription",

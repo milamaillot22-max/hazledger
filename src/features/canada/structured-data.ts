@@ -1,4 +1,4 @@
-import { PLANS, CURRENCY } from "@/config/pricing";
+import { PLANS } from "@/config/pricing";
 import { siteConfig } from "@/config/site";
 import type { WhmisProvince } from "@/features/readiness/whmis-rules";
 import { absoluteUrl } from "@/lib/seo";
@@ -56,8 +56,8 @@ export function canadaStructuredData(locale: CanadaLocale, province?: WhmisProvi
       publisher: publisher(),
       offers: {
         "@type": "Offer",
-        price: plan.monthly,
-        priceCurrency: CURRENCY,
+        price: plan.monthlyCad,
+        priceCurrency: "CAD",
         eligibleRegion: { "@type": "Country", name: "Canada" },
         url,
       },

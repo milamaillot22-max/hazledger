@@ -23,6 +23,7 @@ Key facts:
 - Specialties served: ${SOLUTIONS.map((s) => `${s.name}: ${s.specialties.map((sp) => sp.name).join(", ")}`).join("; ")}.
 - What it does: AI extraction of SDSs from label photos and PDFs; human review with CAS-number validation; login-free staff access by team QR poster; emergency-first staff view (first aid, spills, PPE); written hazard communication program drafted from the SDS library; printable secondary-container labels; HazCom staff training log (1910.1200(h)); 30-year archive of retired SDSs (1910.1020); printable inspection-ready SDS report.
 - Price: one plan, $${pro.monthly} per month per location, or $${priceFor(pro, "annual").billedAmount.toLocaleString("en-US")} per year billed annually. Unlimited SDSs. ${siteConfig.trialDays}-day free trial.
+- Price in Canada: CA$${pro.monthlyCad} per month per location, or CA$${priceFor(pro, "annual", "CAD").billedAmount.toLocaleString("en-US")} per year, billed in Canadian dollars.
 - Data: hosted in the US, encrypted in transit and at rest, isolated per clinic.
 - Not: an enterprise EHS suite, a public SDS database, or a replacement for the employer's own training and legal obligations.
 - Contact: ${siteConfig.contactEmail}
