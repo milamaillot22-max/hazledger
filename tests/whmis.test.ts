@@ -133,7 +133,10 @@ test("answers do not cross jurisdictions: an OSHA answer does not count in Ontar
 });
 
 test("jurisdiction: US clinics keep OSHA HazCom, Canadian clinics get their province, unknown provinces are refused", () => {
-  assert.equal(rulesFor(jurisdictionOf("US", "CA")), RULES); // California, not Canada
+  // California, not Canada: the federal rules plus Cal/OSHA's own.
+  assert.deepEqual(jurisdictionOf("US", "CA"), { kind: "osha", state: "CA" });
+  assert.deepEqual(rulesFor(jurisdictionOf("US", "CA")).slice(0, RULES.length), [...RULES]);
+  assert.equal(rulesFor(jurisdictionOf("US", "TX")), RULES);
   assert.equal(rulesFor(jurisdictionOf("CA", "QC")), WHMIS_RULES.QC);
   assert.throws(() => jurisdictionOf("CA", "AB"));
 });

@@ -62,6 +62,7 @@ async function Training() {
         today={new Date().toISOString().slice(0, 10)}
         country={clinic.country}
         practiceType={clinic.practiceType}
+        annualRefresher={clinic.country === "US" && clinic.state === "MN"}
         t={t}
         locale={locale}
       />

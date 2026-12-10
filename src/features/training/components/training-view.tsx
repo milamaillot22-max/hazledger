@@ -40,11 +40,14 @@ export function TrainingView({
   today,
   country,
   practiceType,
+  annualRefresher = false,
   t,
   locale,
 }: {
   locale: UiLocale;
   practiceType: string;
+  /** The state requires training updates at least once a year (Minnesota, Minn. R. 5206.0700). */
+  annualRefresher?: boolean;
   clinicName: string;
   canEdit: boolean;
   overview: TrainingOverview;
@@ -61,6 +64,11 @@ export function TrainingView({
   const active = staff.filter((s) => statuses.get(s.id)?.kind !== "former");
   const former = staff.filter((s) => statuses.get(s.id)?.kind === "former");
   const names = new Map(staff.map((s) => [s.id, s.full_name]));
+  const yearAgo = new Date(Date.parse(`${today}T00:00:00Z`) - 365 * 86_400_000).toISOString().slice(0, 10);
+  const refresherDue = (id: string) => {
+    const l = last.get(id);
+    return annualRefresher && !!l && l.trained_on < yearAgo && statuses.get(id)?.kind !== "needs_initial";
+  };
 
   return (
     <>
@@ -103,7 +111,16 @@ export function TrainingView({
           ) : (
             <ul className="divide-y divide-slate-100">
               {active.map((s) => (
-                <StaffItem key={s.id} staff={s} status={statuses.get(s.id)!} last={last.get(s.id)} canEdit={canEdit} country={country} t={t} />
+                <StaffItem
+                  key={s.id}
+                  staff={s}
+                  status={statuses.get(s.id)!}
+                  last={last.get(s.id)}
+                  refresherDue={refresherDue(s.id)}
+                  canEdit={canEdit}
+                  country={country}
+                  t={t}
+                />
               ))}
             </ul>
           )}
@@ -228,6 +245,7 @@ function StaffItem({
   staff,
   status,
   last,
+  refresherDue = false,
   canEdit,
   country,
   t,
@@ -235,6 +253,7 @@ function StaffItem({
   staff: StaffRow;
   status: TrainingStatus;
   last?: { topic: string; trained_on: string };
+  refresherDue?: boolean;
   canEdit: boolean;
   country: string;
   t: Messages;
@@ -252,6 +271,12 @@ function StaffItem({
         </p>
       </div>
       <StatusBadge status={status} t={t} />
+      {refresherDue && (
+        <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800 ring-1 ring-amber-100">
+          <AlertTriangle className="size-3.5" />
+          {m.refresherDue}
+        </span>
+      )}
       {canEdit ? (
         <form action={markStaffLeft} className="ml-auto print:hidden">
           <input type="hidden" name="id" value={staff.id} />

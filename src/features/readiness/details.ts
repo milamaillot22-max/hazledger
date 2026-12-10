@@ -58,6 +58,8 @@ const en = {
   expired: (date: string) =>
     `Last confirmed on ${date}. Confirm it again: each answer is renewed every year and whenever the requirement changes.`,
   unanswered: "Answer this question to complete your check.",
+  annualDue: (names: string[]) => `More than 12 months since the last training of ${names.join(", ")}. Hold a refresher and record it.`,
+  annualOk: "Every trained employee had a training within the last 12 months.",
   noTriggerProduct: {
     corrosive: "No confirmed SDS in your library lists a corrosive hazard (H314, H318). This check applies once one does.",
     qc_severe:
@@ -127,6 +129,8 @@ const fr: DetailText = {
   expired: (date) =>
     `Dernière confirmation le ${date}. Confirmez de nouveau : chaque réponse est renouvelée chaque année et chaque fois que l'exigence change.`,
   unanswered: "Répondez à cette question pour terminer votre vérification.",
+  annualDue: (names) => `Plus de 12 mois depuis la dernière formation de ${names.join(", ")}. Donnez une séance de mise à jour et inscrivez-la.`,
+  annualOk: "Chaque membre du personnel formé a reçu une formation au cours des 12 derniers mois.",
   noTriggerProduct: {
     corrosive: "Aucune FDS confirmée de votre bibliothèque n'indique de danger corrosif (H314, H318). Cette vérification s'applique dès qu'une FDS en indique un.",
     qc_severe:

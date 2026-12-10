@@ -429,6 +429,7 @@ export const fr: Messages = {
     backOnStaff: "De retour au sein du personnel",
     printed: (clinic: string, date: string) => `${clinic} · registre de formation imprimé le ${date}. Signature : ____________________`,
     lastTraining: (topic: string, date: string) => `Dernière formation : ${topic}, ${date}`,
+    refresherDue: "Mise à jour annuelle due",
     noTrainingYet: "Aucune formation consignée",
     leftAria: (name: string) => `${name} a quitté la clinique`,
     leftButton: "Marquer le départ",
@@ -608,6 +609,13 @@ export const fr: Messages = {
     archivedCount: (n: number) => `${n} ${n > 1 ? "produits archivés" : "produit archivé"}. `,
     checkedUs: (date: string) =>
       `Règles vérifiées par rapport au texte de 29 CFR 1910.1200 et 1910.151(c) le ${date}. Vos réponses sont renouvelées chaque année. Cette vérification couvre la Hazard Communication Standard et la douche oculaire pour les produits corrosifs.`,
+    statePlan: (state: string, agency: string) =>
+      `${state} applique un State Plan approuvé par l'OSHA : ${agency} inspecte les cabinets privés, selon des règles au moins aussi efficaces que celles de l'OSHA fédérale.`,
+    statePlanLink: "State Plan sur osha.gov",
+    stateHazcomRule: (agency: string) =>
+      `${agency} cite la règle de communication des dangers de l'État; ses exigences additionnelles font partie de cette vérification :`,
+    federalOsha: (state: string) => `En ${state}, l'OSHA fédérale inspecte les cabinets privés.`,
+    statePlanChecked: (date: string) => `State Plans vérifiés sur osha.gov le ${date}.`,
     verified: "Vérifié par HazLedger",
     confirmedByYou: "Confirmé par vous",
     yes: "Oui",

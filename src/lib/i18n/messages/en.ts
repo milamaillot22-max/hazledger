@@ -424,6 +424,7 @@ export const en = {
     backOnStaff: "Back on staff",
     printed: (clinic: string, date: string) => `${clinic} · training log printed ${date}. Signature: ____________________`,
     lastTraining: (topic: string, date: string) => `Last training: ${topic}, ${date}`,
+    refresherDue: "Yearly update due",
     noTrainingYet: "No training on record",
     leftAria: (name: string) => `${name} left the practice`,
     leftButton: "Mark as left",
@@ -603,6 +604,12 @@ export const en = {
     archivedCount: (n: number) => `${n} archived product${n === 1 ? "" : "s"}. `,
     checkedUs: (date: string) =>
       `Rules checked against the text of 29 CFR 1910.1200 and 1910.151(c) on ${date}. Your answers are renewed every year. This check covers the Hazard Communication Standard and emergency eyewash for corrosive products.`,
+    statePlan: (state: string, agency: string) =>
+      `${state} runs an OSHA-approved State Plan: ${agency} inspects private practices, under rules at least as effective as federal OSHA's.`,
+    statePlanLink: "State Plan on osha.gov",
+    stateHazcomRule: (agency: string) => `${agency} cites the state's own hazard communication rule; its additional requirements are part of this check:`,
+    federalOsha: (state: string) => `In ${state}, federal OSHA inspects private practices.`,
+    statePlanChecked: (date: string) => `State Plans checked against osha.gov on ${date}.`,
     verified: "Verified by HazLedger",
     confirmedByYou: "Confirmed by you",
     yes: "Yes",

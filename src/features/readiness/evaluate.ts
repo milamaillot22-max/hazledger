@@ -204,6 +204,19 @@ export function evaluateReadiness(input: ReadinessInput): Readiness {
           canConfirmNoNewHazard: true,
         };
       }
+      case "mn_annual_training": {
+        // Minn. R. 5206.0700, subp. 1(G)(4): updates at intervals of not more than one year.
+        if (active.length === 0) return { status: "action", detail: T.addStaff };
+        const last = new Map<string, string>();
+        for (const r of input.records) {
+          if ((last.get(r.staff_member_id) ?? "") < r.trained_on) last.set(r.staff_member_id, r.trained_on);
+        }
+        const yearAgo = addDays(today, -365);
+        // People with no training at all are listed by initial_training.
+        const due = active.filter((s) => last.has(s.id) && (last.get(s.id) as string) < yearAgo).map((s) => s.full_name);
+        if (due.length > 0) return { status: "action", detail: T.annualDue(due) };
+        return { status: "met", detail: T.annualOk };
+      }
       case "sds_three_years": {
         // 5.14(2): a supplier SDS 3 years from its revision date needs an update.
         const stale = confirmed
