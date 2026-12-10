@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { ANNUAL_DISCOUNT_PERCENT, getPlan, PLANS, priceFor } from "../src/config/pricing.ts";
+import { ANNUAL_DISCOUNT_PERCENT, currencyForCountry, getPlan, monthlyPrice, PLANS, priceFor } from "../src/config/pricing.ts";
 
 test("one plan: Pro at $149", () => {
   assert.deepEqual(PLANS.map((p) => p.id), ["pro"]);
@@ -22,4 +22,14 @@ test("the plan lists shipped features and no done-for-you service promises", () 
     assert.equal(labels.includes(promise), false, `must not promise: ${promise}`);
   }
   assert.ok(pro.limits.includes("Unlimited SDSs"));
+});
+
+test("Canadian locations pay CA$199 in Canadian dollars; others US$149", () => {
+  const pro = getPlan();
+  assert.equal(currencyForCountry("CA"), "CAD");
+  assert.equal(currencyForCountry("US"), "USD");
+  assert.equal(currencyForCountry(null), "USD");
+  assert.equal(monthlyPrice(pro, "CAD"), 199);
+  assert.equal(monthlyPrice(pro, "USD"), 149);
+  assert.deepEqual(priceFor(pro, "annual", "CAD"), { perMonth: 166, billedAmount: 1990, billedEvery: "year", savings: 398 });
 });

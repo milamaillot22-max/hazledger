@@ -72,4 +72,5 @@ test("ended subscription: QR stays live for 14 days, then suspended; no new SDSs
 test("lookup keys match the prices created in Stripe", () => {
   assert.equal(lookupKeyFor("starter", "monthly"), "hazledger_starter_monthly");
   assert.equal(lookupKeyFor("pro", "annual"), "hazledger_pro_annual");
+  assert.equal(lookupKeyFor("pro", "monthly", "CAD"), "hazledger_pro_monthly_cad");
 });

@@ -273,10 +273,10 @@ export const CANADA_TEXT: Record<CanadaLocale, CanadaText> = {
     pricing: {
       eyebrow: "Pricing",
       title: "One plan, all features included",
-      price: "US$149",
+      price: "$199",
       per: "per location, per month",
       annual: "Two months free with annual billing.",
-      note: "Billed in US dollars; conversion to Canadian dollars is handled by your card issuer.",
+      note: "Billed in Canadian dollars, plus applicable taxes.",
       cta: "Start your free trial",
       included: "Free trial with credit card. Cancel any time before the trial ends.",
     },
@@ -306,7 +306,7 @@ export const CANADA_TEXT: Record<CanadaLocale, CanadaText> = {
         },
         {
           q: "How does billing work in Canada?",
-          a: "The plan is US$149 per location per month, billed in US dollars. Conversion to Canadian dollars is handled by your card issuer at its exchange rate.",
+          a: "The plan is $199 per location per month, or $1,990 per year, billed in Canadian dollars, plus applicable taxes. No currency conversion applies.",
         },
       ],
     },
@@ -536,10 +536,10 @@ export const CANADA_TEXT: Record<CanadaLocale, CanadaText> = {
     pricing: {
       eyebrow: "Tarification",
       title: "Un forfait unique, toutes fonctionnalités incluses",
-      price: "149 $ US",
+      price: "199 $",
       per: "par établissement, par mois",
       annual: "Deux mois offerts avec la facturation annuelle.",
-      note: "Montant facturé en dollars américains; la conversion en dollars canadiens est effectuée par l'émetteur de votre carte.",
+      note: "Facturé en dollars canadiens, taxes en sus.",
       cta: "Démarrer l'essai gratuit",
       included: "Essai gratuit avec carte de crédit, résiliable en tout temps avant la fin de la période d'essai.",
     },
@@ -569,7 +569,7 @@ export const CANADA_TEXT: Record<CanadaLocale, CanadaText> = {
         },
         {
           q: "Comment la facturation fonctionne-t-elle au Canada?",
-          a: "Le forfait est de 149 $ US par établissement, par mois, facturé en dollars américains. La conversion en dollars canadiens est effectuée par l'émetteur de votre carte, selon son taux de change.",
+          a: "Le forfait est de 199 $ par établissement, par mois, ou de 1 990 $ par année, facturé en dollars canadiens, taxes en sus. Aucune conversion de devises ne s'applique.",
         },
       ],
     },

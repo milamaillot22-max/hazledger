@@ -2,7 +2,7 @@ import "server-only";
 
 import type Stripe from "stripe";
 
-import { getPlan } from "@/config/pricing";
+import { getPlan, priceFor, type Currency } from "@/config/pricing";
 import {
   lookupKeyFor,
   resolveEntitlement,
@@ -65,8 +65,8 @@ export async function requirePlan() {
 }
 
 /** Finds the active price for a plan by lookup key; creates it if this Stripe account has none (fresh/test accounts). */
-export async function ensurePrice(stripe: Stripe, plan: "pro", cycle: BillingCycle): Promise<string> {
-  const lookupKey = lookupKeyFor(plan, cycle);
+export async function ensurePrice(stripe: Stripe, plan: "pro", cycle: BillingCycle, currency: Currency = "USD"): Promise<string> {
+  const lookupKey = lookupKeyFor(plan, cycle, currency);
   const existing = await stripe.prices.list({ lookup_keys: [lookupKey], active: true, limit: 1 });
   if (existing.data[0]) return existing.data[0].id;
 
@@ -83,12 +83,12 @@ export async function ensurePrice(stripe: Stripe, plan: "pro", cycle: BillingCyc
 
   const price = await stripe.prices.create({
     product: product.id,
-    currency: "usd",
-    unit_amount: (cycle === "monthly" ? config.monthly : config.monthly * 10) * 100,
+    currency: currency.toLowerCase(),
+    unit_amount: priceFor(config, cycle, currency).billedAmount * 100,
     recurring: { interval: cycle === "monthly" ? "month" : "year" },
     tax_behavior: "exclusive",
     lookup_key: lookupKey,
-    metadata: { plan_id: plan, billing: cycle },
+    metadata: { plan_id: plan, billing: cycle, currency },
   });
   return price.id;
 }
