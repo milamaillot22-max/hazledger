@@ -4,6 +4,8 @@ import {
   FileSearch,
   FileText,
   Gauge,
+  GraduationCap,
+  HeartPulse,
   LockKeyhole,
   MailCheck,
   QrCode,
@@ -66,6 +68,16 @@ const FEATURES: { icon: LucideIcon; title: string; body: string; soon?: boolean 
     icon: Tags,
     title: "Workplace labels",
     body: "Print secondary-container labels from each confirmed SDS: identifier, signal word, hazard symbols and statements.",
+  },
+  {
+    icon: GraduationCap,
+    title: "3-minute trainings, English and Spanish",
+    body: "One short training per product, written from its SDS. Each employee opens a private link, passes a 3-question quiz and signs; the record is filed for you.",
+  },
+  {
+    icon: HeartPulse,
+    title: "Bloodborne pathogens (1910.1030)",
+    body: "Exposure control plan, hepatitis B vaccination status, BBP training, the annual safer-device review and the sharps injury log, checked point by point.",
   },
 ];
 
