@@ -67,9 +67,9 @@ export const TERMS_FR = {
       title: "Forfait, facturation et renouvellement",
       body: [
         [
-          `Abonnement ${name} : ${pro.monthly} $ US par établissement, par mois, ou ${amount(pro.monthly * 10)} $ US par année. Comprend un nombre illimité de FDS et de numérisations, selon une politique d'utilisation raisonnable visant les documents de votre propre établissement.`,
+          `Abonnement ${name} : pour un établissement situé au Canada, ${pro.monthlyCad} $ par mois ou ${amount(pro.monthlyCad * 10)} $ par année; ailleurs, ${pro.monthly} $ US par mois ou ${amount(pro.monthly * 10)} $ US par année. Le prix s'entend par établissement. Comprend un nombre illimité de FDS et de numérisations, selon une politique d'utilisation raisonnable visant les documents de votre propre établissement.`,
         ],
-        "Les prix sont exprimés en dollars américains et excluent les taxes applicables, qui sont ajoutées à votre facture lorsque nous sommes tenus de les percevoir; toute autre taxe applicable à votre achat est à votre charge. Votre institution financière peut afficher le montant en dollars canadiens et appliquer son propre taux de change. L'abonnement est facturé d'avance et se renouvelle automatiquement à la fin de chaque période mensuelle ou annuelle, jusqu'à sa résiliation. Les paiements sont traités par Stripe; nous ne voyons ni ne conservons jamais le numéro complet de votre carte.",
+        "Les prix sont exprimés en dollars canadiens pour un établissement situé au Canada et en dollars américains ailleurs. Ils excluent les taxes applicables, qui sont ajoutées à votre facture lorsque nous sommes tenus de les percevoir; toute autre taxe applicable à votre achat est à votre charge. L'abonnement est facturé d'avance et se renouvelle automatiquement à la fin de chaque période mensuelle ou annuelle, jusqu'à sa résiliation. Les paiements sont traités par Stripe; nous ne voyons ni ne conservons jamais le numéro complet de votre carte.",
         "Nous pouvons modifier nos prix moyennant un préavis d'au moins 30 jours transmis par courriel. Les nouveaux prix s'appliquent à compter de votre premier renouvellement suivant la fin du préavis. Si vous les refusez, vous pouvez résilier votre abonnement sans frais avant cette date.",
       ],
     },

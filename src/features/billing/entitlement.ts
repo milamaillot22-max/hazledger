@@ -136,4 +136,6 @@ export function canAddSds(
 }
 
 /** Stripe price lookup keys (also used to create missing prices in a fresh/test account). */
-export const lookupKeyFor = (plan: PlanId, cycle: BillingCycle) => `hazledger_${plan}_${cycle}`;
+/** Stripe price lookup key. US-dollar keys keep their original form so existing prices stay valid. */
+export const lookupKeyFor = (plan: PlanId, cycle: BillingCycle, currency: "USD" | "CAD" = "USD") =>
+  `hazledger_${plan}_${cycle}${currency === "CAD" ? "_cad" : ""}`;

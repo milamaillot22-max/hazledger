@@ -14,8 +14,15 @@ export type PlanFeature = { label: string; comingSoon?: boolean };
 export type Plan = {
   id: "pro";
   name: string;
-  /** List price, per location, billed monthly. */
+  /** List price in US dollars, per location, billed monthly. */
   monthly: number;
+  /**
+   * List price in Canadian dollars for locations in Canada (set 2026-12-10).
+   * Fixed in CAD, not converted: CA$199 sits under the US price at the Bank of
+   * Canada rate of 1.4288 (US$149 = CA$212.89) and under the main Canadian
+   * full-service competitor (SDS RiskAssist, CA$2,990/yr).
+   */
+  monthlyCad: number;
   featured: boolean;
   tagline: string;
   limits: string[];
@@ -23,6 +30,14 @@ export type Plan = {
 };
 
 export const CURRENCY = "USD";
+
+export type Currency = "USD" | "CAD";
+
+/** Canadian locations are billed in Canadian dollars; every other location in US dollars. */
+export const currencyForCountry = (country: string | null | undefined): Currency => (country === "CA" ? "CAD" : "USD");
+
+/** Monthly list price of a plan in the given currency. */
+export const monthlyPrice = (plan: Plan, currency: Currency = "USD") => (currency === "CAD" ? plan.monthlyCad : plan.monthly);
 
 /** Annual billing = 12 months for the price of (12 − this). */
 export const ANNUAL_FREE_MONTHS = 2;
@@ -33,6 +48,7 @@ export const PLANS: Plan[] = [
     id: "pro",
     name: "HazLedger",
     monthly: 149,
+    monthlyCad: 199,
     featured: true,
     tagline: "Your HazCom records kept current, checked point by point against the OSHA text, with a progress report every Monday.",
     limits: ["1 location", "Unlimited SDSs", "Unlimited AI scans (fair use)"],
@@ -61,16 +77,17 @@ export function getPlan(id: Plan["id"] = "pro") {
 }
 
 /** What a customer pays, for display. Annual shows the monthly equivalent. */
-export function priceFor(plan: Plan, cycle: BillingCycle) {
+export function priceFor(plan: Plan, cycle: BillingCycle, currency: Currency = "USD") {
+  const monthly = monthlyPrice(plan, currency);
   if (cycle === "monthly") {
-    return { perMonth: plan.monthly, billedAmount: plan.monthly, billedEvery: "month" as const, savings: 0 };
+    return { perMonth: monthly, billedAmount: monthly, billedEvery: "month" as const, savings: 0 };
   }
-  const yearly = plan.monthly * (12 - ANNUAL_FREE_MONTHS);
+  const yearly = monthly * (12 - ANNUAL_FREE_MONTHS);
   return {
     perMonth: Math.round(yearly / 12),
     billedAmount: yearly,
     billedEvery: "year" as const,
-    savings: plan.monthly * ANNUAL_FREE_MONTHS,
+    savings: monthly * ANNUAL_FREE_MONTHS,
   };
 }
 

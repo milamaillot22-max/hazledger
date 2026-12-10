@@ -49,9 +49,9 @@ const SECTIONS: LegalSection[] = [
     title: "Plans, billing and renewal",
     body: [
       [
-        `HazLedger subscription: $${pro.monthly} per location per month, or $${pro.monthly * 10} per year. Includes unlimited SDSs and unlimited AI scans under a fair-use policy covering your location's own documents.`,
+        `HazLedger subscription: US$${pro.monthly} per location per month, or US$${(pro.monthly * 10).toLocaleString("en-US")} per year; for locations in Canada, CA$${pro.monthlyCad} per month, or CA$${(pro.monthlyCad * 10).toLocaleString("en-US")} per year. Includes unlimited SDSs and unlimited AI scans under a fair-use policy covering your location's own documents.`,
       ],
-      "Prices are in US dollars and exclude applicable sales, use, VAT or similar taxes, which are added to your invoice where we are required to collect them; you are responsible for any other taxes that apply to your purchase. Your bank may show the charge in your local currency and apply its own exchange rate. Subscriptions are billed in advance and renew automatically at the end of each monthly or annual period until cancelled. Payments are processed by Stripe; we never see or store your full card number.",
+      "Prices are in US dollars, or in Canadian dollars for locations in Canada, and exclude applicable sales, use, GST/HST, QST, VAT or similar taxes, which are added to your invoice where we are required to collect them; you are responsible for any other taxes that apply to your purchase. Where you pay in a currency other than your own, your bank may apply its own exchange rate. Subscriptions are billed in advance and renew automatically at the end of each monthly or annual period until cancelled. Payments are processed by Stripe; we never see or store your full card number.",
       "We may change prices with at least 30 days' notice by email. Changes apply from your next renewal after the notice period. If you do not accept them, you may cancel without charge before that date.",
     ],
   },
