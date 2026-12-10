@@ -39,10 +39,12 @@ export function TrainingView({
   overview,
   today,
   country,
+  practiceType,
   t,
   locale,
 }: {
   locale: UiLocale;
+  practiceType: string;
   clinicName: string;
   canEdit: boolean;
   overview: TrainingOverview;
@@ -108,7 +110,7 @@ export function TrainingView({
           {canEdit ? (
             <div className="border-t border-slate-100 bg-slate-50/60 px-5 py-5 print:hidden">
               <h3 className="mb-3 text-sm font-semibold text-slate-900">{m.addStaff}</h3>
-              <AddStaffForm locale={locale} />
+              <AddStaffForm locale={locale} practiceType={practiceType} />
             </div>
           ) : null}
         </section>
@@ -239,13 +241,14 @@ function StaffItem({
 }) {
   const m = t.training;
   const date = (iso: string | null) => formatDay(iso, country);
+  const topics = m.topics[country === "CA" ? "CA" : "US"];
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5">
       <div className="min-w-0 basis-full sm:basis-0 sm:grow">
         <p className="font-medium text-slate-900">{staff.full_name}</p>
         <p className="text-xs text-slate-500">
-          {staff.job_title ?? "—"}
-          {last ? m.lastTrained(date(last.trained_on)) : m.noTraining}
+          {staff.job_title ? `${staff.job_title} · ` : ""}
+          {last ? m.lastTraining(topics[last.topic as TrainingTopic] ?? last.topic, date(last.trained_on)) : m.noTrainingYet}
         </p>
       </div>
       <StatusBadge status={status} t={t} />

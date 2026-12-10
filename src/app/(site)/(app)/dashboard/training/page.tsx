@@ -61,6 +61,7 @@ async function Training() {
         overview={overview}
         today={new Date().toISOString().slice(0, 10)}
         country={clinic.country}
+        practiceType={clinic.practiceType}
         t={t}
         locale={locale}
       />
