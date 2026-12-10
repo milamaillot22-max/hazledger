@@ -3,6 +3,7 @@ import type { MetadataRoute } from "next";
 import { routes } from "@/config/site";
 import { POSTS } from "@/features/blog/posts";
 import { canadaPath, PROVINCE_ORDER, type CanadaLocale } from "@/features/canada/content";
+import { PICTOGRAMS_PATH, PICTOGRAMS_UPDATED } from "@/features/canada/pictograms";
 import { CANADA_PAGES_LIVE } from "@/features/canada/seo";
 import type { WhmisProvince } from "@/features/readiness/whmis-rules";
 import { SOLUTIONS } from "@/features/solutions/data";
@@ -55,7 +56,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 /** Each Canadian page with its translation (hreflang in the sitemap, matching the pages' own tags). */
 function canadaEntries(): MetadataRoute.Sitemap {
   const pages: (WhmisProvince | undefined)[] = [undefined, ...PROVINCE_ORDER];
-  return pages.flatMap((province) =>
+  const hubs: MetadataRoute.Sitemap = pages.flatMap((province) =>
     (["en", "fr"] as CanadaLocale[]).map((locale) => ({
       url: absoluteUrl(canadaPath(locale, province)),
       lastModified: CANADA_UPDATED,
@@ -66,6 +67,17 @@ function canadaEntries(): MetadataRoute.Sitemap {
           "en-CA": absoluteUrl(canadaPath("en", province)),
           "fr-CA": absoluteUrl(canadaPath("fr", province)),
         },
+      },
+    }))
+  );
+  return hubs.concat(
+    (["en", "fr"] as CanadaLocale[]).map((locale) => ({
+      url: absoluteUrl(PICTOGRAMS_PATH[locale]),
+      lastModified: PICTOGRAMS_UPDATED,
+      changeFrequency: "yearly" as const,
+      priority: 0.7,
+      alternates: {
+        languages: { "en-CA": absoluteUrl(PICTOGRAMS_PATH.en), "fr-CA": absoluteUrl(PICTOGRAMS_PATH.fr) },
       },
     }))
   );
