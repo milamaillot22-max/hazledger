@@ -21,7 +21,8 @@ const operatorFr = siteConfig.legalEntity
 /** "1490" → "1 490" with a no-break space, as written in Canadian French. */
 const amount = (n: number) => n.toLocaleString("fr-CA").replace(/\s/g, " ");
 
-export const LEGAL_UPDATED_FR = "9 décembre 2026";
+export const LEGAL_UPDATED_FR = "10 décembre 2026";
+export const TERMS_UPDATED_FR = "9 décembre 2026";
 
 export const LEGAL_LABELS_FR = {
   eyebrow: "Renseignements juridiques",
@@ -176,6 +177,7 @@ export const PRIVACY_FR = {
           "Données de la clinique : nom de la clinique, pays, province ou État, type de pratique et rôles des membres de l'équipe.",
           "Registres de formation : nom des travailleurs formés, modules suivis, dates et signatures.",
           "Documents téléversés : FDS en format PDF, photos d'étiquettes et fiches qui en sont extraites.",
+          "Commandes de fournitures : factures et confirmations de commande de vos fournisseurs, que vous téléversez ou transférez à la boîte de commandes de votre clinique. Elles peuvent indiquer le nom de l'employé qui a passé la commande.",
           "Données de facturation : forfait, statut de facturation, nom et adresse de facturation. Les renseignements de carte sont recueillis et conservés par Stripe, jamais par nous.",
           "Données techniques : journaux nécessaires au fonctionnement et à la sécurité du service (par exemple, l'adresse IP et l'heure des requêtes).",
         ],
@@ -187,7 +189,7 @@ export const PRIVACY_FR = {
       title: "Finalités",
       body: [
         [
-          "Fournir le service : conserver votre bibliothèque de FDS, en extraire le contenu, tenir vos registres de formation et afficher l'accès QR de votre équipe.",
+          "Fournir le service : conserver votre bibliothèque de FDS, extraire le contenu de vos FDS et de vos factures de fournisseurs, tenir vos registres de formation, vous transmettre votre résumé hebdomadaire et afficher l'accès QR de votre équipe.",
           "Facturer votre abonnement et vous transmettre les courriels relatifs à votre compte et à votre facturation.",
           "Assurer la sécurité du service, prévenir les abus et corriger les problèmes.",
         ],
@@ -208,9 +210,9 @@ export const PRIVACY_FR = {
           "Supabase : base de données, stockage de fichiers et connexion (hébergement aux États-Unis, région us-east-1).",
           "Vercel : hébergement du site Web et de l'application, et statistiques de visite anonymes, sans témoins (Vercel Web Analytics).",
           "Stripe : paiements, factures et calcul des taxes.",
-          "Anthropic : extraction par intelligence artificielle des FDS que vous choisissez de numériser.",
+          "Anthropic : extraction par intelligence artificielle des FDS et des factures de fournisseurs que vous choisissez de traiter.",
           "Google : connexion facultative avec un compte Google.",
-          "Infomaniak (Suisse) : envoi des courriels liés au compte, comme les liens de connexion.",
+          "Infomaniak (Suisse) : courriels liés au compte, comme les liens de connexion, résumé hebdomadaire et boîte aux lettres qui reçoit les commandes transférées à votre boîte de commandes.",
         ],
       ],
     },
