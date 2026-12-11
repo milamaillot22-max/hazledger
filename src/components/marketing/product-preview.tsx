@@ -74,12 +74,12 @@ const STATUS_STYLES: Record<SdsStatus, { label: string; className: string; dot: 
   },
   review_due: {
     label: "New revision",
-    className: "bg-amber-50 text-warning",
+    className: "bg-amber-50 text-amber-800",
     dot: "bg-warning",
   },
   missing: {
     label: "Missing SDS",
-    className: "bg-red-50 text-destructive",
+    className: "bg-red-50 text-red-700",
     dot: "bg-destructive",
   },
   processing: {

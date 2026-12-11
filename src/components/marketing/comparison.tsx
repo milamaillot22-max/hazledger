@@ -76,7 +76,7 @@ function CellContent({ cell, highlight }: { cell: Cell; highlight?: boolean }) {
           "flex size-5 shrink-0 items-center justify-center rounded-full",
           cell.kind === "yes" && "bg-success text-white",
           cell.kind === "no" && "bg-slate-100 text-slate-500",
-          cell.kind === "partial" && "bg-amber-50 text-warning"
+          cell.kind === "partial" && "bg-amber-50 text-amber-800"
         )}
       >
         <Icon className="size-3" strokeWidth={3} />
