@@ -6,7 +6,7 @@ import { CANADA_PAGES_LIVE } from "@/features/canada/seo";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: `What data ${siteConfig.name} collects, why, who processes it and your choices.`,
+  description: `What personal data ${siteConfig.name} collects, why, who processes it, where it is stored, how long it is kept and how to exercise your rights.`,
   alternates: { canonical: routes.privacy, ...(CANADA_PAGES_LIVE ? { languages: { en: routes.privacy, "fr-CA": routes.privacyFr } } : {}) },
 };
 

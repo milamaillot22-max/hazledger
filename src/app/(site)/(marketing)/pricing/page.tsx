@@ -5,7 +5,7 @@ import { Pricing } from "@/components/marketing/pricing";
 import { RiskCalculator } from "@/components/marketing/risk-calculator";
 import { FaqList } from "@/components/marketing/faq-list";
 import { ANNUAL_DISCOUNT_PERCENT, ANNUAL_FREE_MONTHS, getPlan, priceFor } from "@/config/pricing";
-import { routes, siteConfig } from "@/config/site";
+import { routes, siteConfig, SHARE_IMAGE } from "@/config/site";
 import { jsonLd, pricingStructuredData } from "@/lib/seo";
 
 const pro = getPlan();
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: routes.pricing },
-  openGraph: { url: routes.pricing, title: `${TITLE} | ${siteConfig.name}`, description: DESCRIPTION, siteName: siteConfig.name, type: "website" },
+  openGraph: { url: routes.pricing, title: `${TITLE} | ${siteConfig.name}`, description: DESCRIPTION, siteName: siteConfig.name, type: "website", locale: "en_US", images: [SHARE_IMAGE] },
 };
 
 /** What the flat price replaces. Generic and defensible: no competitor names, no invented figures. */

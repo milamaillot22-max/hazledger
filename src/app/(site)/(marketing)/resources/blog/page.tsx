@@ -5,7 +5,7 @@ import { ArrowRight } from "lucide-react";
 
 import { SpotlightCard } from "@/components/fx/spotlight-card";
 import { FinalCta } from "@/components/marketing/final-cta";
-import { routes, siteConfig } from "@/config/site";
+import { routes, siteConfig, SHARE_IMAGE } from "@/config/site";
 import { POSTS } from "@/features/blog/posts";
 import { PageBackdrop } from "@/components/marketing/page-backdrop";
 import { blogIndexStructuredData, jsonLd } from "@/lib/seo";
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: routes.blog },
-  openGraph: { url: routes.blog, title: `${TITLE} | ${siteConfig.name}`, description: DESCRIPTION, siteName: siteConfig.name, type: "website" },
+  openGraph: { url: routes.blog, title: `${TITLE} | ${siteConfig.name}`, description: DESCRIPTION, siteName: siteConfig.name, type: "website", locale: "en_US", images: [SHARE_IMAGE] },
 };
 
 function formatPostDate(iso: string) {
