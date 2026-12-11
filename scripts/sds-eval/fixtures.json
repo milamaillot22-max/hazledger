@@ -1,0 +1,23 @@
+[
+  {"id": "isospire-isoflurane-us", "country": "US", "language": "en", "expectCas": ["26675-46-7"], "url": "https://www.dechra-us.com//Files/Files/ProductDownloads/US/M230011-Isospire-isoflurane-Inhalation-Anesthetic_SDS_US_January-2023.pdf"},
+  {"id": "sevospire-sevoflurane-us", "country": "US", "language": "en", "expectCas": ["28523-86-6"], "url": "https://www.dechra-us.com/Files/Files/ProductDownloads/US/M250004-SevospireTM-sevoflurane-Inhalation-Anesthetic-SDS-Sheet-US-22April2025.pdf"},
+  {"id": "sevoflo-sevoflurane-us", "country": "US", "language": "en", "expectCas": ["28523-86-6"], "url": "https://www.zoetisus.com/content/_assets/docs/vmips/safety-data-sheets/sevoflo.pdf"},
+  {"id": "cavicide-us", "country": "US", "language": "en", "expectCas": ["67-63-0"], "url": "https://cdn.shopify.com/s/files/1/1046/1086/files/Metrex-CaviCide-Safety-Data-Sheet-English.pdf"},
+  {"id": "cavicide-us-2025", "country": "US", "language": "en", "expectCas": ["67-63-0"], "url": "https://d36bo6mxn1vswt.cloudfront.net/customer/docs/skudocs/cavicide-us-ghs-en-sds-updated-11-3-25.pdf"},
+  {"id": "sakura-formalin-us", "country": "US", "language": "en", "expectCas": ["50-00-0"], "expectSignal": "Danger", "url": "https://www.sakuraus.com/wp-content/uploads/2026/02/SDS-Tissue-Tekreg-10-Neutral-Buffered-Formalin-5993.pdf"},
+  {"id": "covetrus-p048737-us", "country": "US", "language": "en", "url": "https://exp.northamerica.covetrus.com/Content/pdfs/P048737.pdf"},
+  {"id": "sdi-etch-gel-us", "country": "US", "language": "en", "expectCas": ["7664-38-2"], "url": "https://www.sdi.com.au/wp-content/uploads/SDS/SDS_US_EN/Super_Etch_Super_Etch_LV_&_Acid_Etch_Gel_Liquid_USA_Eng.pdf"},
+  {"id": "optim-33tb-us", "country": "US", "language": "en", "expectCas": ["7722-84-1"], "url": "https://www.net32.com/media/shared/common/mp/scican/optim-33tb/msds/scican-optim-33-tb-one-step-disinfct-32oz-btl-ea-opt33-12x32.pdf"},
+  {"id": "contec-ipa70-us", "country": "US", "language": "en", "expectCas": ["67-63-0"], "url": "https://www.contecinc.com/hubfs/8%20-%20SDS/Contec%20Bottles%20containing%2070%20Isopropyl%20alcohol%20(7030LQFL)_US_English_SDS_959315_3a.pdf"},
+  {"id": "clorox-hp-wipes-ca", "country": "CA", "language": "en", "expectCas": ["7722-84-1"], "url": "https://www.thecloroxcompany.com/wp-content/uploads/2022/12/CAN001397-Clorox-Healthcare-Hydrogen-Peroxide-Cleaner-Disinfectant-Wipes_1-1.pdf"},
+  {"id": "oxivir-tb-ca", "country": "CA", "language": "en", "expectCas": ["7722-84-1"], "url": "https://uwaterloo.ca/plant-operations/sites/default/files/uploads/files/oxivir_tb_canada_surface_clenaer_imtermeniate_disinfectant_sds_03-2018_3.pdf"},
+  {"id": "greenfield-ipa-ca", "country": "CA", "language": "en", "expectCas": ["67-63-0"], "url": "https://greenfield.com/Files/Product%20Assets/SDS/SDS_CDN_EN_IPA70to99_0326.pdf"},
+  {"id": "clorox-hp-cleaner-ca", "country": "CA", "language": "en", "expectCas": ["7722-84-1"], "url": "https://www.thecloroxcompany.com/wp-content/uploads/2021/08/Clorox-Healthcare-Hydrogen-Peroxide-Cleaner-Disinfectant-Canada_2.pdf"},
+  {"id": "cavicide1-fr", "country": "CA", "language": "fr", "url": "https://cdn.shopify.com/s/files/1/0533/7317/3956/files/SDS_FR_-_Cavicide_1.pdf"},
+  {"id": "cidex-opa-fr", "country": "CA", "language": "fr", "expectCas": ["643-79-8"], "url": "https://uqo.ca/sites/default/files/4a6761bdb192776574e5eaf09fef6d283a50ac89fiche-de-donnees-de-securite-cidex-opa.pdf"},
+  {"id": "oxivir-plus-fr", "country": "CA", "language": "fr", "expectCas": ["7722-84-1"], "url": "https://webserv-ext1.sanimarc.com/b2bservices/files/SDS/SDSDIVoxivirPlusF.pdf"},
+  {"id": "oxivir-tb-wipes-fr", "country": "CA", "language": "fr", "url": "https://uqo.ca/sites/default/files/fa2c2c82bebde4bf7b684878c55a5ab96135950cfiche-de-donnees-de-securite-lingettes-oxivir-tb.pdf"},
+  {"id": "virex-plus-fr", "country": "CA", "language": "fr", "url": "https://uqo.ca/sites/default/files/99f64a6392dbd00a872cca0a0cfdd49f2445aed4fds-virex-plus.pdf"},
+  {"id": "virkon-fr", "country": "CA", "language": "fr", "expectCas": ["70693-62-8"], "url": "https://cdn.shopify.com/s/files/1/0617/9818/7171/files/virkon_fds.pdf"},
+  {"id": "minuteman-tb-fr", "country": "CA", "language": "fr", "url": "https://cdn.shopify.com/s/files/1/0211/1760/files/tb_minuteman_sds_french.pdf"}
+]

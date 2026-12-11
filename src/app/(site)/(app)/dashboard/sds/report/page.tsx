@@ -72,7 +72,7 @@ async function Report() {
   const trainingTotals = summarizeTraining(training.staff, training.records, training.productsAddedOn, today).totals;
   const lastSession = training.records[0]?.trained_on ?? null;
   const ca = clinic.country === "CA";
-  const cites = ca ? (m.cites[clinic.state as "ON" | "BC" | "QC"] ?? m.cites.ON) : m.cites.US;
+  const cites = ca ? (m.cites[clinic.state as "ON" | "BC" | "QC" | "AB"] ?? m.cites.ON) : m.cites.US;
   const fmt = (iso: string | null) => formatDay(iso, clinic.country);
   const generated = ca
     ? new Date().toLocaleDateString(locale === "fr" ? "fr-CA" : "en-CA", { month: "long", day: "numeric", year: "numeric" })

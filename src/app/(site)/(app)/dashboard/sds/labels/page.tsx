@@ -55,6 +55,7 @@ const CA_CITATION: Record<string, string> = {
   ON: "O. Reg. 860, s. 1(1)",
   BC: "BC OHS Regulation, s. 5.1",
   QC: "CQLR c S-2.1, r 8.1, s. 7",
+  AB: "Alberta OHS Code, s. 394.1",
 };
 
 async function Intro() {

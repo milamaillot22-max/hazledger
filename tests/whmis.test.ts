@@ -10,12 +10,13 @@ import {
   WHMIS_REVIEWED_ON,
   WHMIS_RULES,
   WHMIS_SOURCES,
+  type WhmisProvince,
 } from "../src/features/readiness/whmis-rules.ts";
 import { CA_PROVINCE_CODES } from "../src/features/clinics/constants.ts";
 
 const today = "2026-12-09";
 const AUTO_IDS = new Set([...RULES.filter((r) => r.kind === "auto").map((r) => r.id), "sds_three_years"]);
-const OFFICIAL = /^https:\/\/www\.(ontario\.ca|worksafebc\.com|legisquebec\.gouv\.qc\.ca)\//;
+const OFFICIAL = /^https:\/\/(www\.(ontario\.ca|worksafebc\.com|legisquebec\.gouv\.qc\.ca)|search-ohs-laws\.alberta\.ca)\//;
 
 const sds = (over: Partial<ReadinessInput["docs"][number]> = {}) => ({
   status: "current",
@@ -27,7 +28,7 @@ const sds = (over: Partial<ReadinessInput["docs"][number]> = {}) => ({
 });
 const yes = (rule_id: string, answered_at = "2026-12-01T10:00:00Z") => ({ rule_id, answer: "yes" as const, rule_version: 1, answered_at });
 
-function ready(province: "ON" | "BC" | "QC"): ReadinessInput {
+function ready(province: WhmisProvince): ReadinessInput {
   const rules = WHMIS_RULES[province];
   return {
     docs: [
@@ -138,7 +139,7 @@ test("jurisdiction: US clinics keep OSHA HazCom, Canadian clinics get their prov
   assert.deepEqual(rulesFor(jurisdictionOf("US", "CA")).slice(0, RULES.length), [...RULES]);
   assert.equal(rulesFor(jurisdictionOf("US", "TX")), RULES);
   assert.equal(rulesFor(jurisdictionOf("CA", "QC")), WHMIS_RULES.QC);
-  assert.throws(() => jurisdictionOf("CA", "AB"));
+  assert.throws(() => jurisdictionOf("CA", "SK"));
 });
 
 test("Québec: a new product needs training before use, no confirmation can replace it (r 8.1, s. 32)", () => {
@@ -168,4 +169,16 @@ test("Canadian details show dates as YYYY-MM-DD", () => {
   const input = { ...ready("ON"), dateStyle: "iso" as const };
   assert.match(check(input, "team_access").detail, /2026-11-15/);
   assert.match(check(input, "on_updated_sds").detail, /2026-12-01/);
+});
+
+test("Alberta: rules come from OHS Code Part 29 and s. 24, with no annual review and no 3-year SDS limit", () => {
+  const rules = WHMIS_RULES.AB;
+  const ids = rules.map((r) => r.id);
+  assert.ok(!ids.includes("sds_three_years"));
+  assert.ok(!ids.some((id) => /_review$|_update$/.test(id)));
+  for (const r of rules) {
+    for (const c of r.citations) assert.match(c.ref, /^Alberta OHS Code s\. (24|39[4-9]|40\d)/, `${r.id}: ${c.ref}`);
+  }
+  assert.equal(rules.find((r) => r.id === "new_hazard_training")?.newProduct, "training_required");
+  assert.deepEqual(jurisdictionOf("CA", "AB"), { kind: "whmis", province: "AB" });
 });

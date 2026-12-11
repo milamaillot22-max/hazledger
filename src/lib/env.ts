@@ -46,6 +46,8 @@ const serverSchema = z.object({
   SMTP_PASSWORD: z.preprocess((v) => (typeof v === "string" ? (v.trim() === "" ? undefined : v.trim()) : v), z.string().min(1).optional()),
   /** Sender shown to clinics, e.g. "HazLedger <weekly@gethazledger.com>" (an address or alias of SMTP_USER's mailbox). */
   DIGEST_FROM: z.preprocess((v) => (clean(v) === "" ? undefined : clean(v)), z.string().min(3).optional()),
+  /** Where server error alerts go. Defaults to the contact address (sales@…). */
+  ERROR_ALERT_TO: z.preprocess((v) => (clean(v) === "" ? undefined : clean(v)), z.email().optional()),
   /**
    * Incoming orders (zero data entry). Clinics forward order confirmations to
    * <mailbox>+<clinic token>@domain; a cron job reads them over IMAP. Defaults to

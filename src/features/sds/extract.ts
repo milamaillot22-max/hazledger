@@ -53,13 +53,17 @@ Language: Canadian SDSs and labels are often in French, in English, or bilingual
 Use notes for anything the reviewer should double-check: illegible areas, missing pages, a document in a language other than English or French, a label photographed at an angle, or a document that is not an SDS at all.${french}`;
 }
 
+export type ScannerErrorCode = "not_configured" | "refused" | "incomplete" | "unreadable" | "api_error";
+
 export class ScannerError extends Error {
-  constructor(
-    message: string,
-    readonly code: "not_configured" | "refused" | "incomplete" | "unreadable" | "api_error"
-  ) {
+  // Declared field rather than a parameter property, so plain Node can run this
+  // file (scripts/sds-eval) without a TypeScript compiler.
+  readonly code: ScannerErrorCode;
+
+  constructor(message: string, code: ScannerErrorCode) {
     super(message);
     this.name = "ScannerError";
+    this.code = code;
   }
 }
 

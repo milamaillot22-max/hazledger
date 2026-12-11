@@ -12,7 +12,9 @@ test("staff see the poison centre of their state or province", () => {
   assert.equal(poisonRegion("CA", "ON"), "ON");
   assert.equal(poisonRegion("CA", "BC"), "BC");
   assert.equal(poisonRegion("CA", "QC"), "QC");
-  assert.equal(poisonRegion("CA", "AB"), "CA"); // never the US line in Canada
+  assert.equal(poisonRegion("CA", "AB"), "AB");
+  assert.equal(poisonRegion("CA", "SK"), "CA"); // never the US line in Canada
+  assert.equal(POISON_LINES.AB.display, "1-800-332-1414");
   assert.equal(POISON_LINES.QC.display, "1-800-463-5060");
   assert.equal(POISON_LINES.ON.display, "1-800-268-9017");
   assert.equal(POISON_LINES.BC.display, "1-800-567-8911");

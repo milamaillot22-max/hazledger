@@ -101,10 +101,12 @@ export const COUNTRY_CODES = COUNTRIES.map((c) => c.code) as [Country, ...Countr
  * Canadian provinces whose WHMIS employer rules HazLedger covers, each
  * checked article by article against the text in force:
  * ON: OHSA R.S.O. 1990 c O.1 + R.R.O. 1990, Reg. 860;
- * BC: OHS Regulation Part 5; QC: CQLR c S-2.1, r 8.1.
+ * BC: OHS Regulation Part 5; QC: CQLR c S-2.1, r 8.1;
+ * AB: OHS Code (Alta Reg 191/2021) Part 29.
  * The database accepts exactly these (clinics_ca_province_check).
  */
 export const CA_PROVINCES = [
+  { code: "AB", name: "Alberta" },
   { code: "BC", name: "British Columbia" },
   { code: "ON", name: "Ontario" },
   { code: "QC", name: "Québec" },

@@ -142,6 +142,11 @@ const DECANT_EXCEPTION: Record<WhmisProvince, Record<CourseLanguage, string>> = 
     en: "Exception: a portable container filled from a labelled container may carry only the product name if it is used only by the worker who filled it, during that shift.",
     fr: "Exception : un contenant portatif rempli à partir d'un contenant étiqueté peut porter seulement le nom du produit s'il est utilisé uniquement par la personne qui l'a rempli, pendant ce quart de travail.",
   },
+  // Alberta OHS Code, s. 400(2) (rule "ab_workplace_labels").
+  AB: {
+    en: "Exception: a portable container filled directly from a labelled container needs no work site label if all of the product is needed right away, it stays with and is used only by the worker who filled it, during that shift, and its contents are clearly identified.",
+    fr: "Exception : un contenant portatif rempli directement à partir d'un contenant étiqueté n'a pas besoin d'étiquette du lieu de travail si tout le produit est requis immédiatement, qu'il reste avec la personne qui l'a rempli et n'est utilisé que par elle, pendant ce quart de travail, et que son contenu est clairement identifié.",
+  },
 };
 
 export function whmisCourse(lang: CourseLanguage, province: WhmisProvince): WhmisCourse {
