@@ -33,7 +33,7 @@ export default function PublicTrainingPage({ params }: PageProps<"/t/[token]">) 
 function Footer({ cite, notice }: { cite?: string; notice?: { language: Language; clinicName: string } }) {
   const text = notice && UI_TEXT[notice.language];
   return (
-    <footer className="mt-12 text-xs text-slate-400">
+    <footer className="mt-12 text-xs text-slate-500">
       {notice && text && (
         // Notice at collection (Québec private sector Act, s. 8): who receives the worker's answers and where they are hosted.
         <p lang={notice.language} className="mx-auto mb-4 max-w-md text-center leading-relaxed">
@@ -66,6 +66,7 @@ async function Training({ params }: { params: PageProps<"/t/[token]">["params"] 
           <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-500">
             <GraduationCap className="size-6" />
           </span>
+          <h1 className="sr-only">HazLedger</h1>
           {(["en", "fr", "es"] as const).map((l) => (
             <p key={l} lang={l} className="mt-3 text-[15px] text-slate-700">
               {UI_TEXT[l].expired}

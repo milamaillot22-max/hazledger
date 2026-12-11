@@ -63,7 +63,7 @@ async function Invitation({ params, searchParams }: { params: PageProps<"/invite
   if (!inv || !clinic || invitationState(inv) !== "open" || query.error) {
     return card(
       <>
-        <p className="mt-6 text-[15px] text-slate-700">{m.invalid}</p>
+        <h1 className="mt-6 text-[15px] font-normal text-slate-700">{m.invalid}</h1>
         <Button asChild variant="outline" size="lg" className="mt-6">
           <Link href={routes.dashboard}>HazLedger</Link>
         </Button>

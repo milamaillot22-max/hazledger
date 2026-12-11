@@ -145,7 +145,7 @@ function renderBlock(block: Block, i: number) {
       );
     case "table":
       return (
-        <div key={i} className="relative overflow-x-auto rounded-2xl border border-slate-200/80">
+        <div key={i} tabIndex={0} role="region" aria-label="Table" className="relative overflow-x-auto rounded-2xl border border-slate-200/80 focus-visible:outline-2 focus-visible:outline-primary">
           <table className="w-full min-w-[480px] text-left text-sm">
             <thead className="bg-slate-50">
               <tr>

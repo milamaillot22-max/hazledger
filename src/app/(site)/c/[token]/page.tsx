@@ -31,7 +31,7 @@ export default function PublicSafetyPage({ params, searchParams }: PageProps<"/c
         <Suspense fallback={<PageSkeleton />}>
           <Library params={params} searchParams={searchParams} />
         </Suspense>
-        <footer className="mt-12 flex items-center justify-center gap-1.5 text-xs text-slate-400">
+        <footer className="mt-12 flex items-center justify-center gap-1.5 text-xs text-slate-500">
           <LogoMark className="size-4" />
           {siteConfig.name}
         </footer>
