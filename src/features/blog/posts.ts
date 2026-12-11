@@ -61,7 +61,7 @@ const ARTICLES: Post[] = [
     metaDescription: "OSHA's updated HazCom standard is phasing in. The employer deadline for substances was Nov 20, 2026. The full timeline and a checklist for clinics.",
     title: "HazCom 2024 deadlines: what dental, veterinary and medical practices must do — and when",
     description:
-      "OSHA's updated Hazard Communication Standard is phasing in. The employer deadline for substances is November 20, 2026. Here is the full timeline and a practical checklist.",
+      "OSHA's updated Hazard Communication Standard is phasing in. The employer deadline for substances was November 20, 2026; for mixtures it is May 19, 2028. Here is the full timeline and a practical checklist.",
     category: "Regulation",
     publishedAt: "2026-11-11",
     updatedAt: "2026-11-28",

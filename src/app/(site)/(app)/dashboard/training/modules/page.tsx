@@ -16,6 +16,9 @@ import { listTrainingModules } from "@/features/training/module-queries";
 import { getMessages } from "@/lib/i18n/locale";
 import type { Messages } from "@/lib/i18n/messages";
 
+// The AI call (Claude reads the document or writes the training) runs in this page's server action.
+export const maxDuration = 120;
+
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getMessages();
   return { title: t.modules.metaTitle };

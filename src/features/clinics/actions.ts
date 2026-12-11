@@ -11,7 +11,7 @@ import {
   PRACTICE_TYPE_VALUES,
   US_STATE_CODES,
 } from "@/features/clinics/constants";
-import { getActiveClinic, getUser } from "@/lib/auth/dal";
+import { ACTIVE_CLINIC_COOKIE, getUser, listMyClinics } from "@/lib/auth/dal";
 import { UI_LOCALE_COOKIE } from "@/lib/i18n/cookie";
 import { rememberEmailLanguage } from "@/lib/i18n/email-language";
 import { messagesFor } from "@/lib/i18n/messages";
@@ -71,11 +71,16 @@ export async function createClinic(
     return { status: "error", fieldErrors };
   }
 
-  // Guard against double submits: one clinic is created during onboarding.
-  if (await getActiveClinic()) redirect(routes.dashboard);
+  // First clinic: created once during onboarding (guards double submits).
+  // Another location ("Add a location", new=1): allowed, except a second
+  // submit of the same name within a minute.
+  const mine = await listMyClinics();
+  const addingLocation = formData.get("new") === "1";
+  if (mine.length > 0 && !addingLocation) redirect(routes.dashboard);
+  if (addingLocation && (await recentlyCreated(user.id, parsed.data.name))) redirect(routes.dashboard);
 
   const supabase = await createClient();
-  const { error } = await supabase.rpc("create_clinic", {
+  const { data: clinicId, error } = await supabase.rpc("create_clinic", {
     p_name: parsed.data.name,
     p_state: parsed.data.state,
     p_practice_type: parsed.data.practiceType,
@@ -89,6 +94,9 @@ export async function createClinic(
     };
   }
 
+  // The new clinic becomes the active one (location switcher).
+  if (clinicId) (await cookies()).set(ACTIVE_CLINIC_COOKIE, clinicId, { httpOnly: true, sameSite: "lax", secure: true, path: "/", maxAge: 60 * 60 * 24 * 365 });
+
   // Emails follow the clinic's interface language (Québec clinics: French by default).
   const chosen = (await cookies()).get(UI_LOCALE_COOKIE)?.value;
   const language =
@@ -97,4 +105,17 @@ export async function createClinic(
 
   // Card-required trial: choose a plan first, then the team QR poster.
   redirect(`${routes.billing}?start=1`);
+}
+
+/** A clinic with this name created by this user in the last minute (double submit). */
+async function recentlyCreated(userId: string, name: string) {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("clinics")
+    .select("id")
+    .eq("created_by", userId)
+    .eq("name", name.trim())
+    .gte("created_at", new Date(Date.now() - 60_000).toISOString())
+    .limit(1);
+  return Boolean(data?.length);
 }

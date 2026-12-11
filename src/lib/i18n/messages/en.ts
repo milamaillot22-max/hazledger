@@ -12,6 +12,7 @@ export const en = {
       bloodborne: "Bloodborne",
       readiness: "Inspection check",
       teamQr: "Team QR",
+      team: "Team",
       billing: "Billing",
     },
     navLabel: "App",

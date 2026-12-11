@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 
@@ -45,10 +46,31 @@ export async function requireUser(): Promise<SessionUser> {
   return user;
 }
 
-/** First clinic the user belongs to (multi-clinic switcher comes later). */
-export const getActiveClinic = cache(async (): Promise<ActiveClinic | null> => {
+/** Cookie holding the clinic (location) the user last chose. Not a permission: membership is always re-checked. */
+export const ACTIVE_CLINIC_COOKIE = "hl_clinic";
+
+type MembershipRow = {
+  role: string;
+  clinics: { id: string; name: string; state: string; country: string | null; practice_type: string; qr_poster_printed_at: string | null } | null;
+};
+
+function toActiveClinic(row: MembershipRow): ActiveClinic | null {
+  if (!row.clinics) return null;
+  return {
+    id: row.clinics.id,
+    name: row.clinics.name,
+    state: row.clinics.state,
+    country: row.clinics.country === "CA" ? "CA" : "US",
+    practiceType: row.clinics.practice_type as PracticeType,
+    role: row.role as ClinicRole,
+    qrPosterPrintedAt: row.clinics.qr_poster_printed_at,
+  };
+}
+
+/** Every clinic (location) the user belongs to, oldest first. */
+export const listMyClinics = cache(async (): Promise<ActiveClinic[]> => {
   const user = await getUser();
-  if (!user) return null;
+  if (!user) return [];
 
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -56,21 +78,18 @@ export const getActiveClinic = cache(async (): Promise<ActiveClinic | null> => {
     .select("role, clinics ( id, name, state, country, practice_type, qr_poster_printed_at )")
     .eq("user_id", user.id)
     .order("created_at", { ascending: true })
-    .limit(1)
-    .maybeSingle();
+    .limit(200);
 
   if (error) throw new Error(`Failed to load clinic: ${error.message}`);
-  if (!data?.clinics) return null;
+  return ((data ?? []) as MembershipRow[]).map(toActiveClinic).filter((c): c is ActiveClinic => c !== null);
+});
 
-  return {
-    id: data.clinics.id,
-    name: data.clinics.name,
-    state: data.clinics.state,
-    country: data.clinics.country === "CA" ? "CA" : "US",
-    practiceType: data.clinics.practice_type as PracticeType,
-    role: data.role as ClinicRole,
-    qrPosterPrintedAt: data.clinics.qr_poster_printed_at,
-  };
+/** The clinic chosen in the location switcher, or the user's first clinic. */
+export const getActiveClinic = cache(async (): Promise<ActiveClinic | null> => {
+  const clinics = await listMyClinics();
+  if (clinics.length === 0) return null;
+  const chosen = (await cookies()).get(ACTIVE_CLINIC_COOKIE)?.value;
+  return clinics.find((c) => c.id === chosen) ?? clinics[0];
 });
 
 /** Use in every tenant-scoped page: sends users without a clinic to onboarding. */

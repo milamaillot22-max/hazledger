@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { activityLines, buildDigest, mondayOf, trendLine, type DigestInput } from "../src/features/digest/build.ts";
+import { activityLines, buildDigest, digestLanguage, mondayOf, trendLine, type DigestInput } from "../src/features/digest/build.ts";
 import { signUnsubscribe, unsubscribeQuery, verifyUnsubscribe } from "../src/features/digest/unsubscribe.ts";
 
 const base = (over: Partial<DigestInput> = {}): DigestInput => ({
@@ -105,4 +105,13 @@ test("unsubscribe links are signed per clinic and user", () => {
   assert.ok(!verifyUnsubscribe("other", "clinic-1", "user-1", t));
   assert.ok(!verifyUnsubscribe("secret", "clinic-1", "user-1", "short"));
   assert.match(unsubscribeQuery("secret", "c", "u"), /^c=c&u=u&t=[\w-]+$/);
+});
+
+test("each recipient gets the email in the language they chose (Canada only)", () => {
+  assert.equal(digestLanguage("CA", "QC", null), "fr");
+  assert.equal(digestLanguage("CA", "QC", "en"), "en");
+  assert.equal(digestLanguage("CA", "ON", null), "en");
+  assert.equal(digestLanguage("CA", "ON", "fr"), "fr");
+  assert.equal(digestLanguage("US", "NY", "fr"), "en");
+  assert.equal(digestLanguage("CA", "BC", "es"), "en");
 });

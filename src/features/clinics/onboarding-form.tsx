@@ -30,7 +30,7 @@ import { cn } from "@/lib/utils";
 const FIELD_CLASS =
   "h-12 rounded-xl border-slate-200 bg-white px-4 text-[15px] shadow-xs placeholder:text-slate-400 focus-visible:border-primary focus-visible:ring-sky-100";
 
-export function OnboardingForm({ locale = "en" }: { locale?: UiLocale }) {
+export function OnboardingForm({ locale = "en", addingLocation = false }: { locale?: UiLocale; addingLocation?: boolean }) {
   const t = messagesFor(locale);
   const m = t.onboarding;
   const [state, formAction] = useActionState<CreateClinicState, FormData>(
@@ -51,6 +51,7 @@ export function OnboardingForm({ locale = "en" }: { locale?: UiLocale }) {
   return (
     <form action={formAction} noValidate>
       <input type="hidden" name="lang" value={locale} />
+      {addingLocation ? <input type="hidden" name="new" value="1" /> : null}
       {state.message ? (
         <div
           role="alert"

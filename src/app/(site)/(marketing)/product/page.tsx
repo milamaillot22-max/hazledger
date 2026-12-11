@@ -37,7 +37,7 @@ const SECURITY: { icon: LucideIcon; title: string; body: string }[] = [
 
 const ROADMAP = [
   "Supplier revision alerts",
-  "Per-room product mapping",
+  "Team member invitations",
   "Multi-location dashboard",
 ];
 

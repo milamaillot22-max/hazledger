@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { routes } from "@/config/site";
 import { cn } from "@/lib/utils";
 
-type NavKey = "overview" | "sds" | "orders" | "training" | "bloodborne" | "readiness" | "teamQr" | "billing";
+type NavKey = "overview" | "sds" | "orders" | "training" | "bloodborne" | "readiness" | "teamQr" | "team" | "billing";
 
 const ITEMS: { href: string; key: NavKey; exact: boolean; usOnly?: boolean }[] = [
   { href: routes.dashboard, key: "overview", exact: true },
@@ -16,6 +16,7 @@ const ITEMS: { href: string; key: NavKey; exact: boolean; usOnly?: boolean }[] =
   { href: routes.bloodborne, key: "bloodborne", exact: false, usOnly: true },
   { href: routes.readiness, key: "readiness", exact: false },
   { href: routes.teamAccess, key: "teamQr", exact: false },
+  { href: routes.team, key: "team", exact: false },
   { href: routes.billing, key: "billing", exact: false },
 ];
 

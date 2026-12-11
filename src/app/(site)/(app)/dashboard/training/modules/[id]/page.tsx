@@ -13,6 +13,9 @@ import { getTrainingModule } from "@/features/training/module-queries";
 import { formatDay } from "@/lib/i18n/format";
 import { getMessages } from "@/lib/i18n/locale";
 
+// The AI call (Claude reads the document or writes the training) runs in this page's server action.
+export const maxDuration = 120;
+
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getMessages();
   return { title: t.modules.moduleMetaTitle };

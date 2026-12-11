@@ -14,6 +14,7 @@ export const fr: Messages = {
       bloodborne: "Pathogènes",
       readiness: "Vérification",
       teamQr: "QR de l'équipe",
+      team: "Équipe",
       billing: "Facturation",
     },
     navLabel: "Application",
