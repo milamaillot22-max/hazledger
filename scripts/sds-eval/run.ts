@@ -62,7 +62,7 @@ async function evaluate(f: Fixture): Promise<Result> {
       fixture: f,
       status: "downloaded",
       textChars: text.length,
-      error: `${bytes.length} bytes; section 3 ${
+      error: `${bytes.length} bytes, ${text.replace(/\s/g, "").length} text chars; section 3 ${
         s3
           ? `found, ${casNumbersIn(s3).length} CAS`
           : `not found (${text.split("\n").filter((l) => /composition|ingr[eé]dients/i.test(l)).slice(0, 3).map((l) => JSON.stringify(l.trim().slice(0, 60))).join(" / ") || "no composition heading"})`
@@ -131,7 +131,8 @@ if (downloadOnly) {
     }
     const failed = r.score!.checks.filter((c) => !c.ok);
     const verdict = failed.length === 0 ? "✅" : failed.map((c) => `${c.severity === "critical" ? "❌" : "⚠️"} ${c.name}: ${c.detail}`).join("<br>");
-    lines.push(`| ${r.fixture.id} | ${r.fixture.country}/${r.fixture.language} | ${r.score!.sections} | ${r.seconds} | ${verdict} |`);
+    const scan = r.score!.grounded ? "" : " (scanned PDF: values not checked against text)";
+    lines.push(`| ${r.fixture.id} | ${r.fixture.country}/${r.fixture.language} | ${r.score!.sections} | ${r.seconds} | ${verdict}${scan} |`);
   }
 }
 const report = lines.join("\n") + "\n";

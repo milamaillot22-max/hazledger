@@ -20,7 +20,11 @@ export type Fixture = {
 
 export type Severity = "critical" | "major";
 export type Check = { name: string; ok: boolean; severity: Severity; detail?: string };
-export type Score = { checks: Check[]; passed: boolean; casRecall: number | null; sections: number };
+/** grounded = false when the PDF is a scan with no text layer: values cannot be checked against its text. */
+export type Score = { checks: Check[]; passed: boolean; casRecall: number | null; sections: number; grounded: boolean };
+
+/** Below this many non-blank characters the PDF is treated as a scan (no usable text layer). */
+export const MIN_TEXT_CHARS = 1500;
 
 const CAS_IN_TEXT = /(?<![\d-])(\d{2,7})-(\d{2})-(\d)(?![\d-])/g;
 
@@ -82,6 +86,17 @@ export function scoreExtraction(extraction: SdsExtraction, text: string, fixture
     checks.push({ name, ok, severity, detail: ok ? undefined : detail });
 
   add("Recognised as an SDS", extraction.document_type === "sds", "critical", `document_type = ${extraction.document_type}`);
+
+  const grounded = text.replace(/\s/g, "").length >= MIN_TEXT_CHARS;
+  if (!grounded) {
+    const sections = new Set(extraction.sections.map((s) => s.number)).size;
+    add("Product name found", !!extraction.product_name, "major", "none reported");
+    add("Ingredients found", extraction.ingredients.length > 0, "major", "none reported");
+    for (const cas of extraction.ingredients.map((i) => i.cas_number).filter((c): c is string => !!c)) {
+      add(`CAS ${cas} passes its check digit`, isValidCas(cas), "major", "invalid check digit");
+    }
+    return { checks, passed: checks.every((c) => c.ok), casRecall: null, sections, grounded };
+  }
 
   // Hallucination checks: everything reported must be printed in the document.
   const reportedCas = extraction.ingredients.map((i) => i.cas_number?.trim()).filter((c): c is string => !!c);
@@ -156,5 +171,5 @@ export function scoreExtraction(extraction: SdsExtraction, text: string, fixture
   }
 
   const passed = checks.every((c) => c.ok);
-  return { checks, passed, casRecall, sections };
+  return { checks, passed, casRecall, sections, grounded };
 }

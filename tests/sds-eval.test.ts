@@ -18,7 +18,8 @@ Isopropanol            67 – 63 - 0      10-20 %
 2-Butoxyethanol        111-76-2         1-5 %
 SECTION 4: First-aid measures
 SECTION 8: Exposure controls  (OEL for ethanol 64-17-5)
-SECTION 16: Other information`;
+SECTION 9: Physical and chemical properties
+${"Appearance: clear liquid. Odour: alcohol-like. pH: 7.\n".repeat(40)}SECTION 16: Other information`;
 
 const fixture: Fixture = { id: "t", url: "https://example.org/t.pdf", country: "US", language: "en", expectCas: ["67-63-0"] };
 
@@ -106,4 +107,10 @@ test("section3 finds numbered and French headings without the word Section", () 
   assert.deepEqual(casNumbersIn(section3(en)!), ["64-17-5"]);
   const fr = "RUBRIQUE 2\nCOMPOSITION/INFORMATIONS SUR LES COMPOSANTS\nPeroxyde d'hydrogène 7722-84-1\nPREMIERS SOINS\nEau 7732-18-5";
   assert.deepEqual(casNumbersIn(section3(fr)!), ["7722-84-1"]);
+});
+
+test("a scanned PDF with no text layer is not scored as invented values", () => {
+  const score = scoreExtraction(good, "   \n  ", fixture);
+  assert.equal(score.grounded, false);
+  assert.equal(score.passed, true);
 });
