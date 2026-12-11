@@ -58,7 +58,7 @@ export const AHA_TEXT_US: AhaText = {
   steps: [
     { label: "Snap", title: "Snap the label or upload the SDS", body: "Your assistant photographs the bottle or drops in the manufacturer's PDF." },
     { label: "AI analysis", title: "Claude AI reads it for you", body: "Hazards, PPE, first aid and all 16 sections — extracted in about 30 seconds." },
-    { label: "Compliant", title: "Your clinic turns green", body: "You confirm, the library updates, and your team's QR poster shows it instantly." },
+    { label: "Ready", title: "Your clinic turns green", body: "You confirm, the library updates, and your team's QR poster shows it instantly." },
   ],
   cta: "Try it with your own SDS",
   ctaNote: `Free for ${siteConfig.trialDays} days · Cancel anytime`,

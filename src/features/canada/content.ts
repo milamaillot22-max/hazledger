@@ -174,7 +174,7 @@ export const CANADA_TEXT: Record<CanadaLocale, CanadaText> = {
     },
     aha: {
       eyebrow: "How it works",
-      title: "From supplier SDS to compliant record in three steps",
+      title: "From supplier SDS to an inspection-ready record in three steps",
       steps: [
         { label: "Capture", title: "Label or SDS capture", body: "Photograph the container or upload the supplier's PDF, in English, French or both." },
         { label: "Extraction", title: "Extraction of all 16 sections", body: "Classification, pictograms, first aid, protective equipment and revision date are extracted in about 30 seconds." },
@@ -409,7 +409,7 @@ export const CANADA_TEXT: Record<CanadaLocale, CanadaText> = {
     },
     aha: {
       eyebrow: "Fonctionnement",
-      title: "De la FDS du fournisseur à un dossier conforme, en trois étapes",
+      title: "De la FDS du fournisseur à un dossier prêt pour l'inspection, en trois étapes",
       steps: [
         { label: "Saisie", title: "Numérisation de l'étiquette ou de la FDS", body: "Photographiez le contenant ou téléversez le PDF du fournisseur, en français, en anglais ou bilingue." },
         {
@@ -462,7 +462,7 @@ export const CANADA_TEXT: Record<CanadaLocale, CanadaText> = {
         {
           alt: "Équipe vétérinaire effectuant une échographie sur un petit chien",
           room: "Salle de soins vétérinaires",
-          caption: "Gaz anesthésiques et réactifs de laboratoire, accessibles à chaque technicien.",
+          caption: "Gaz anesthésiques et réactifs de laboratoire, accessibles à toute l'équipe technique.",
         },
       ],
     },
@@ -507,7 +507,7 @@ export const CANADA_TEXT: Record<CanadaLocale, CanadaText> = {
       description:
         "Au Québec, les étiquettes et les fiches de données de sécurité doivent être offertes en français. HazLedger l'est intégralement, de l'interface aux documents remis aux travailleurs.",
       items: [
-        { title: "Interface en français", body: "Écrans, notifications et rapport hebdomadaire sont offerts en français; chaque utilisateur peut choisir l'anglais." },
+        { title: "Interface en français", body: "Écrans, notifications et rapport hebdomadaire sont offerts en français; chaque personne peut choisir l'anglais." },
         { title: "Résumés de FDS en français", body: "Les résumés sont établis à partir de la version française des FDS bilingues." },
         { title: "Étiquettes du lieu de travail", body: "Les étiquettes SIMDUT des produits transvidés sont produites en français, avec pictogrammes et mentions réglementaires." },
         { title: "Formation SIMDUT en français", body: "La formation générale et les formations propres à chaque produit sont attestées par la signature de chaque travailleur." },
@@ -554,7 +554,7 @@ export const CANADA_TEXT: Record<CanadaLocale, CanadaText> = {
         },
         {
           q: "La solution est-elle offerte entièrement en français?",
-          a: "L'interface, l'accès des travailleurs, les étiquettes du lieu de travail, la formation SIMDUT et le rapport hebdomadaire sont offerts en français. Les cliniques situées au Québec sont configurées en français par défaut; chaque utilisateur peut choisir l'anglais.",
+          a: "L'interface, l'accès des travailleurs, les étiquettes du lieu de travail, la formation SIMDUT et le rapport hebdomadaire sont offerts en français. Les cliniques situées au Québec sont configurées en français par défaut; chaque personne peut choisir l'anglais.",
         },
         {
           q: "Comment les FDS bilingues sont-elles traitées?",
@@ -609,7 +609,7 @@ export const CANADA_TEXT: Record<CanadaLocale, CanadaText> = {
       },
       ON: {
         name: "Ontario",
-        inspector: "Ministère du Travail (MTIFDC)",
+        inspector: "ministère du Travail (MTIFDC)",
         law: "Loi sur la santé et la sécurité au travail et Règlement 860",
         metaTitle: "SIMDUT en Ontario : exigences pour les cliniques",
         metaDescription:

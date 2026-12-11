@@ -37,8 +37,7 @@ const SECURITY: { icon: LucideIcon; title: string; body: string }[] = [
 
 const ROADMAP = [
   "Supplier revision alerts",
-  "Team member invitations",
-  "Multi-location dashboard",
+  "Multi-location overview: every location's inspection check on one screen",
 ];
 
 export default function ProductPage() {

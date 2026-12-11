@@ -59,11 +59,11 @@ const FAQ = [
   },
   {
     q: "Can I cancel anytime?",
-    a: "Yes, from Billing in your dashboard. Your plan stays active until the end of the period you have paid for and is not renewed. Your records remain yours — ask us for a copy at any time.",
+    a: "Yes, from Billing in your dashboard. Your plan stays active until the end of the period you have paid for and is not renewed. Your records remain yours: export everything in one click from Billing, at any time.",
   },
   {
     q: "We have several locations or a DSO.",
-    a: `Pricing is per location. For groups, contact ${siteConfig.contactEmail} — a multi-location dashboard is on our roadmap.`,
+    a: `Pricing is per location. One sign-in manages all your locations: each keeps its own library, QR poster and training log, you switch between them in one click, and you invite colleagues to each. For groups and DSOs, contact ${siteConfig.contactEmail}.`,
   },
 ];
 

@@ -110,7 +110,7 @@ export const SOLUTIONS: Solution[] = [
       },
       {
         q: "Does HazLedger work for multiple locations?",
-        a: "Yes, priced per location. Today each location is set up as its own clinic, with its own sign-in email, library and QR poster. One sign-in for several locations and a multi-location dashboard are on our roadmap — contact us for groups and DSOs.",
+        a: "Yes, priced per location. One sign-in manages all your locations: each keeps its own library, QR poster and training log, you switch between them in one click, and you invite colleagues to each. Contact us for groups and DSOs.",
       },
       {
         q: "How do staff access SDSs during an exposure?",
