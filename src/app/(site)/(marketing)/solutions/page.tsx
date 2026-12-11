@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { FinalCta } from "@/components/marketing/final-cta";
 import { PageBackdrop } from "@/components/marketing/page-backdrop";
 import { Specialties } from "@/components/marketing/specialties";
-import { routes, siteConfig } from "@/config/site";
+import { routes, siteConfig, SHARE_IMAGE } from "@/config/site";
 import { SOLUTIONS } from "@/features/solutions/data";
 import { jsonLd, solutionsHubStructuredData } from "@/lib/seo";
 
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: "/solutions" },
-  openGraph: { url: "/solutions", title: `${TITLE} | ${siteConfig.name}`, description: DESCRIPTION, siteName: siteConfig.name, type: "website" },
+  openGraph: { url: "/solutions", title: `${TITLE} | ${siteConfig.name}`, description: DESCRIPTION, siteName: siteConfig.name, type: "website", locale: "en_US", images: [SHARE_IMAGE] },
 };
 
 /** Hub for the specialty pages: one crawlable entry point, no more 404 on /solutions. */

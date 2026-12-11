@@ -39,10 +39,15 @@ export function TrainingView({
   overview,
   today,
   country,
+  practiceType,
+  annualRefresher = false,
   t,
   locale,
 }: {
   locale: UiLocale;
+  practiceType: string;
+  /** The state requires training updates at least once a year (Minnesota, Minn. R. 5206.0700). */
+  annualRefresher?: boolean;
   clinicName: string;
   canEdit: boolean;
   overview: TrainingOverview;
@@ -59,6 +64,11 @@ export function TrainingView({
   const active = staff.filter((s) => statuses.get(s.id)?.kind !== "former");
   const former = staff.filter((s) => statuses.get(s.id)?.kind === "former");
   const names = new Map(staff.map((s) => [s.id, s.full_name]));
+  const yearAgo = new Date(Date.parse(`${today}T00:00:00Z`) - 365 * 86_400_000).toISOString().slice(0, 10);
+  const refresherDue = (id: string) => {
+    const l = last.get(id);
+    return annualRefresher && !!l && l.trained_on < yearAgo && statuses.get(id)?.kind !== "needs_initial";
+  };
 
   return (
     <>
@@ -101,14 +111,23 @@ export function TrainingView({
           ) : (
             <ul className="divide-y divide-slate-100">
               {active.map((s) => (
-                <StaffItem key={s.id} staff={s} status={statuses.get(s.id)!} last={last.get(s.id)} canEdit={canEdit} country={country} t={t} />
+                <StaffItem
+                  key={s.id}
+                  staff={s}
+                  status={statuses.get(s.id)!}
+                  last={last.get(s.id)}
+                  refresherDue={refresherDue(s.id)}
+                  canEdit={canEdit}
+                  country={country}
+                  t={t}
+                />
               ))}
             </ul>
           )}
           {canEdit ? (
             <div className="border-t border-slate-100 bg-slate-50/60 px-5 py-5 print:hidden">
               <h3 className="mb-3 text-sm font-semibold text-slate-900">{m.addStaff}</h3>
-              <AddStaffForm locale={locale} />
+              <AddStaffForm locale={locale} practiceType={practiceType} />
             </div>
           ) : null}
         </section>
@@ -226,6 +245,7 @@ function StaffItem({
   staff,
   status,
   last,
+  refresherDue = false,
   canEdit,
   country,
   t,
@@ -233,22 +253,30 @@ function StaffItem({
   staff: StaffRow;
   status: TrainingStatus;
   last?: { topic: string; trained_on: string };
+  refresherDue?: boolean;
   canEdit: boolean;
   country: string;
   t: Messages;
 }) {
   const m = t.training;
   const date = (iso: string | null) => formatDay(iso, country);
+  const topics = m.topics[country === "CA" ? "CA" : "US"];
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5">
       <div className="min-w-0 basis-full sm:basis-0 sm:grow">
         <p className="font-medium text-slate-900">{staff.full_name}</p>
         <p className="text-xs text-slate-500">
-          {staff.job_title ?? "—"}
-          {last ? m.lastTrained(date(last.trained_on)) : m.noTraining}
+          {staff.job_title ? `${staff.job_title} · ` : ""}
+          {last ? m.lastTraining(topics[last.topic as TrainingTopic] ?? last.topic, date(last.trained_on)) : m.noTrainingYet}
         </p>
       </div>
       <StatusBadge status={status} t={t} />
+      {refresherDue && (
+        <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800 ring-1 ring-amber-100">
+          <AlertTriangle className="size-3.5" />
+          {m.refresherDue}
+        </span>
+      )}
       {canEdit ? (
         <form action={markStaffLeft} className="ml-auto print:hidden">
           <input type="hidden" name="id" value={staff.id} />

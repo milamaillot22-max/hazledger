@@ -17,12 +17,15 @@
  *   re-confirmed at least once a year.
  */
 
+import type { HazardTrigger } from "./hazards.ts";
+
 export const RULES_REVIEWED_ON = "2026-12-09";
 
 /** A manual answer counts for one year, then is asked again. */
 export const ANSWER_VALID_DAYS = 365;
 
 const HCS_URL = "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.1200";
+const MEDICAL_FIRST_AID_URL = "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.151";
 const RECORDS_URL = "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.1020";
 const HCS_2024_DATES_URL = "https://www.federalregister.gov/documents/2026/01/15/2026-00653/hazard-communication-standard";
 
@@ -34,13 +37,14 @@ export const HCS_2024_EMPLOYER_DEADLINES = {
   mixtures: "2028-05-19", // (j)(3)(ii)
 } as const;
 
-export type RuleArea = "chemicals" | "sds" | "labels" | "training" | "program";
+export type RuleArea = "chemicals" | "sds" | "labels" | "training" | "emergency" | "program";
 
 export const AREA_LABELS: Record<RuleArea, string> = {
   chemicals: "Chemical list",
   sds: "Safety data sheets",
   labels: "Labels",
   training: "Training",
+  emergency: "Emergency washing",
   program: "Written program",
 };
 
@@ -74,6 +78,12 @@ export type ManualRule = BaseRule & {
   fix: string;
   /** Some clinics have no such item (e.g. no secondary containers). */
   allowNotApplicable?: boolean;
+  /**
+   * The rule applies only when a confirmed SDS in the library carries these
+   * hazards (see ./hazards.ts). Without such a product it is not applicable,
+   * and adding one asks the question again.
+   */
+  appliesTo?: HazardTrigger;
 };
 
 export type Rule = AutoRule | ManualRule;
@@ -227,6 +237,22 @@ export const RULES = [
       { ref: "29 CFR 1910.1200(h)(2)", url: HCS_URL },
       { ref: "29 CFR 1910.1200(h)(3)", url: HCS_URL },
     ],
+  },
+
+  // ── Emergency washing ─────────────────────────────────────────
+  {
+    id: "eyewash_corrosives",
+    version: 1,
+    kind: "manual",
+    area: "emergency",
+    appliesTo: "corrosive",
+    title: "An eyewash within the work area where corrosive products are used",
+    requirement:
+      "Where the eyes or body of any person may be exposed to injurious corrosive materials, suitable facilities for quick drenching or flushing of the eyes and body are provided within the work area for immediate emergency use. OSHA refers to ANSI Z358.1 as guidance: a unit reachable in about 10 seconds, giving 15 minutes of tepid flushing.",
+    question:
+      "Is there an eyewash (a plumbed or self-contained unit, not a squeeze bottle alone) within the work area of each of these products, reachable without obstacles and checked regularly?",
+    fix: "Install a plumbed or self-contained eyewash in each work area where these products are used, keep the way to it clear, and check it regularly.",
+    citations: [{ ref: "29 CFR 1910.151(c)", url: MEDICAL_FIRST_AID_URL }],
   },
 
   // ── Written program ───────────────────────────────────────────

@@ -27,7 +27,7 @@ export async function loadReadinessInput(
   const [docs, clinic, staff, records, answers, orderItems] = await Promise.all([
     supabase
       .from("sds_documents")
-      .select("id, status, document_type, product_name, revision_date, archived_at, reviewed_at")
+      .select("id, status, document_type, product_name, revision_date, archived_at, reviewed_at, pictograms, hazard_statements")
       .eq("clinic_id", clinicId)
       .neq("status", "failed")
       .limit(5000),

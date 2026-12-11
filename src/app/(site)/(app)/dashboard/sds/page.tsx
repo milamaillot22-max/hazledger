@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Archive, CheckCircle2, ChevronRight, ClipboardList, FileSearch, FileText, ScanLine, Tags, MapPinned } from "lucide-react";
+import { Archive, CheckCircle2, ChevronRight, ClipboardList, FileSearch, FileText, ScanLine, Search, Tags, MapPinned, X } from "lucide-react";
 
 import { GhsDiamond } from "@/components/marketing/ghs-pictogram";
 import { Button } from "@/components/ui/button";
 import { routes } from "@/config/site";
 import { SdsStatusBadge } from "@/features/sds/components/status-badge";
+import { filterSds, parseQuery, parseStatusFilter, type SdsStatusFilter } from "@/features/sds/filter";
 import { countArchivedSds, listSdsDocuments, type SdsListItem } from "@/features/sds/queries";
 import type { GhsCode } from "@/features/sds/schema";
 import { requirePlan } from "@/features/billing/server";
@@ -39,6 +40,20 @@ async function Library({ searchParams }: { searchParams: PageProps<"/dashboard/s
     current: docs.filter((d) => d.status === "current").length,
     review: docs.filter((d) => d.status === "needs_review").length,
     failed: docs.filter((d) => d.status === "failed").length,
+  };
+  const query = parseQuery(params.q);
+  const status = parseStatusFilter(params.status);
+  const shown = filterSds(docs, query, status);
+  const filtered = Boolean(query || status);
+  // Builds a library URL that keeps the other filter.
+  const libraryHref = (next: { q?: string; status?: SdsStatusFilter | null }) => {
+    const qs = new URLSearchParams();
+    const q = next.q ?? query;
+    const s = next.status === undefined ? status : next.status;
+    if (q) qs.set("q", q);
+    if (s) qs.set("status", s);
+    const str = qs.toString();
+    return str ? `${routes.sdsLibrary}?${str}` : routes.sdsLibrary;
   };
 
   return (
@@ -104,26 +119,29 @@ async function Library({ searchParams }: { searchParams: PageProps<"/dashboard/s
       ) : null}
 
       <div className="mt-6 flex flex-wrap items-end justify-between gap-3">
-        <dl className="grid grow grid-cols-3 gap-3 sm:max-w-xl">
-          {[
-            {
-              label: t.counts.current,
-              value: counts.current,
-              tone: "text-emerald-700",
-            },
-            {
-              label: t.counts.review,
-              value: counts.review,
-              tone: "text-amber-700",
-            },
-            { label: t.counts.failed, value: counts.failed, tone: "text-red-700" },
-          ].map((s) => (
-            <div key={s.label} className="rounded-2xl border border-slate-200/80 bg-white px-4 py-3">
-              <dt className="text-xs text-slate-500">{s.label}</dt>
-              <dd className={`font-heading text-2xl font-semibold tabular ${s.tone}`}>{s.value}</dd>
-            </div>
-          ))}
-        </dl>
+        <div className="grid grow grid-cols-3 gap-3 sm:max-w-xl">
+          {(
+            [
+              { key: "current", label: t.counts.current, value: counts.current, tone: "text-emerald-700" },
+              { key: "needs_review", label: t.counts.review, value: counts.review, tone: "text-amber-700" },
+              { key: "failed", label: t.counts.failed, value: counts.failed, tone: "text-red-700" },
+            ] as const
+          ).map((s) => {
+            const active = status === s.key;
+            return (
+              // Each count is also a filter: click to show only those SDSs, click again to show all.
+              <Link
+                key={s.key}
+                href={libraryHref({ status: active ? null : s.key })}
+                aria-current={active ? "true" : undefined}
+                className={`rounded-2xl border bg-white px-4 py-3 transition hover:border-sky-300 ${active ? "border-primary ring-2 ring-sky-100" : "border-slate-200/80"}`}
+              >
+                <span className="block text-xs text-slate-500">{s.label}</span>
+                <span className={`block font-heading text-2xl font-semibold tabular ${s.tone}`}>{s.value}</span>
+              </Link>
+            );
+          })}
+        </div>
         <Link
           href={routes.sdsArchive}
           className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 underline-offset-4 hover:text-primary hover:underline"
@@ -151,12 +169,52 @@ async function Library({ searchParams }: { searchParams: PageProps<"/dashboard/s
         </div>
       ) : (
         <>
-          <ul className="mt-6 divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-lg shadow-slate-200/50 sm:hidden">
-            {docs.map((d) => (
+          <form action={routes.sdsLibrary} role="search" className="mt-6 flex flex-wrap items-center gap-2">
+            {status ? <input type="hidden" name="status" value={status} /> : null}
+            <label htmlFor="sds-search" className="sr-only">
+              {t.searchLabel}
+            </label>
+            <div className="relative min-w-0 grow sm:max-w-md">
+              <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400" />
+              <input
+                id="sds-search"
+                name="q"
+                type="search"
+                defaultValue={query}
+                maxLength={100}
+                placeholder={t.searchPlaceholder}
+                className="h-11 w-full rounded-xl border border-slate-200 bg-white pr-3 pl-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-sky-100 focus:outline-none"
+              />
+            </div>
+            <Button type="submit" size="xl" variant="outline" className={OUTLINE}>
+              {t.searchButton}
+            </Button>
+            {filtered ? (
+              <Link
+                href={routes.sdsLibrary}
+                className="inline-flex items-center gap-1 text-sm font-medium text-slate-600 underline-offset-4 hover:text-primary hover:underline"
+              >
+                <X className="size-4" />
+                {t.clearFilters}
+              </Link>
+            ) : null}
+            {filtered ? (
+              <p role="status" className="basis-full text-xs text-slate-500">
+                {t.showing(shown.length, docs.length)}
+              </p>
+            ) : null}
+          </form>
+          {shown.length === 0 ? (
+            <p className="mt-4 rounded-2xl border border-dashed border-slate-200 bg-white px-6 py-10 text-center text-sm text-slate-600">
+              {t.noMatch}
+            </p>
+          ) : null}
+          <ul className={`mt-6 divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-lg shadow-slate-200/50 sm:hidden ${shown.length ? "" : "hidden"}`}>
+            {shown.map((d) => (
               <LibraryCard key={d.id} doc={d} m={m} date={date} />
             ))}
           </ul>
-          <div className="mt-6 hidden overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-lg shadow-slate-200/50 sm:block">
+          <div className={`mt-6 hidden overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-lg shadow-slate-200/50 ${shown.length ? "sm:block" : ""}`}>
             <div className="relative overflow-x-auto">
               <table className="w-full min-w-[720px] text-left text-sm">
                 <thead>
@@ -172,7 +230,7 @@ async function Library({ searchParams }: { searchParams: PageProps<"/dashboard/s
                   </tr>
                 </thead>
                 <tbody>
-                  {docs.map((d) => (
+                  {shown.map((d) => (
                     <LibraryRow key={d.id} doc={d} m={m} date={date} />
                   ))}
                 </tbody>

@@ -11,7 +11,11 @@
  * - British Columbia: Occupational Health and Safety Regulation, Part 5.
  * - Québec: Act respecting occupational health and safety (CQLR c S-2.1)
  *   and the Regulation respecting hazardous products information
- *   (CQLR c S-2.1, r 8.1).
+ *   (CQLR c S-2.1, r 8.1); emergency washing: Regulation respecting
+ *   occupational health and safety (CQLR c S-2.1, r 13), ss. 75–76.
+ * - Emergency washing in British Columbia: OHS Regulation ss. 5.85–5.86 and
+ *   Tables 5-2, 5-3. Ontario's health care regulation (O. Reg. 67/93) has no
+ *   eyewash provision, so the Ontario set has no such rule.
  * Alberta is added once its OHS Code Part 29 text in force has been read.
  *
  * Auto rules reuse the ids of the OSHA rules (same records, same check);
@@ -33,11 +37,14 @@ const BC_PART_5 =
 const QC_LSST = "https://www.legisquebec.gouv.qc.ca/en/document/cs/S-2.1";
 const QC_R_8_1 = "https://www.legisquebec.gouv.qc.ca/en/document/cr/S-2.1,%20r.%208.1";
 
+const QC_RSST = "https://www.legisquebec.gouv.qc.ca/en/document/cr/S-2.1,%20r.%2013";
+
 const on = (ref: string): Citation => ({ ref: `OHSA (Ont.) ${ref}`, url: ON_OHSA });
 const reg860 = (ref: string): Citation => ({ ref: `O. Reg. 860 ${ref}`, url: ON_REG_860 });
 const bc = (ref: string): Citation => ({ ref: `BC OHS Reg. ${ref}`, url: BC_PART_5 });
 const qc = (ref: string): Citation => ({ ref: `CQLR c S-2.1, r 8.1, ${ref}`, url: QC_R_8_1 });
 const lsst = (ref: string): Citation => ({ ref: `CQLR c S-2.1, ${ref}`, url: QC_LSST });
+const rsst = (ref: string): Citation => ({ ref: `CQLR c S-2.1, r 13, ${ref}`, url: QC_RSST });
 
 /** The training rule of each province, shown with employee trainings. */
 export const WHMIS_TRAINING_SOURCE: Record<WhmisProvince, { cite: string; url: string }> = {
@@ -55,6 +62,7 @@ export const WHMIS_SOURCES: Record<WhmisProvince, { label: string; url: string }
   QC: [
     { label: "Act respecting occupational health and safety, CQLR c S-2.1", url: QC_LSST },
     { label: "Regulation respecting hazardous products information, CQLR c S-2.1, r 8.1", url: QC_R_8_1 },
+    { label: "Regulation respecting occupational health and safety, CQLR c S-2.1, r 13", url: QC_RSST },
   ],
 };
 
@@ -323,6 +331,20 @@ const BRITISH_COLUMBIA: Rule[] = [
     citations: [bc("s. 5.7")],
   },
   {
+    id: "bc_eyewash",
+    version: 1,
+    kind: "manual",
+    area: "emergency",
+    appliesTo: "eye_skin",
+    title: "Emergency washing facilities within the work area",
+    requirement:
+      "Appropriate emergency washing facilities are provided within the work area where a worker's eyes or skin may be exposed to harmful or corrosive materials, or to materials which may burn or irritate. The equipment follows the risk: for corrosive products, a tempered, continuous-flow eyewash giving at least 15 minutes of flow, within 5 seconds' walking distance and no more than 6 m away; for irritants, a tempered, continuous-flow eyewash or, for mild irritants, an effective means to flush the eyes. The water is potable, or an isotonic saline solution in a portable unit.",
+    question:
+      "For each of these products, is the eyewash the risk calls for installed within the work area, with potable water or saline?",
+    fix: "Assess each product's risk (Table 5-2), install the eyewash Table 5-3 requires within the work area, then confirm here.",
+    citations: [bc("s. 5.85"), bc("s. 5.86"), bc("Tables 5-2, 5-3")],
+  },
+  {
     id: "bc_program_review",
     version: 1,
     kind: "manual",
@@ -472,6 +494,33 @@ const QUEBEC: Rule[] = [
       "Did your training cover: labels and SDSs, the hazards of each product, safe use and disposal, emergency procedures, and how to reach and print the SDSs?",
     fix: "Cover the missing topics in your next session and record it on the Training page.",
     citations: [qc("s. 30")],
+  },
+  {
+    id: "qc_eyewash",
+    version: 1,
+    kind: "manual",
+    area: "emergency",
+    appliesTo: "qc_severe",
+    title: "Eyewash or emergency shower within immediate reach",
+    requirement:
+      "An eyewash or emergency shower is provided where a corrosive or other dangerous material may rapidly cause serious or irreversible damage to the skin or eyes, or a toxic material may be rapidly absorbed through them. It is clearly identified, easy to access, within immediate reach of exposed workers, and supplied with tepid water if installed or modified since August 2, 2002.",
+    question:
+      "For each of these products, is an eyewash or emergency shower clearly identified, easy to access and within immediate reach of the workers exposed?",
+    fix: "Install an eyewash or emergency shower within immediate reach of each workstation where these products are used, identify it clearly, then confirm here.",
+    citations: [rsst("s. 75"), rsst("s. 76")],
+  },
+  {
+    id: "qc_rinsing",
+    version: 1,
+    kind: "manual",
+    area: "emergency",
+    appliesTo: "qc_irritant",
+    title: "Eye and skin rinsing equipment near the workstation",
+    requirement:
+      "Where products present other eye or skin hazards, equipment for rinsing the eyes or washing the skin, such as an eyewash, a portable shower or a suitable faucet, is provided near the workstation of the workers exposed, according to the nature of the hazard.",
+    question: "Is there equipment to rinse the eyes or wash the skin near the workstation where these products are used?",
+    fix: "Provide an eyewash or suitable rinsing equipment near the workstation where these products are used, then confirm here.",
+    citations: [rsst("s. 75")],
   },
   {
     id: "qc_program_update",

@@ -8,7 +8,7 @@ import type { RuleArea } from "@/features/readiness/rules";
 import { WHMIS_NOTES, WHMIS_RULES, WHMIS_REVIEWED_ON, WHMIS_SOURCES, type WhmisProvince } from "@/features/readiness/whmis-rules";
 import { WHMIS_NOTES_FR, WHMIS_SOURCES_FR, citationFr, rulesInFrench } from "@/features/readiness/whmis-rules-fr";
 
-const AREA_ORDER: RuleArea[] = ["chemicals", "sds", "labels", "training", "program"];
+const AREA_ORDER: RuleArea[] = ["chemicals", "sds", "labels", "training", "emergency", "program"];
 
 /** The province's rules in the page language, grouped by area. Same source as the inspection check. */
 export function provinceRules(locale: CanadaLocale, province: WhmisProvince) {

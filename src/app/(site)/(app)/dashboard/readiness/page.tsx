@@ -11,6 +11,8 @@ import { nextActions, type CheckResult, type CheckStatus } from "@/features/read
 import { getReadiness } from "@/features/readiness/queries";
 import { jurisdictionOf, reviewedOn } from "@/features/readiness/jurisdiction";
 import { AREA_LABELS, NOTES, type RuleArea } from "@/features/readiness/rules";
+import { STATE_PLANS_REVIEWED_ON, statePlanOf } from "@/features/readiness/state-plans";
+import { stateName } from "@/features/clinics/constants";
 import { citationFr, WHMIS_NOTES_FR, WHMIS_SOURCES_FR } from "@/features/readiness/whmis-rules-fr";
 import { WHMIS_NOTES, WHMIS_SOURCES } from "@/features/readiness/whmis-rules";
 import { PrintButton } from "@/features/team-access/components/print-button";
@@ -107,6 +109,9 @@ const FIX_LINKS: Record<string, { href: string; label: FixKey }> = {
   on_training_content: { href: routes.training, label: "training" },
   bc_training_content: { href: routes.training, label: "training" },
   qc_training_content: { href: routes.training, label: "training" },
+  ca_missing_sds_inquiry: { href: routes.sdsLibrary, label: "library" },
+  ca_revised_sds_30_days: { href: routes.training, label: "recordTraining" },
+  mn_annual_training: { href: routes.training, label: "recordTraining" },
 };
 
 async function Readiness() {
@@ -209,6 +214,7 @@ async function Readiness() {
                 )}
                 {NOTES.archive.text} <Cite label={NOTES.archive.citation.ref} url={NOTES.archive.citation.url} />
               </li>
+              <StatePlanNote state={clinic.state} m={m} />
             </ul>
             <p className="mt-4 text-xs text-slate-500">
               {m.checkedUs(formatDay(reviewedOn(j), clinic.country))}
@@ -217,6 +223,25 @@ async function Readiness() {
         )}
       </section>
     </>
+  );
+}
+
+/** Who inspects a US practice: a State Plan agency or federal OSHA (osha.gov/stateplans). */
+function StatePlanNote({ state, m }: { state: string; m: Messages["readiness"] }) {
+  const plan = statePlanOf(state);
+  const name = stateName(state);
+  if (!plan) return <li>{m.federalOsha(name)}</li>;
+  return (
+    <li>
+      {m.statePlan(name, plan.agency)} <Cite label={m.statePlanLink} url={plan.url} />
+      {plan.hazcomRule && (
+        <>
+          {" "}
+          {m.stateHazcomRule(plan.agency)} <Cite label={plan.hazcomRule.ref} url={plan.hazcomRule.url} />
+        </>
+      )}
+      <span className="text-slate-500"> {m.statePlanChecked(formatDay(STATE_PLANS_REVIEWED_ON, "US"))}</span>
+    </li>
   );
 }
 

@@ -4,20 +4,23 @@
  */
 
 import { RULES, RULES_REVIEWED_ON, type Rule } from "./rules.ts";
+import { STATE_RULES } from "./state-plans.ts";
 import { WHMIS_PROVINCES, WHMIS_REVIEWED_ON, WHMIS_RULES, WHMIS_TRAINING_SOURCE, type WhmisProvince } from "./whmis-rules.ts";
 
-export type Jurisdiction = { kind: "osha" } | { kind: "whmis"; province: WhmisProvince };
+export type Jurisdiction = { kind: "osha"; state: string } | { kind: "whmis"; province: WhmisProvince };
 
 export function jurisdictionOf(country: string, state: string): Jurisdiction {
   if (country === "CA") {
     if ((WHMIS_PROVINCES as readonly string[]).includes(state)) return { kind: "whmis", province: state as WhmisProvince };
     throw new Error(`No WHMIS rule set for province ${state}`);
   }
-  return { kind: "osha" };
+  return { kind: "osha", state };
 }
 
 export function rulesFor(j: Jurisdiction): readonly Rule[] {
-  return j.kind === "whmis" ? WHMIS_RULES[j.province] : RULES;
+  if (j.kind === "whmis") return WHMIS_RULES[j.province];
+  const extra = STATE_RULES[j.state];
+  return extra ? [...RULES, ...extra] : RULES;
 }
 
 export function reviewedOn(j: Jurisdiction) {

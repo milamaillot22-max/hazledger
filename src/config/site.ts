@@ -25,6 +25,7 @@ export const routes = {
   bloodbornePlan: "/dashboard/bloodborne/plan",
   inspectionDay: "/dashboard/readiness/inspection-day",
   billing: "/dashboard/billing",
+  dataExport: "/dashboard/export",
   teamAccess: "/dashboard/team-access",
   team: "/dashboard/team",
   teamAccessPrint: "/dashboard/team-access/print",
@@ -95,3 +96,10 @@ export const siteConfig = {
 } as const;
 
 export type SiteConfig = typeof siteConfig;
+
+/**
+ * Default share images. A page that sets its own `openGraph` replaces the
+ * inherited one (metadata is merged shallowly), so it lists one of these.
+ */
+export const SHARE_IMAGE = { url: "/opengraph-image", width: 1200, height: 630, alt: "HazLedger" } as const;
+export const SHARE_IMAGE_FR = { url: "/fr/opengraph-image", width: 1200, height: 630, alt: "HazLedger" } as const;

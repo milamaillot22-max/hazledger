@@ -6,7 +6,7 @@ import { CANADA_PAGES_LIVE } from "@/features/canada/seo";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: `What data ${siteConfig.name} collects, why, who processes it and your choices.`,
+  description: `What personal data ${siteConfig.name} collects, why, who processes it, where it is stored, how long it is kept and how to exercise your rights.`,
   alternates: { canonical: routes.privacy, ...(CANADA_PAGES_LIVE ? { languages: { en: routes.privacy, "fr-CA": routes.privacyFr } } : {}) },
 };
 
@@ -90,7 +90,7 @@ const SECTIONS: LegalSection[] = [
   {
     title: "Your choices and rights",
     body: [
-      "You can access, correct, export or delete your data by emailing us. Depending on where you live, you may have additional rights under laws such as the CCPA, PIPEDA, Québec's private sector privacy act, the Swiss Federal Act on Data Protection (FADP) or the GDPR, including data portability; we honor these requests and answer within 30 days.",
+      "You can export your data at any time from the Billing page of your account. You can also access, correct, export or delete your data by emailing us. Depending on where you live, you may have additional rights under laws such as the CCPA, PIPEDA, Québec's private sector privacy act, the Swiss Federal Act on Data Protection (FADP) or the GDPR, including data portability; we honor these requests and answer within 30 days.",
     ],
   },
   {
