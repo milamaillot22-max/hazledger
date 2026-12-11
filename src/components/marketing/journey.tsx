@@ -105,8 +105,8 @@ const REQUIREMENTS: { ref: string; title: string; owner: Owner; body: string; gu
   {
     ref: "1910.1200(h)",
     title: "Employee information and training",
-    owner: "yours",
-    body: "Training sessions and records stay with you. HazLedger puts the material they're trained on, the SDS, in every employee's pocket.",
+    owner: "helps",
+    body: "You lead the training; HazLedger keeps the record. Log each session, and send 3-minute trainings in English or Spanish, written from each confirmed SDS and signed on a phone. The inspection check shows who is due.",
     guide: { label: "Inspection checklist", href: routes.blogPost("osha-hazcom-inspection-checklist") },
   },
 ];
@@ -118,7 +118,7 @@ export function InspectorCoverage() {
         <SectionHeading
           id="coverage-title"
           eyebrow="What an inspector checks"
-          title="Five requirements. Four handled for you."
+          title="Five requirements. Four handled for you, the fifth made simple."
           description="We'd rather tell you exactly what software can and can't do than let you find out during an inspection."
         />
         <ol className="mt-14 grid gap-4 lg:grid-cols-2">

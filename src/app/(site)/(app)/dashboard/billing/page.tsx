@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { AlertTriangle, Check, CheckCircle2, CreditCard, ShieldCheck } from "lucide-react";
+import { AlertTriangle, Check, CheckCircle2, CreditCard, Download, ShieldCheck } from "lucide-react";
 
 import { ANNUAL_DISCOUNT_PERCENT, currencyForCountry, getPlan, monthlyPrice, PLANS, priceFor } from "@/config/pricing";
 import { routes } from "@/config/site";
@@ -150,6 +150,23 @@ async function BillingContent({ searchParams }: { searchParams: PageProps<"/dash
               ))}
             </ul>
           </div>
+        </section>
+      ) : null}
+
+      {canManage ? (
+        <section className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-8">
+          <div className="max-w-xl">
+            <h2 className="font-heading text-lg font-semibold text-slate-900">{m.exportTitle}</h2>
+            <p className="mt-1 text-sm text-slate-600">{m.exportBody(ca)}</p>
+          </div>
+          <a
+            href={routes.dataExport}
+            download
+            className="inline-flex h-11 items-center gap-2 rounded-xl bg-white px-5 text-sm font-semibold text-slate-800 ring-1 ring-slate-200 hover:bg-slate-50"
+          >
+            <Download className="size-4" />
+            {m.exportCta}
+          </a>
         </section>
       ) : null}
 

@@ -60,7 +60,7 @@ export function Navbar() {
                             <span className="mt-0.5 block text-xs leading-snug text-slate-500">
                               {s.chemicals
                                 .slice(0, 3)
-                                .map((c) => c.name.split(" ")[0].replace(/,$/, ""))
+                                .map((c) => c.name.split(/ & | \(|, /)[0])
                                 .join(" · ")}
                             </span>
                           </span>

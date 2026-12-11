@@ -12,7 +12,7 @@ import { HowItWorks } from "@/components/marketing/how-it-works";
 import { ProductShowcase } from "@/components/marketing/product-showcase";
 import { SectionHeading } from "@/components/marketing/section-heading";
 import { AppMockup } from "@/components/product/app-mockup";
-import { routes, siteConfig } from "@/config/site";
+import { routes, siteConfig, SHARE_IMAGE } from "@/config/site";
 import { jsonLd, productStructuredData } from "@/lib/seo";
 import { PageBackdrop } from "@/components/marketing/page-backdrop";
 
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: routes.product },
-  openGraph: { url: routes.product, title: `${TITLE} | ${siteConfig.name}`, description: DESCRIPTION, siteName: siteConfig.name, type: "website" },
+  openGraph: { url: routes.product, title: `${TITLE} | ${siteConfig.name}`, description: DESCRIPTION, siteName: siteConfig.name, type: "website", locale: "en_US", images: [SHARE_IMAGE] },
 };
 
 /** Facts only: each line maps to how the system is actually built. */
@@ -37,8 +37,7 @@ const SECURITY: { icon: LucideIcon; title: string; body: string }[] = [
 
 const ROADMAP = [
   "Supplier revision alerts",
-  "Team member invitations",
-  "Multi-location dashboard",
+  "Multi-location overview: every location's inspection check on one screen",
 ];
 
 export default function ProductPage() {

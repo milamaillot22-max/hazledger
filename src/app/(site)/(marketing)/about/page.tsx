@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { FinalCta } from "@/components/marketing/final-cta";
 import { PageBackdrop } from "@/components/marketing/page-backdrop";
-import { routes, siteConfig } from "@/config/site";
+import { routes, siteConfig, SHARE_IMAGE } from "@/config/site";
 import { PILLAR_SLUG } from "@/features/blog/guides";
 import { absoluteUrl, jsonLd } from "@/lib/seo";
 
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: routes.about },
-  openGraph: { url: routes.about, title: `${TITLE} | ${siteConfig.name}`, description: DESCRIPTION, siteName: siteConfig.name, type: "website" },
+  openGraph: { url: routes.about, title: `${TITLE} | ${siteConfig.name}`, description: DESCRIPTION, siteName: siteConfig.name, type: "website", locale: "en_US", images: [SHARE_IMAGE] },
 };
 
 const SOURCES = [

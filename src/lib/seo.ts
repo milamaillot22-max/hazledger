@@ -21,6 +21,9 @@ const FEATURE_LIST = [
   "Printable workplace labels for secondary containers",
   "HazCom training log for staff (29 CFR 1910.1200(h))",
   "30-year archive of retired SDSs (29 CFR 1910.1020)",
+  "Inspection check citing each paragraph, with State Plan rules (Cal/OSHA, Minnesota)",
+  "Emergency eyewash check derived from the corrosive products in the SDS library (29 CFR 1910.151(c))",
+  "One-click export of every record and original SDS file",
 ];
 
 /**

@@ -10,13 +10,10 @@ import { listSdsDocuments } from "@/features/sds/queries";
 import { buildInspectionReport } from "@/features/sds/report";
 import { getTeamAccess } from "@/features/team-access/queries";
 import { PrintButton } from "@/features/team-access/components/print-button";
+import { statePlanOf } from "@/features/readiness/state-plans";
 
 export const metadata: Metadata = { title: "Written hazard communication program" };
 
-/** OSHA-approved State Plans covering private-sector employers (osha.gov/stateplans). */
-const PRIVATE_SECTOR_STATE_PLANS = new Set([
-  "AK", "AZ", "CA", "HI", "IN", "IA", "KY", "MD", "MI", "MN", "NV", "NM", "NC", "OR", "PR", "SC", "TN", "UT", "VT", "VA", "WA", "WY",
-]);
 
 /** A blank the practice fills in by hand (prints as a line). */
 function Blank({ w = "w-56" }: { w?: string }) {
@@ -65,7 +62,7 @@ async function Program() {
   const [docs, access] = await Promise.all([listSdsDocuments(clinic.id), getTeamAccess(clinic.id)]);
   const { rows } = buildInspectionReport(docs);
   const today = new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
-  const statePlan = PRIVATE_SECTOR_STATE_PLANS.has(clinic.state);
+  const statePlan = statePlanOf(clinic.state);
 
   return (
     <article className="rounded-3xl border border-slate-200/80 bg-white p-6 text-[15px] leading-relaxed text-slate-700 shadow-sm sm:p-10 print:rounded-none print:border-0 print:p-0 print:text-[12px] print:shadow-none">
@@ -86,8 +83,10 @@ async function Program() {
       </p>
       {statePlan ? (
         <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900 print:bg-transparent print:px-0">
-          {clinic.state} operates an OSHA-approved State Plan. Check its hazard communication rule for any additional
-          requirements and reference it here.
+          {clinic.state} operates an OSHA-approved State Plan, enforced by {statePlan.agency}.{" "}
+          {statePlan.hazcomRule
+            ? `Its inspectors cite ${statePlan.hazcomRule.ref}; the state's additional requirements are written into sections 3 and 5.`
+            : "Check its hazard communication rule for any additional requirements and reference it here."}
         </p>
       ) : null}
       <p className="mt-3">
@@ -143,6 +142,13 @@ async function Program() {
           The program coordinator requests the current SDS from the supplier when a product arrives without one, or when an
           SDS on file is more than five years old.
         </li>
+        {clinic.state === "CA" && (
+          <li>
+            When an SDS, or an item of it, is missing, the coordinator asks the manufacturer or importer for the complete
+            SDS in writing within 7 working days, and sends Cal/OSHA a copy of the request if no response arrives within 25
+            working days (8 CCR 5194(g)(12)).
+          </li>
+        )}
       </ul>
 
       <H n={4}>Labels and other forms of warning</H>
@@ -172,6 +178,17 @@ async function Program() {
         <li>How to read labels and Safety Data Sheets, and how to open SDSs using the team QR code.</li>
         <li>The location and availability of this written program.</li>
       </ul>
+      {clinic.state === "CA" && (
+        <p className="mt-3">
+          When a revised SDS shows significantly increased risks or new protective measures, the employees concerned are
+          informed within 30 days of its receipt (8 CCR 5194(h)(3)).
+        </p>
+      )}
+      {clinic.state === "MN" && (
+        <p className="mt-3">
+          Training updates are repeated at intervals of not more than one year (Minn. R. 5206.0700, subp. 1(G)).
+        </p>
+      )}
       <p className="mt-3">
         Training is delivered by <Blank /> and recorded (name, date, topics, trainer) in the HazLedger training log.
       </p>

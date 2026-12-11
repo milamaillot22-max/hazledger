@@ -51,7 +51,7 @@ export function Specialties() {
                   href={routes.solution(s.slug)}
                   className="mt-auto inline-flex items-center gap-1 pt-6 text-sm font-semibold text-primary after:absolute after:inset-0 hover:underline"
                 >
-                  Explore {s.name.toLowerCase()}
+                  Explore {s.name.charAt(0).toLowerCase() + s.name.slice(1)}
                   <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
                 </Link>
               </div>

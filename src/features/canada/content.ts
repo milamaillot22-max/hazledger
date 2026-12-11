@@ -20,6 +20,7 @@
 import type { AhaText } from "@/components/marketing/aha-demo";
 import type { GalleryText } from "@/components/marketing/clinic-gallery";
 import type { WhmisProvince } from "@/features/readiness/whmis-rules";
+import type { RuleArea } from "@/features/readiness/rules";
 
 export type CanadaLocale = "en" | "fr";
 
@@ -123,7 +124,7 @@ export type CanadaText = {
     checkedOn: (date: string) => string;
     sources: string;
     otherProvinces: string;
-    areas: Record<"chemicals" | "sds" | "labels" | "training" | "program", string>;
+    areas: Record<RuleArea, string>;
     automatic: string;
     confirmed: string;
     automaticHint: string;
@@ -161,7 +162,7 @@ export const CANADA_TEXT: Record<CanadaLocale, CanadaText> = {
     hub: {
       metaTitle: "SDS Management and WHMIS Compliance for Clinics",
       metaDescription:
-        "SDS management and WHMIS compliance software for dental, veterinary and medical clinics in Ontario, British Columbia and Québec, with each requirement tied to provincial regulations.",
+        "SDS and WHMIS software for dental, veterinary and medical clinics in Ontario, BC and Québec, with every requirement tied to its provincial regulation.",
       eyebrow: "WHMIS 2015 · Ontario · British Columbia · Québec",
       h1: "SDS management and WHMIS compliance for clinics",
       lead:
@@ -173,7 +174,7 @@ export const CANADA_TEXT: Record<CanadaLocale, CanadaText> = {
     },
     aha: {
       eyebrow: "How it works",
-      title: "From supplier SDS to compliant record in three steps",
+      title: "From supplier SDS to an inspection-ready record in three steps",
       steps: [
         { label: "Capture", title: "Label or SDS capture", body: "Photograph the container or upload the supplier's PDF, in English, French or both." },
         { label: "Extraction", title: "Extraction of all 16 sections", body: "Classification, pictograms, first aid, protective equipment and revision date are extracted in about 30 seconds." },
@@ -324,7 +325,7 @@ export const CANADA_TEXT: Record<CanadaLocale, CanadaText> = {
       checkedOn: (date) => `Requirements verified against the official text in force on ${date}.`,
       sources: "Official texts",
       otherProvinces: "Other provinces",
-      areas: { chemicals: "Product inventory", sds: "Safety data sheets", labels: "Labelling", training: "Training", program: "WHMIS program" },
+      areas: { chemicals: "Product inventory", sds: "Safety data sheets", labels: "Labelling", training: "Training", emergency: "Emergency washing", program: "WHMIS program" },
       automatic: "Automated check",
       confirmed: "Annual attestation",
       automaticHint: "based on your SDS library, labels and training records.",
@@ -337,7 +338,7 @@ export const CANADA_TEXT: Record<CanadaLocale, CanadaText> = {
         law: "Regulation respecting hazardous products information (CQLR c S-2.1, r 8.1)",
         metaTitle: "WHMIS in Québec: Requirements for Clinics",
         metaDescription:
-          "WHMIS requirements for Québec clinics: SDSs and labels in French, workplace labels, training program updated annually. Each requirement referenced to CQLR c S-2.1, r 8.1.",
+          "WHMIS for Québec clinics: SDSs and labels in French, workplace labels, a training program updated yearly, eyewash. Each requirement cited to Québec law.",
         h1: "WHMIS in Québec clinics",
         intro:
           "In Québec, employer WHMIS obligations derive from the Act respecting occupational health and safety and the Regulation respecting hazardous products information. They are enforced by the Commission des normes, de l'équité, de la santé et de la sécurité du travail (CNESST).",
@@ -349,7 +350,7 @@ export const CANADA_TEXT: Record<CanadaLocale, CanadaText> = {
         law: "Occupational Health and Safety Act and R.R.O. 1990, Reg. 860",
         metaTitle: "WHMIS in Ontario: Requirements for Clinics",
         metaDescription:
-          "WHMIS requirements for Ontario clinics: supplier SDSs, workplace labels, worker instruction reviewed annually. Each requirement referenced to the OHSA and Regulation 860.",
+          "WHMIS for Ontario clinics: supplier SDSs, workplace labels, worker instruction reviewed yearly. Each requirement cited to the OHSA and Regulation 860.",
         h1: "WHMIS in Ontario clinics",
         intro:
           "In Ontario, employer WHMIS obligations derive from the Occupational Health and Safety Act and Regulation 860. They are enforced by inspectors of the Ministry of Labour, Immigration, Training and Skills Development.",
@@ -361,7 +362,7 @@ export const CANADA_TEXT: Record<CanadaLocale, CanadaText> = {
         law: "Occupational Health and Safety Regulation, Part 5",
         metaTitle: "WHMIS in BC: Requirements for Clinics",
         metaDescription:
-          "WHMIS requirements for British Columbia clinics: current SDSs, workplace labels, worker education and training. Each requirement referenced to Part 5 of the OHS Regulation.",
+          "WHMIS for BC clinics: current SDSs, workplace labels, worker education, emergency eyewash. Each requirement cited to Part 5 of the OHS Regulation.",
         h1: "WHMIS in British Columbia clinics",
         intro:
           "In British Columbia, employer WHMIS obligations derive from Part 5 of the Occupational Health and Safety Regulation. They are enforced by WorkSafeBC prevention officers.",
@@ -396,7 +397,7 @@ export const CANADA_TEXT: Record<CanadaLocale, CanadaText> = {
     hub: {
       metaTitle: "Gestion des FDS et conformité SIMDUT | Cliniques",
       metaDescription:
-        "Solution de gestion des fiches de données de sécurité et de conformité au SIMDUT pour les cliniques dentaires, vétérinaires et médicales du Québec, de l'Ontario et de la Colombie-Britannique.",
+        "Logiciel de FDS et de SIMDUT pour les cliniques dentaires, vétérinaires et médicales du Québec, de l'Ontario et de la C.-B. Chaque exigence cite son règlement.",
       eyebrow: "SIMDUT 2015 · Québec · Ontario · Colombie-Britannique",
       h1: "Gestion des FDS et conformité au SIMDUT pour les cliniques",
       lead:
@@ -408,7 +409,7 @@ export const CANADA_TEXT: Record<CanadaLocale, CanadaText> = {
     },
     aha: {
       eyebrow: "Fonctionnement",
-      title: "De la FDS du fournisseur à un dossier conforme, en trois étapes",
+      title: "De la FDS du fournisseur à un dossier prêt pour l'inspection, en trois étapes",
       steps: [
         { label: "Saisie", title: "Numérisation de l'étiquette ou de la FDS", body: "Photographiez le contenant ou téléversez le PDF du fournisseur, en français, en anglais ou bilingue." },
         {
@@ -461,7 +462,7 @@ export const CANADA_TEXT: Record<CanadaLocale, CanadaText> = {
         {
           alt: "Équipe vétérinaire effectuant une échographie sur un petit chien",
           room: "Salle de soins vétérinaires",
-          caption: "Gaz anesthésiques et réactifs de laboratoire, accessibles à chaque technicien.",
+          caption: "Gaz anesthésiques et réactifs de laboratoire, accessibles à toute l'équipe technique.",
         },
       ],
     },
@@ -506,7 +507,7 @@ export const CANADA_TEXT: Record<CanadaLocale, CanadaText> = {
       description:
         "Au Québec, les étiquettes et les fiches de données de sécurité doivent être offertes en français. HazLedger l'est intégralement, de l'interface aux documents remis aux travailleurs.",
       items: [
-        { title: "Interface en français", body: "Écrans, notifications et rapport hebdomadaire sont offerts en français; chaque utilisateur peut choisir l'anglais." },
+        { title: "Interface en français", body: "Écrans, notifications et rapport hebdomadaire sont offerts en français; chaque personne peut choisir l'anglais." },
         { title: "Résumés de FDS en français", body: "Les résumés sont établis à partir de la version française des FDS bilingues." },
         { title: "Étiquettes du lieu de travail", body: "Les étiquettes SIMDUT des produits transvidés sont produites en français, avec pictogrammes et mentions réglementaires." },
         { title: "Formation SIMDUT en français", body: "La formation générale et les formations propres à chaque produit sont attestées par la signature de chaque travailleur." },
@@ -553,7 +554,7 @@ export const CANADA_TEXT: Record<CanadaLocale, CanadaText> = {
         },
         {
           q: "La solution est-elle offerte entièrement en français?",
-          a: "L'interface, l'accès des travailleurs, les étiquettes du lieu de travail, la formation SIMDUT et le rapport hebdomadaire sont offerts en français. Les cliniques situées au Québec sont configurées en français par défaut; chaque utilisateur peut choisir l'anglais.",
+          a: "L'interface, l'accès des travailleurs, les étiquettes du lieu de travail, la formation SIMDUT et le rapport hebdomadaire sont offerts en français. Les cliniques situées au Québec sont configurées en français par défaut; chaque personne peut choisir l'anglais.",
         },
         {
           q: "Comment les FDS bilingues sont-elles traitées?",
@@ -587,7 +588,7 @@ export const CANADA_TEXT: Record<CanadaLocale, CanadaText> = {
       checkedOn: (date) => `Exigences vérifiées selon le texte officiel en vigueur le ${date}.`,
       sources: "Textes officiels",
       otherProvinces: "Autres provinces",
-      areas: { chemicals: "Inventaire des produits", sds: "Fiches de données de sécurité", labels: "Étiquetage", training: "Formation", program: "Programme SIMDUT" },
+      areas: { chemicals: "Inventaire des produits", sds: "Fiches de données de sécurité", labels: "Étiquetage", training: "Formation", emergency: "Lavage d'urgence", program: "Programme SIMDUT" },
       automatic: "Vérification automatique",
       confirmed: "Attestation annuelle",
       automaticHint: "établie à partir de votre bibliothèque de FDS, de vos étiquettes et de vos registres de formation.",
@@ -600,7 +601,7 @@ export const CANADA_TEXT: Record<CanadaLocale, CanadaText> = {
         law: "Règlement sur l'information concernant les produits dangereux (RLRQ, c. S-2.1, r. 8.1)",
         metaTitle: "SIMDUT au Québec : exigences pour les cliniques",
         metaDescription:
-          "Exigences SIMDUT applicables aux cliniques du Québec : FDS et étiquettes en français, étiquettes du lieu de travail, formation mise à jour annuellement. Références au RLRQ, c. S-2.1, r. 8.1.",
+          "SIMDUT au Québec : FDS et étiquettes en français, étiquettes du lieu de travail, programme de formation mis à jour chaque année et douche oculaire.",
         h1: "Le SIMDUT dans les cliniques du Québec",
         intro:
           "Au Québec, les obligations de l'employeur en matière de SIMDUT découlent de la Loi sur la santé et la sécurité du travail et du Règlement sur l'information concernant les produits dangereux. Leur application relève de la Commission des normes, de l'équité, de la santé et de la sécurité du travail (CNESST).",
@@ -608,11 +609,11 @@ export const CANADA_TEXT: Record<CanadaLocale, CanadaText> = {
       },
       ON: {
         name: "Ontario",
-        inspector: "Ministère du Travail (MTIFDC)",
+        inspector: "ministère du Travail (MTIFDC)",
         law: "Loi sur la santé et la sécurité au travail et Règlement 860",
         metaTitle: "SIMDUT en Ontario : exigences pour les cliniques",
         metaDescription:
-          "Exigences SIMDUT applicables aux cliniques de l'Ontario : FDS des fournisseurs, étiquettes du lieu de travail, directives revues annuellement. Références à la LSST et au Règlement 860.",
+          "SIMDUT en Ontario : FDS des fournisseurs, étiquettes du lieu de travail, directives revues chaque année. Chaque exigence renvoie à la LSST et au Règlement 860.",
         h1: "Le SIMDUT dans les cliniques de l'Ontario",
         intro:
           "En Ontario, les obligations de l'employeur en matière de SIMDUT découlent de la Loi sur la santé et la sécurité au travail et du Règlement 860. Leur application relève des inspecteurs du ministère du Travail, de l'Immigration, de la Formation et du Développement des compétences.",
@@ -625,7 +626,7 @@ export const CANADA_TEXT: Record<CanadaLocale, CanadaText> = {
         law: "Occupational Health and Safety Regulation, partie 5",
         metaTitle: "SIMDUT en C.-B. : exigences pour les cliniques",
         metaDescription:
-          "Exigences SIMDUT applicables aux cliniques de la Colombie-Britannique : FDS à jour, étiquettes du lieu de travail, éducation et formation des travailleurs. Références à la partie 5 du règlement.",
+          "SIMDUT en Colombie-Britannique : FDS à jour, étiquettes du lieu de travail, formation des travailleurs, douche oculaire. Références à la partie 5 du règlement.",
         h1: "Le SIMDUT dans les cliniques de la Colombie-Britannique",
         intro:
           "En Colombie-Britannique, les obligations de l'employeur en matière de SIMDUT découlent de la partie 5 de l'Occupational Health and Safety Regulation. Leur application relève des agents de prévention de WorkSafeBC.",

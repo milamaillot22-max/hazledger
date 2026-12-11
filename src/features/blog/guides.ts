@@ -395,7 +395,7 @@ export const GUIDES: Post[] = [
   },
   {
     slug: "waste-anesthetic-gases-veterinary-osha",
-    seoTitle: "Waste Anesthetic Gases (WAG): OSHA Guide for Vet Clinics",
+    seoTitle: "Waste Anesthetic Gases: OSHA Guide for Vet Clinics",
     metaDescription: "What waste anesthetic gases are, NIOSH limits, OSHA's guidelines and the controls vet practices need: scavenging, leak checks, monitoring and SDSs.",
     title: "Waste anesthetic gases (WAG) in veterinary practices: isoflurane, sevoflurane and OSHA",
     description:

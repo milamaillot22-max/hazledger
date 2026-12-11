@@ -51,7 +51,7 @@ function useResetOnSuccess(state: FormState) {
   return ref;
 }
 
-export function AddStaffForm({ locale = "en" }: { locale?: UiLocale }) {
+export function AddStaffForm({ locale = "en", practiceType = "other" }: { locale?: UiLocale; practiceType?: string }) {
   const m = messagesFor(locale).training.form;
   const [state, action] = useActionState<FormState, FormData>(addStaffMember, { status: "idle" });
   const ref = useResetOnSuccess(state);
@@ -76,7 +76,7 @@ export function AddStaffForm({ locale = "en" }: { locale?: UiLocale }) {
           <Label htmlFor="job_title" className="text-slate-700">
             {m.role} <span className="font-normal text-slate-400">{m.optional}</span>
           </Label>
-          <Input id="job_title" name="job_title" maxLength={80} placeholder={m.rolePlaceholder} className={FIELD} />
+          <Input id="job_title" name="job_title" maxLength={80} placeholder={m.roleExamples[practiceType] ?? m.roleExamples.other} className={FIELD} />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="started_on" className="text-slate-700">

@@ -30,7 +30,11 @@ const yes = (rule_id: string, answered_at = "2026-12-01T10:00:00Z") => ({ rule_i
 function ready(province: "ON" | "BC" | "QC"): ReadinessInput {
   const rules = WHMIS_RULES[province];
   return {
-    docs: [sds(), sds({ product_name: "Opti-Cide3" })],
+    docs: [
+      sds({ hazard_statements: [{ code: "H319", text: "Causes serious eye irritation." }] }),
+      sds({ product_name: "Opti-Cide3" }),
+      sds({ product_name: "Etch-Rite 38% phosphoric acid", pictograms: ["GHS05"], hazard_statements: [{ code: "H314", text: "Causes severe skin burns and eye damage." }] }),
+    ],
     teamAccess: { enabled: true, posterPrintedAt: "2026-11-15T09:00:00Z" },
     staff: [{ id: "a", left_on: null, full_name: "Ana" }],
     records: [{ staff_member_id: "a", topic: "initial", trained_on: "2026-11-20" }],
@@ -129,7 +133,10 @@ test("answers do not cross jurisdictions: an OSHA answer does not count in Ontar
 });
 
 test("jurisdiction: US clinics keep OSHA HazCom, Canadian clinics get their province, unknown provinces are refused", () => {
-  assert.equal(rulesFor(jurisdictionOf("US", "CA")), RULES); // California, not Canada
+  // California, not Canada: the federal rules plus Cal/OSHA's own.
+  assert.deepEqual(jurisdictionOf("US", "CA"), { kind: "osha", state: "CA" });
+  assert.deepEqual(rulesFor(jurisdictionOf("US", "CA")).slice(0, RULES.length), [...RULES]);
+  assert.equal(rulesFor(jurisdictionOf("US", "TX")), RULES);
   assert.equal(rulesFor(jurisdictionOf("CA", "QC")), WHMIS_RULES.QC);
   assert.throws(() => jurisdictionOf("CA", "AB"));
 });

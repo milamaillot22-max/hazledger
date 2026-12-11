@@ -2,7 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { evaluateReadiness, nextActions, type ReadinessInput } from "../src/features/readiness/evaluate.ts";
+import { hazardCodes, triggers } from "../src/features/readiness/hazards.ts";
 import { ANSWER_VALID_DAYS, HCS_2024_EMPLOYER_DEADLINES, RULES, RULES_REVIEWED_ON } from "../src/features/readiness/rules.ts";
+import { WHMIS_RULES } from "../src/features/readiness/whmis-rules.ts";
 
 const today = "2026-12-09";
 const sds = (over: Partial<ReadinessInput["docs"][number]> = {}) => ({
@@ -23,7 +25,11 @@ const yes = (rule_id: string, answered_at = "2026-12-01T10:00:00Z", answer: "yes
 /** A clinic where everything is in order. */
 function ready(): ReadinessInput {
   return {
-    docs: [sds(), sds({ product_name: "Opti-Cide3" })],
+    docs: [
+      sds({ hazard_statements: [{ code: "H319", text: "Causes serious eye irritation." }] }),
+      sds({ product_name: "Opti-Cide3" }),
+      sds({ product_name: "Etch-Rite 38% phosphoric acid", pictograms: ["GHS05"], hazard_statements: [{ code: "H314", text: "Causes severe skin burns and eye damage." }] }),
+    ],
     teamAccess: { enabled: true, posterPrintedAt: "2026-11-15T09:00:00Z" },
     staff: [{ id: "a", left_on: null, full_name: "Ana" }],
     records: [{ staff_member_id: "a", topic: "initial", trained_on: "2026-11-20" }],
@@ -43,7 +49,7 @@ test("every rule cites a paragraph of the regulation with an official link", () 
     ids.add(r.id);
     assert.ok(r.citations.length > 0, `${r.id} has no citation`);
     for (const c of r.citations) {
-      assert.match(c.ref, /^29 CFR 1910\.(1200|1020)\(/, `${r.id}: ${c.ref}`);
+      assert.match(c.ref, /^29 CFR 1910\.(1200|1020|151)\(/, `${r.id}: ${c.ref}`);
       assert.match(c.url, /^https:\/\/www\.(osha\.gov|federalregister\.gov)\//, `${r.id}: ${c.url}`);
     }
     assert.ok(Number.isInteger(r.version) && r.version >= 1);
@@ -178,4 +184,77 @@ test("SDS age is reported as information, never scored", () => {
   const r = evaluateReadiness({ ...ready(), docs: [sds({ revision_date: "2018-01-01" }), sds()] });
   assert.equal(r.info.olderThan5Years, 1);
   assert.equal(r.score.percent, 100);
+});
+
+// ── Emergency washing (29 CFR 1910.151(c); RSST art. 75–76; BC OHS Reg. 5.85) ──
+
+const H = (...codes: string[]) => codes.map((code) => ({ code, text: "" }));
+
+test("hazard codes are read from the code field and from combined statements", () => {
+  const codes = hazardCodes({ product_name: "x", hazard_statements: [{ code: null, text: "H302+H312: Harmful if swallowed or in contact with skin" }, { code: "h314", text: "" }] });
+  assert.deepEqual([...codes].sort(), ["H302", "H312", "H314"]);
+  assert.equal(hazardCodes({ product_name: "x", hazard_statements: null }).size, 0);
+});
+
+test("corrosive means H314 or H318; GHS05 counts only when no hazard code was read", () => {
+  assert.equal(triggers({ product_name: "acid", hazard_statements: H("H314") }, "corrosive"), true);
+  assert.equal(triggers({ product_name: "bleach", hazard_statements: H("H318") }, "corrosive"), true);
+  // H290 (corrosive to metals) carries GHS05 but calls for no eyewash.
+  assert.equal(triggers({ product_name: "metal", pictograms: ["GHS05"], hazard_statements: H("H290") }, "corrosive"), false);
+  assert.equal(triggers({ product_name: "unread", pictograms: ["GHS05"], hazard_statements: [] }, "corrosive"), true);
+  assert.equal(triggers({ product_name: "irritant", hazard_statements: H("H319") }, "corrosive"), false);
+});
+
+test("Québec splits severe hazards (para. 1) from other eye or skin hazards (para. 2)", () => {
+  const toxic = { product_name: "t", hazard_statements: H("H311") };
+  const irritant = { product_name: "i", hazard_statements: H("H315", "H319") };
+  const both = { product_name: "b", hazard_statements: H("H314", "H315") };
+  assert.equal(triggers(toxic, "qc_severe"), true);
+  assert.equal(triggers(irritant, "qc_severe"), false);
+  assert.equal(triggers(irritant, "qc_irritant"), true);
+  assert.equal(triggers(both, "qc_irritant"), false);
+  assert.equal(triggers(irritant, "eye_skin"), true);
+  assert.equal(triggers({ product_name: "n", hazard_statements: H("H225") }, "eye_skin"), false);
+});
+
+test("the eyewash check applies only while a corrosive product is in the library", () => {
+  const none = { ...ready(), docs: [sds(), sds({ product_name: "Opti-Cide3" })] };
+  const na = check(none, "eyewash_corrosives");
+  assert.equal(na.status, "not_applicable");
+  assert.match(na.detail, /H314, H318/);
+  assert.equal(evaluateReadiness(none).score.percent, 100);
+
+  const met = check(ready(), "eyewash_corrosives");
+  assert.equal(met.status, "met");
+  assert.match(met.detail, /Etch-Rite/);
+
+  const unanswered = check({ ...ready(), answers: [] }, "eyewash_corrosives");
+  assert.equal(unanswered.status, "unanswered");
+  assert.match(unanswered.detail, /Products concerned: Etch-Rite/);
+
+  const no = check({ ...ready(), answers: [yes("eyewash_corrosives", "2026-12-01T10:00:00Z", "no")] }, "eyewash_corrosives");
+  assert.equal(no.status, "action");
+});
+
+test("a corrosive product confirmed after the answer asks the eyewash question again", () => {
+  const input = ready();
+  input.docs.push(sds({ product_name: "Sodium hypochlorite 6%", reviewed_at: "2026-12-05T08:00:00Z", hazard_statements: H("H314") }));
+  const c = check(input, "eyewash_corrosives");
+  assert.equal(c.status, "unanswered");
+  assert.match(c.detail, /Added since your last answer: Sodium hypochlorite 6%/);
+});
+
+test("an archived or unconfirmed corrosive SDS does not trigger the check", () => {
+  const docs = [
+    sds({ product_name: "Old acid", archived_at: "2026-01-01T00:00:00Z", hazard_statements: H("H314") }),
+    sds({ product_name: "New acid", status: "needs_review", hazard_statements: H("H314") }),
+  ];
+  assert.equal(check({ ...ready(), docs }, "eyewash_corrosives").status, "not_applicable");
+});
+
+test("Ontario has no eyewash rule; British Columbia and Québec do", () => {
+  const ids = (p: "ON" | "BC" | "QC") => WHMIS_RULES[p].filter((r) => r.area === "emergency").map((r) => r.id);
+  assert.deepEqual(ids("ON"), []);
+  assert.deepEqual(ids("BC"), ["bc_eyewash"]);
+  assert.deepEqual(ids("QC"), ["qc_eyewash", "qc_rinsing"]);
 });
