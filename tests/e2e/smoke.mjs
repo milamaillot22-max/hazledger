@@ -67,7 +67,6 @@ for (const device of ["desktop", "mobile"]) {
         info.links.filter((l) => !l.startsWith("/dashboard") && !l.startsWith("/api/")).forEach((l) => linked.add(l));
         await page.addScriptTag({ content: axeSource });
         const violations = await page.evaluate(async () =>
-          // eslint-disable-next-line no-undef
           (await axe.run(document, { runOnly: ["wcag2a", "wcag2aa"] })).violations.map((v) => `${v.id} (${v.nodes.length})`)
         );
         if (violations.length) report(`accessibility: ${violations.join(", ")}`);
