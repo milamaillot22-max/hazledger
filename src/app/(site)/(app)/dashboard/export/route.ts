@@ -1,3 +1,4 @@
+import { HBV_STATUSES, TRAINING_KINDS } from "@/features/bloodborne/check";
 import { requireClinic } from "@/lib/auth/dal";
 import { getMessages } from "@/lib/i18n/locale";
 import { createClient } from "@/lib/supabase/server";
@@ -7,6 +8,7 @@ import {
   exportTextFiles,
   sdsFileName,
   type ExportAnswer,
+  type ExportHbv,
   type ExportSds,
   type ExportSharps,
   type ExportStaff,
@@ -18,7 +20,8 @@ export const maxDuration = 300;
 /**
  * Everything the clinic keeps in HazLedger, as one ZIP: chemical list (with
  * archived products), original SDS files, staff, training log, inspection
- * check answers and, for US clinics, the sharps injury log. Owners and
+ * check answers and, for US clinics, the bloodborne pathogens records (sharps
+ * injury log, hepatitis B vaccination status, training sessions). Owners and
  * admins only; works with or without an active subscription.
  */
 export async function GET() {
@@ -29,7 +32,9 @@ export async function GET() {
   const today = new Date().toISOString().slice(0, 10);
   const supabase = await createClient();
 
-  const [sds, links, areas, staff, training, answers, sharps] = await Promise.all([
+  const us = clinic.country === "US";
+  const none = Promise.resolve({ data: null, error: null });
+  const [sds, links, areas, staff, training, answers, sharps, hbv, bbpSessions, bbpAttendees] = await Promise.all([
     supabase
       .from("sds_documents")
       .select(
@@ -46,8 +51,17 @@ export async function GET() {
     clinic.country === "US"
       ? supabase.from("bbp_sharps_injuries").select("occurred_on, device_type, device_brand, work_area, description").eq("clinic_id", clinic.id).order("occurred_on")
       : Promise.resolve({ data: null, error: null }),
+    us ? supabase.from("bbp_hbv_status").select("staff_member_id, status, offered_on, declination_signed_on").eq("clinic_id", clinic.id) : none,
+    us
+      ? supabase
+          .from("bbp_training_sessions")
+          .select("id, trained_on, kind, content_summary, trainer_name, trainer_qualifications")
+          .eq("clinic_id", clinic.id)
+          .limit(5000)
+      : none,
+    us ? supabase.from("bbp_training_attendees").select("session_id, staff_member_id").eq("clinic_id", clinic.id).limit(50000) : none,
   ]);
-  for (const r of [sds, links, areas, staff, training, answers, sharps]) {
+  for (const r of [sds, links, areas, staff, training, answers, sharps, hbv, bbpSessions, bbpAttendees]) {
     if (r.error) return new Response("Export failed. Please try again.", { status: 500 });
   }
 
@@ -59,6 +73,13 @@ export async function GET() {
   }
 
   const docs = (sds.data ?? []) as ExportSds[];
+  const staffName = new Map(((staff.data ?? []) as ExportStaff[]).map((s) => [s.id, s.full_name]));
+  const attendeesBySession = new Map<string, string[]>();
+  for (const a of (bbpAttendees.data ?? []) as { session_id: string; staff_member_id: string }[]) {
+    const name = staffName.get(a.staff_member_id);
+    if (name) attendeesBySession.set(a.session_id, [...(attendeesBySession.get(a.session_id) ?? []), name]);
+  }
+  type SessionRow = { id: string; trained_on: string; kind: string; content_summary: string | null; trainer_name: string | null; trainer_qualifications: string | null };
   const topics = t.training.topics[clinic.country === "CA" ? "CA" : "US"];
   // A file is listed in the chemical list only if it was actually read from storage.
   const filesIncluded = new Set<string>();
@@ -84,7 +105,13 @@ export async function GET() {
         staff: (staff.data ?? []) as ExportStaff[],
         training: (training.data ?? []) as ExportTraining[],
         answers: (answers.data ?? []) as ExportAnswer[],
-        sharps: clinic.country === "US" ? ((sharps.data ?? []) as ExportSharps[]) : null,
+        sharps: us ? ((sharps.data ?? []) as ExportSharps[]) : null,
+        hbv: us ? ((hbv.data ?? []) as ExportHbv[]) : null,
+        hbvLabels: HBV_STATUSES,
+        bbpTraining: us
+          ? ((bbpSessions.data ?? []) as SessionRow[]).map((x) => ({ ...x, attendees: attendeesBySession.get(x.id) ?? [] }))
+          : null,
+        bbpKindLabels: TRAINING_KINDS,
       },
       lang
     );

@@ -31,7 +31,7 @@ const SECTIONS: LegalSection[] = [
         "Documents you upload: SDS PDFs, label photos and the records extracted from them.",
         "Supply orders: supplier invoices and order confirmations you upload or forward to your clinic's order inbox. They can include the name of the staff member who placed the order.",
         "US clinics only, if you use the bloodborne pathogens module: each employee's hepatitis B vaccination status and dates, which OSHA 29 CFR 1910.1030 requires you to keep. Only owners and admins can see it. The module is not available to clinics outside the United States.",
-        "Billing data: plan, billing status and your billing name and address. Card details are collected and stored by Stripe, never by us.",
+        "Billing data: plan, billing status, your billing name and address and, if you provide it, your tax registration number (for example GST/HST or QST). Card details are collected and stored by Stripe, never by us.",
         "Technical data: basic logs needed to run and secure the service (for example IP address and request times).",
       ],
       "We collect this information directly from you, through the service's forms and the documents you upload, or automatically, through the service's technical logs.",
@@ -112,7 +112,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy Policy"
-      updated="December 10, 2026"
+      updated="December 11, 2026"
       intro={`This policy explains how ${siteConfig.name} handles information when you use our website and service.`}
       sections={SECTIONS}
       translation={{ href: routes.privacyFr, label: "Version française", lang: "fr-CA" }}

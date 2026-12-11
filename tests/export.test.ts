@@ -74,6 +74,8 @@ const data: ExportData = {
   training: [{ staff_member_id: "s1", topic: "initial", trained_on: "2026-02-01", trainer: null, notes: null }],
   answers: [{ rule_id: "qc_eyewash", answer: "yes", rule_version: 1, answered_at: "2026-12-01T10:00:00Z" }],
   sharps: null,
+  hbv: null,
+  bbpTraining: null,
 };
 
 test("SDS file names are safe on every system and unique by id", () => {
@@ -98,4 +100,22 @@ test("the US export adds the sharps injury log", () => {
   const files = exportTextFiles({ ...data, sharps: [{ occurred_on: "2026-03-03", device_type: "Needle", device_brand: null, work_area: "Op 2", description: "Recapping" }] }, "en");
   assert.ok(files.some((f) => f.name === "sharps-injury-log.csv" && f.text.includes("2026-03-03,Needle,,Op 2,Recapping")));
   assert.match(files[0].text, /30 years/);
+});
+
+test("the US export adds hepatitis B status and bloodborne pathogens training, with names", () => {
+  const files = exportTextFiles(
+    {
+      ...data,
+      hbv: [{ staff_member_id: "s1", status: "declined", offered_on: "2026-02-01", declination_signed_on: "2026-02-03" }],
+      hbvLabels: { declined: "Declined (signed Appendix A statement)" },
+      bbpTraining: [{ trained_on: "2026-02-02", kind: "initial", content_summary: "All 14 elements", trainer_name: "Dr. Lee", trainer_qualifications: "RN", attendees: ["Ana"] }],
+      bbpKindLabels: { initial: "Initial (before exposure tasks)" },
+    },
+    "en"
+  );
+  const hbv = files.find((f) => f.name === "hepatitis-b-vaccination.csv");
+  assert.ok(hbv && hbv.text.includes("Ana,Declined (signed Appendix A statement),2026-02-01,2026-02-03"));
+  const bbp = files.find((f) => f.name === "bloodborne-pathogens-training.csv");
+  assert.ok(bbp && bbp.text.includes("2026-02-02,Initial (before exposure tasks),All 14 elements,Dr. Lee,RN,Ana"));
+  assert.ok(files[0].text.includes("1910.1030(h)(1)"));
 });
