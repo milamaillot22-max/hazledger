@@ -16,7 +16,10 @@ import {
   regionName,
 } from "@/features/clinics/constants";
 
-export const metadata: Metadata = { title: "Dashboard" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getMessages();
+  return { title: t.dashboard.title };
+}
 
 export default function DashboardPage() {
   return (

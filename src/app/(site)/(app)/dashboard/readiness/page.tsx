@@ -298,7 +298,8 @@ function CheckCard({
           )}
           <p className={`mt-2 text-sm ${c.status === "action" ? "text-amber-800" : "text-slate-500"}`}>{c.detail}</p>
           <div className="mt-3 flex flex-wrap items-center gap-3">
-            {rule.kind === "manual" && (
+            {/* No question to answer while no product triggers the rule (eyewash without a corrosive). */}
+            {rule.kind === "manual" && !(c.status === "not_applicable" && !c.answer) && (
               <AnswerButtons
                 ruleId={rule.id}
                 current={c.answer?.answer ?? null}

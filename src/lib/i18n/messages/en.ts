@@ -134,6 +134,7 @@ export const en = {
   },
   archiveReasons: { discontinued: "No longer used", replaced: "Replaced by another product", other: "Other reason" } as Record<string, string>,
   review: {
+    metaTitle: "Review SDS",
     confident: (pct: number) => `${pct}% confident`,
     product: "Product name",
     manufacturer: "Manufacturer",
