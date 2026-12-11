@@ -62,7 +62,11 @@ async function evaluate(f: Fixture): Promise<Result> {
       fixture: f,
       status: "downloaded",
       textChars: text.length,
-      error: `${bytes.length} bytes; section 3 ${s3 ? `found, ${casNumbersIn(s3).length} CAS` : "not found"}`,
+      error: `${bytes.length} bytes; section 3 ${
+        s3
+          ? `found, ${casNumbersIn(s3).length} CAS`
+          : `not found (${text.split("\n").filter((l) => /composition|ingr[eé]dients/i.test(l)).slice(0, 3).map((l) => JSON.stringify(l.trim().slice(0, 60))).join(" / ") || "no composition heading"})`
+      }; ${casNumbersIn(text).length} CAS in the whole text`,
     };
   }
   const { extractSds } = await import("../../src/features/sds/extract.ts");

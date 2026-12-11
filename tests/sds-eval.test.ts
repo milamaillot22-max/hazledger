@@ -100,3 +100,10 @@ test("an expected CAS that this edition does not print is not held against the s
   const score = scoreExtraction(good, pdfText, { ...fixture, expectCas: ["7722-84-1"] });
   assert.equal(score.passed, true);
 });
+
+test("section3 finds numbered and French headings without the word Section", () => {
+  const en = "2. HAZARDS\n3. COMPOSITION/INFORMATION ON INGREDIENTS\nEthanol 64-17-5\n4. FIRST-AID MEASURES\nWater 7732-18-5";
+  assert.deepEqual(casNumbersIn(section3(en)!), ["64-17-5"]);
+  const fr = "RUBRIQUE 2\nCOMPOSITION/INFORMATIONS SUR LES COMPOSANTS\nPeroxyde d'hydrogène 7722-84-1\nPREMIERS SOINS\nEau 7732-18-5";
+  assert.deepEqual(casNumbersIn(section3(fr)!), ["7722-84-1"]);
+});

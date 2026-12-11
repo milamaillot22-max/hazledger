@@ -34,13 +34,26 @@ export function flatten(text: string): string {
 
 const digitsOnly = (s: string) => s.replace(/\D/g, "");
 
+const SECTION3_START = [
+  /(?:section|rubrique)\s*(?:3|III)\b/i,
+  /^\s*3\s*[.:)-]?\s*(?:composition|information on ingredients|informations? sur les)/im,
+  /composition\s*\/\s*informations?\s+(?:on|sur)/i,
+];
+const SECTION3_END = [
+  /(?:section|rubrique)\s*(?:4|IV)\b/i,
+  /^\s*4\s*[.:)-]?\s*(?:first|premiers)/im,
+  /first[- ]aid measures|premiers (?:soins|secours)/i,
+];
+
 /** The part of the text between the Section 3 and Section 4 headings, when both are found. */
 export function section3(text: string): string | null {
-  const start = /(?:section|rubrique)\s*3\b|^\s*3\.\s*(?:composition|information on ingredients)/im.exec(text);
-  if (!start) return null;
+  const starts = SECTION3_START.map((re) => re.exec(text)).filter((m): m is RegExpExecArray => !!m);
+  if (starts.length === 0) return null;
+  const start = starts.reduce((a, b) => (b.index < a.index ? b : a));
   const rest = text.slice(start.index + start[0].length);
-  const end = /(?:section|rubrique)\s*4\b|^\s*4\.\s*(?:first[- ]aid|premiers)/im.exec(rest);
-  return end ? rest.slice(0, end.index) : null;
+  const ends = SECTION3_END.map((re) => re.exec(rest)).filter((m): m is RegExpExecArray => !!m);
+  if (ends.length === 0) return null;
+  return rest.slice(0, Math.min(...ends.map((m) => m.index)));
 }
 
 export function casNumbersIn(text: string): string[] {
