@@ -60,8 +60,13 @@ export async function readOrder(
     if (error) throw new Error(error.message);
     return { ok: true as const, items: rows.length };
   } catch (error) {
-    const message = error instanceof ScannerError ? error.message : T.failed;
-    if (!(error instanceof ScannerError)) console.error("[orders] reading failed", error);
+    const message =
+      error instanceof ScannerError && error.code !== "not_configured" && error.code !== "api_error" ? error.message : T.failed;
+    // A configuration or upstream fault must reach the logs: the customer only
+    // sees a generic "unavailable" message.
+    if (!(error instanceof ScannerError) || error.code === "not_configured" || error.code === "api_error") {
+      console.error("[orders] reading failed", error instanceof ScannerError ? `${error.code}: ${error.message}` : error);
+    }
     await supabase.from("supply_orders").update({ status: "failed", error: message.slice(0, 500) }).eq("id", order.id);
     return { ok: false as const, error: message };
   }
