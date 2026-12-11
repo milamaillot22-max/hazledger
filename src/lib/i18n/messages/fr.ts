@@ -351,6 +351,12 @@ export const fr: Messages = {
         access:
           "Les FDS sont conservées à un endroit connu des travailleurs, en version électronique accessible par le code QR de l'équipe affiché dans chaque aire de travail, et chacune s'ouvre en document imprimable (r 8.1, art. 20).",
       },
+      AB: {
+        badge: "SIMDUT · Alberta · OHS Code, partie 29",
+        training: "Formation des travailleurs · OHS Code (Alb.) art. 397",
+        access:
+          "Les FDS sont facilement accessibles sur le lieu de travail aux travailleurs susceptibles d'être exposés et au comité mixte ou au représentant, en version électronique par le code QR de l'équipe affiché dans chaque aire de travail (OHS Code (Alb.) art. 407).",
+      },
     },
     locked: "Non compris dans votre forfait actuel",
     lockedTitle: "Rapport de FDS prêt pour l'inspection",
@@ -393,6 +399,7 @@ export const fr: Messages = {
       ON: "Qui a été formé sur les produits dangereux de votre clinique, et quand. Chaque travailleur exposé ou susceptible de l'être reçoit des directives et une formation SIMDUT, et est informé des dangers de chaque nouveau produit (LSST (Ont.) par. 42(1), Règl. 860, par. 6(1) et 7(1)).",
       BC: "Qui a été formé sur les produits dangereux de votre clinique, et quand. Chaque travailleur reçoit l'éducation SIMDUT et une formation propre au lieu de travail sur les produits qu'il utilise (OHS Regulation, art. 5.6 et 5.7).",
       QC: "Qui a été formé sur les produits dangereux de votre clinique, et quand. Chaque nouveau travailleur, et chaque travailleur avant d'utiliser un nouveau produit dangereux, est formé selon votre programme de formation et d'information (RLRQ, c. S-2.1, r. 8.1, art. 31 et 32).",
+      AB: "Qui a été formé sur les produits dangereux de votre clinique, et quand. Chaque travailleur qui travaille avec ou près d'un produit dangereux est formé sur les étiquettes, les FDS et les procédures d'entreposage, d'utilisation et de manipulation sécuritaires de chaque produit (OHS Code (Alb.) par. 397(1)).",
     },
     whmisCourse: "Cours SIMDUT (FR / EN)",
     microUs: "Microformations (EN / ES)",
@@ -632,7 +639,7 @@ export const fr: Messages = {
       cantSave: "Nous n'avons pas pu enregistrer votre réponse. Veuillez réessayer.",
     },
   },
-  provinces: { BC: "Colombie-Britannique", ON: "Ontario", QC: "Québec" },
+  provinces: { AB: "Alberta", BC: "Colombie-Britannique", ON: "Ontario", QC: "Québec" },
   teamAccess: {
     metaTitle: "Accès QR de l'équipe",
     title: "Accès QR de l'équipe",
@@ -889,7 +896,7 @@ export const fr: Messages = {
     },
     trust: "Chiffré · Hébergé aux États-Unis · Annulable en tout temps",
     panelBadgeUs: "OSHA HazCom · 29 CFR 1910.1200",
-    panelBadgeCa: "SIMDUT · Québec, Ontario, Colombie-Britannique",
+    panelBadgeCa: "SIMDUT · Québec, Ontario, Colombie-Britannique, Alberta",
     panelTitle: "Votre bibliothèque de FDS, ",
     panelTitleAccent: "prête pour l'inspection.",
     panelBody:

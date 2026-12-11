@@ -16,7 +16,10 @@
  * - Emergency washing in British Columbia: OHS Regulation ss. 5.85–5.86 and
  *   Tables 5-2, 5-3. Ontario's health care regulation (O. Reg. 67/93) has no
  *   eyewash provision, so the Ontario set has no such rule.
- * Alberta is added once its OHS Code Part 29 text in force has been read.
+ * - Alberta: Occupational Health and Safety Code, Alta Reg 191/2021,
+ *   Part 29 (ss. 394.1–414); emergency washing: Part 4, s. 24. Read on
+ *   search-ohs-laws.alberta.ca on 2026-12-11. Part 29 sets no annual program
+ *   review, so the Alberta set has no such rule.
  *
  * Auto rules reuse the ids of the OSHA rules (same records, same check);
  * manual rules carry a province prefix so an answer never crosses
@@ -27,7 +30,7 @@ import type { Citation, Rule } from "./rules.ts";
 
 export const WHMIS_REVIEWED_ON = "2026-12-09";
 
-export const WHMIS_PROVINCES = ["ON", "BC", "QC"] as const;
+export const WHMIS_PROVINCES = ["ON", "BC", "QC", "AB"] as const;
 export type WhmisProvince = (typeof WHMIS_PROVINCES)[number];
 
 const ON_OHSA = "https://www.ontario.ca/laws/statute/90o01";
@@ -38,6 +41,10 @@ const QC_LSST = "https://www.legisquebec.gouv.qc.ca/en/document/cs/S-2.1";
 const QC_R_8_1 = "https://www.legisquebec.gouv.qc.ca/en/document/cr/S-2.1,%20r.%208.1";
 
 const QC_RSST = "https://www.legisquebec.gouv.qc.ca/en/document/cr/S-2.1,%20r.%2013";
+const AB_PART_29 =
+  "https://search-ohs-laws.alberta.ca/legislation/occupational-health-and-safety-code/part-29-workplace-hazardous-materials-information-system-whmis/";
+const AB_PART_4 =
+  "https://search-ohs-laws.alberta.ca/legislation/occupational-health-and-safety-code/part-4-chemical-hazards-biological-hazards-and-harmful-substances/";
 
 const on = (ref: string): Citation => ({ ref: `OHSA (Ont.) ${ref}`, url: ON_OHSA });
 const reg860 = (ref: string): Citation => ({ ref: `O. Reg. 860 ${ref}`, url: ON_REG_860 });
@@ -45,12 +52,15 @@ const bc = (ref: string): Citation => ({ ref: `BC OHS Reg. ${ref}`, url: BC_PART
 const qc = (ref: string): Citation => ({ ref: `CQLR c S-2.1, r 8.1, ${ref}`, url: QC_R_8_1 });
 const lsst = (ref: string): Citation => ({ ref: `CQLR c S-2.1, ${ref}`, url: QC_LSST });
 const rsst = (ref: string): Citation => ({ ref: `CQLR c S-2.1, r 13, ${ref}`, url: QC_RSST });
+const ab = (ref: string): Citation => ({ ref: `Alberta OHS Code ${ref}`, url: AB_PART_29 });
+const ab4 = (ref: string): Citation => ({ ref: `Alberta OHS Code ${ref}`, url: AB_PART_4 });
 
 /** The training rule of each province, shown with employee trainings. */
 export const WHMIS_TRAINING_SOURCE: Record<WhmisProvince, { cite: string; url: string }> = {
   ON: { cite: "WHMIS · OHSA s. 42(1) · O. Reg. 860, s. 7(1)", url: ON_REG_860 },
   BC: { cite: "WHMIS · OHS Regulation, s. 5.6, 5.7", url: BC_PART_5 },
   QC: { cite: "SIMDUT · RLRQ c S-2.1, r 8.1, art. 30–32", url: QC_R_8_1 },
+  AB: { cite: "WHMIS · Alberta OHS Code, s. 397", url: AB_PART_29 },
 };
 
 export const WHMIS_SOURCES: Record<WhmisProvince, { label: string; url: string }[]> = {
@@ -63,6 +73,10 @@ export const WHMIS_SOURCES: Record<WhmisProvince, { label: string; url: string }
     { label: "Act respecting occupational health and safety, CQLR c S-2.1", url: QC_LSST },
     { label: "Regulation respecting hazardous products information, CQLR c S-2.1, r 8.1", url: QC_R_8_1 },
     { label: "Regulation respecting occupational health and safety, CQLR c S-2.1, r 13", url: QC_RSST },
+  ],
+  AB: [
+    { label: "Occupational Health and Safety Code, Alta Reg 191/2021, Part 29 (WHMIS)", url: AB_PART_29 },
+    { label: "Occupational Health and Safety Code, Part 4, s. 24 (emergency washing)", url: AB_PART_4 },
   ],
 };
 
@@ -537,10 +551,182 @@ const QUEBEC: Rule[] = [
   },
 ];
 
+
+const ALBERTA: Rule[] = [
+  {
+    id: "full_sds_each_product",
+    version: 1,
+    kind: "auto",
+    area: "sds",
+    title: "A supplier SDS for each hazardous product acquired",
+    requirement:
+      "An employer who acquires a hazardous product for use at a work site obtains the supplier safety data sheet for it. A product may be stored without one for at most 120 days while the employer actively seeks it.",
+    citations: [ab("s. 404(1)"), ab("s. 404(2)")],
+  },
+  {
+    id: "ordered_chemicals_have_sds",
+    version: 1,
+    kind: "auto",
+    area: "sds",
+    title: "An SDS on file for every hazardous product you buy",
+    requirement:
+      "Each hazardous product acquired needs its supplier SDS. HazLedger compares your imported supply orders with your SDS library.",
+    citations: [ab("s. 404(1)")],
+  },
+  {
+    id: "sds_reviewed",
+    version: 1,
+    kind: "auto",
+    area: "sds",
+    title: "Every SDS is confirmed and readily available at the work site",
+    requirement:
+      "The SDS is readily available at the work site to workers who may be exposed to the product. An SDS still awaiting review is not shown in the team view.",
+    citations: [ab("s. 407")],
+  },
+  {
+    id: "team_access",
+    version: 1,
+    kind: "auto",
+    area: "sds",
+    title: "Workers reach the SDSs at the work site through the team QR code",
+    requirement:
+      "SDSs are readily available at the work site to the workers who may be exposed. Make sure every shift has a phone or shared device that opens the team QR page.",
+    citations: [ab("s. 407")],
+  },
+  {
+    id: "ab_sds_committee",
+    version: 1,
+    kind: "manual",
+    area: "sds",
+    title: "SDSs available to the joint committee or health and safety representative",
+    requirement:
+      "SDSs are readily available to the joint health and safety committee or the health and safety representative, if there is one.",
+    question: "Does your joint committee or health and safety representative have access to the SDSs (the team QR code)?",
+    fix: "Share the team QR code with your committee or representative.",
+    allowNotApplicable: true,
+    citations: [ab("s. 407")],
+  },
+  {
+    id: "ab_current_sds",
+    version: 1,
+    kind: "manual",
+    area: "sds",
+    title: "SDSs are the current version and updated within 90 days of new data",
+    requirement:
+      "The SDS received at purchase is the most current version. When the supplier provides significant new data, the employer updates the SDS as soon as reasonably practicable and within 90 days.",
+    question:
+      "When a supplier sends a new version of an SDS, is it scanned into HazLedger within 90 days to replace the old one?",
+    fix: "Scan each revised SDS as it arrives; HazLedger archives the previous version.",
+    citations: [ab("s. 406(1)"), ab("s. 406(2)")],
+  },
+  {
+    id: "ab_supplier_labels",
+    version: 1,
+    kind: "manual",
+    area: "labels",
+    title: "Every container has a supplier or work site label, intact and legible",
+    requirement:
+      "Each hazardous product or its container has a supplier label or a work site label. A supplier label is not removed or altered while product remains in the container, and an illegible, removed or detached label is replaced immediately.",
+    question: "Does every hazardous product carry a supplier or work site label, intact and readable?",
+    fix: "Replace any illegible or missing label with a work site label printed from HazLedger.",
+    citations: [ab("s. 398(1)"), ab("s. 398(2)"), ab("s. 398(4)")],
+  },
+  {
+    id: "ab_workplace_labels",
+    version: 1,
+    kind: "manual",
+    area: "labels",
+    title: "Decanted products carry a work site label",
+    requirement:
+      "A container into which a hazardous product is decanted has a work site label, except a portable container filled directly from a labelled container when all of the product is needed for immediate use, stays under the control of and is used only by the worker who filled it, is used only during that shift, and its contents are clearly identified.",
+    question:
+      "Does every spray bottle, dilution or transfer container carry a work site label (unless it is used up by the same worker on the same shift, with its contents clearly identified)?",
+    fix: "Print work site labels from the Labels page and apply them.",
+    allowNotApplicable: true,
+    citations: [ab("s. 400(1)"), ab("s. 400(2)")],
+  },
+  {
+    id: "ab_hazardous_waste",
+    version: 1,
+    kind: "manual",
+    area: "labels",
+    title: "Hazardous waste identified and workers instructed",
+    requirement:
+      "Hazardous waste generated at the work site (for example spent fixer, used disinfectant or expired product) is stored and handled safely, with an appropriate means of identification and instruction of workers on its safe handling.",
+    question: "Is your hazardous waste clearly identified, and do workers know how to handle it safely?",
+    fix: "Label each waste container and add waste handling to your next training session.",
+    allowNotApplicable: true,
+    citations: [ab("s. 396")],
+  },
+  {
+    id: "initial_training",
+    version: 1,
+    kind: "auto",
+    area: "training",
+    title: "Every worker who works with or near a hazardous product is trained",
+    requirement:
+      "The employer ensures that every worker who works with or near a hazardous product is trained in labels, SDSs, and the procedures for the products at the work site.",
+    citations: [ab("s. 397(1)")],
+  },
+  {
+    id: "new_hazard_training",
+    newProduct: "training_required",
+    version: 1,
+    kind: "auto",
+    area: "training",
+    title: "Training on the procedures for each new hazardous product",
+    requirement:
+      "Training covers the procedures for safely storing, using and handling each hazardous product the worker works with or near, so a new product calls for training on it.",
+    citations: [ab("s. 397(1)(c)")],
+  },
+  {
+    id: "ab_training_content",
+    version: 1,
+    kind: "manual",
+    area: "training",
+    title: "Training covers every required topic",
+    requirement:
+      "Training covers the content, purpose and significance of supplier and work site labels and of SDSs, the procedures for safely storing, using and handling the products, the procedures for fugitive emissions, and the procedures in case of an emergency.",
+    question:
+      "Did your training cover: reading labels and SDSs, safe storage, use and handling of your products, leaks and spills (fugitive emissions), and emergency procedures?",
+    fix: "Cover the missing topics in your next session and record it on the Training page.",
+    citations: [ab("s. 397(1)")],
+  },
+  {
+    id: "ab_procedures_consulted",
+    version: 1,
+    kind: "manual",
+    area: "program",
+    title: "Procedures developed with the committee or representative",
+    requirement:
+      "The employer develops and implements the storage, use, handling, fugitive emission and emergency procedures in consultation with the joint health and safety committee or health and safety representative, if there is one.",
+    question:
+      "Were your WHMIS procedures (storage, use, spills, emergencies) developed with your joint committee or health and safety representative?",
+    fix: "Review your procedures with your committee or representative, note the date, then confirm here.",
+    allowNotApplicable: true,
+    citations: [ab("s. 397(2)")],
+  },
+  {
+    id: "ab_eyewash",
+    version: 1,
+    kind: "manual",
+    area: "emergency",
+    appliesTo: "eye_skin",
+    title: "Immediate access to emergency washing equipment",
+    requirement:
+      "Where chemicals harmful to the eyes or skin are used, workers have immediate access at the work site to emergency baths, showers, eye wash equipment or other equipment appropriate for the potential level of exposure.",
+    question:
+      "For each of these products, do workers have immediate access to an eyewash or other washing equipment suited to the exposure?",
+    fix: "Install eyewash or washing equipment suited to the products within immediate reach, then confirm here.",
+    citations: [ab4("s. 24")],
+  },
+];
+
 export const WHMIS_RULES: Record<WhmisProvince, readonly Rule[]> = {
   ON: ONTARIO,
   BC: BRITISH_COLUMBIA,
   QC: QUEBEC,
+  AB: ALBERTA,
 };
 
 /** Notes shown with the Canadian check, not scored. */
@@ -556,5 +742,9 @@ export const WHMIS_NOTES: Record<WhmisProvince, { text: string; citation: Citati
   QC: {
     text: "Québec sets no fixed age for an SDS: the employer updates it within 90 days of significant new data.",
     citation: qc("s. 23"),
+  },
+  AB: {
+    text: "Alberta sets no fixed age for an SDS: it must be the current version when purchased, and is updated within 90 days of significant new data.",
+    citation: ab("s. 406"),
   },
 };

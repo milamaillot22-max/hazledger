@@ -346,6 +346,12 @@ export const en = {
         access:
           "SDSs are kept at a place known to workers, electronically through the team QR code posted in each work area, and each one opens as a printable document (r 8.1, s. 20).",
       },
+      AB: {
+        badge: "WHMIS · Alberta · OHS Code Part 29",
+        training: "Worker training · OHS Code s. 397",
+        access:
+          "SDSs are readily available at the work site to workers who may be exposed and to the joint committee or representative, electronically through the team QR code posted in each work area (OHS Code s. 407).",
+      },
     },
     locked: "Not in your current plan",
     lockedTitle: "Inspection-ready SDS report",
@@ -388,6 +394,7 @@ export const en = {
       ON: "Who was trained on the hazardous products in your practice, and when. Every worker exposed or likely to be exposed receives WHMIS instruction and training, and is informed of each new product's hazards (OHSA s. 42(1), O. Reg. 860, s. 6(1), 7(1)).",
       BC: "Who was trained on the hazardous products in your practice, and when. Every worker receives WHMIS education and workplace-specific training on the products they work with (OHS Regulation, s. 5.6, 5.7).",
       QC: "Who was trained on the hazardous products in your practice, and when. Each new worker, and each worker before using a new hazardous product, is trained under your training and information program (CQLR c S-2.1, r 8.1, s. 31, 32).",
+      AB: "Who was trained on the hazardous products in your practice, and when. Every worker who works with or near a hazardous product is trained in labels, SDSs and the procedures for safely storing, using and handling each product (Alberta OHS Code, s. 397(1)).",
     },
     whmisCourse: "WHMIS course (EN / FR)",
     microUs: "Micro-trainings (EN / ES)",
@@ -626,7 +633,7 @@ export const en = {
       cantSave: "We couldn't save your answer. Please try again.",
     },
   },
-  provinces: { BC: "British Columbia", ON: "Ontario", QC: "Québec" } as Record<string, string>,
+  provinces: { AB: "Alberta", BC: "British Columbia", ON: "Ontario", QC: "Québec" } as Record<string, string>,
   teamAccess: {
     metaTitle: "Team QR access",
     title: "Team QR access",
@@ -879,7 +886,7 @@ export const en = {
     },
     trust: "Encrypted · Hosted in the US · Cancel anytime",
     panelBadgeUs: "OSHA HazCom · 29 CFR 1910.1200",
-    panelBadgeCa: "WHMIS · Québec, Ontario, British Columbia",
+    panelBadgeCa: "WHMIS · Québec, Ontario, British Columbia, Alberta",
     panelTitle: "Your SDS library, ",
     panelTitleAccent: "inspection-ready.",
     panelBody:

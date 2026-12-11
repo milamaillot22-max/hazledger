@@ -4,6 +4,7 @@
  * - US: Poison Help, poisonhelp.hrsa.gov
  * - Ontario: Ontario Poison Centre, ontariopoisoncentre.ca ("Get help now")
  * - British Columbia: BC Drug and Poison Information Centre, dpic.org/contact
+ * - Alberta: Poison and Drug Information Service (PADIS), myhealth.alberta.ca/poison-and-drugs (checked 2026-12-11)
  * - Canada elsewhere: 1-844-POISON-X (Health Canada; not used in Québec)
  * - Québec: Centre antipoison du Québec, ciusss-capitalenationale.gouv.qc.ca/antipoison
  * All answer 24 hours a day.
@@ -25,6 +26,12 @@ export const POISON_LINES = {
     tel: "+18005678911",
     source: "https://www.dpic.org/contact",
   },
+  AB: {
+    name: "Poison and Drug Information Service (PADIS)",
+    display: "1-800-332-1414",
+    tel: "+18003321414",
+    source: "https://myhealth.alberta.ca/poison-and-drugs",
+  },
   /** Health Canada's national number: routes the call to the caller's provincial centre. */
   CA: {
     name: "1-844-POISON-X",
@@ -45,6 +52,7 @@ export const POISON_SHORT_NAME: Record<keyof typeof POISON_LINES, Record<"en" | 
   US: { en: "Poison Help", es: "Poison Help", fr: "Poison Help" },
   ON: { en: "Ontario Poison Centre", es: "Ontario Poison Centre", fr: "Centre antipoison de l'Ontario" },
   BC: { en: "BC Poison Centre", es: "BC Poison Centre", fr: "Centre antipoison de la C.-B." },
+  AB: { en: "PADIS (Poison Centre)", es: "PADIS (Poison Centre)", fr: "PADIS (centre antipoison)" },
   CA: { en: "Poison centre", es: "Poison centre", fr: "Centre antipoison" },
   QC: { en: "Québec Poison Centre", es: "Québec Poison Centre", fr: "Centre antipoison du Québec" },
 };
@@ -53,7 +61,7 @@ export type PoisonRegion = keyof typeof POISON_LINES;
 
 export function poisonRegion(country: string | undefined, state: string): PoisonRegion {
   if (country !== "CA") return "US";
-  return state === "ON" || state === "BC" || state === "QC" ? state : "CA";
+  return state === "ON" || state === "BC" || state === "QC" || state === "AB" ? state : "CA";
 }
 
 /** The centre's name inside a sentence ("Call {poison}"), per language. */
@@ -61,6 +69,7 @@ export const POISON_IN_SENTENCE: Record<PoisonRegion, Record<"en" | "es" | "fr",
   US: { en: "Poison Help", es: "Poison Help", fr: "Poison Help" },
   ON: { en: "the Ontario Poison Centre", es: "the Ontario Poison Centre", fr: "le Centre antipoison de l'Ontario" },
   BC: { en: "the BC Poison Centre", es: "the BC Poison Centre", fr: "le Centre antipoison de la C.-B." },
+  AB: { en: "PADIS, Alberta's poison centre", es: "PADIS, Alberta's poison centre", fr: "PADIS, le centre antipoison de l'Alberta" },
   CA: { en: "a poison centre", es: "a poison centre", fr: "un centre antipoison" },
   QC: { en: "the Québec Poison Centre", es: "the Québec Poison Centre", fr: "le Centre antipoison du Québec" },
 };

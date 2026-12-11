@@ -27,12 +27,12 @@ export type CanadaLocale = "en" | "fr";
 export const CANADA_BASE: Record<CanadaLocale, string> = { en: "/ca", fr: "/fr" };
 
 export const PROVINCE_SLUGS: Record<CanadaLocale, Record<WhmisProvince, string>> = {
-  en: { QC: "quebec", ON: "ontario", BC: "british-columbia" },
-  fr: { QC: "quebec", ON: "ontario", BC: "colombie-britannique" },
+  en: { QC: "quebec", ON: "ontario", BC: "british-columbia", AB: "alberta" },
+  fr: { QC: "quebec", ON: "ontario", BC: "colombie-britannique", AB: "alberta" },
 };
 
-/** Order of the province cards: Québec first (largest French market), then Ontario and BC. */
-export const PROVINCE_ORDER: WhmisProvince[] = ["QC", "ON", "BC"];
+/** Order of the province cards: Québec first (largest French market), then Ontario, BC and Alberta. */
+export const PROVINCE_ORDER: WhmisProvince[] = ["QC", "ON", "BC", "AB"];
 
 export function provinceFromSlug(locale: CanadaLocale, slug: string): WhmisProvince | null {
   const entry = Object.entries(PROVINCE_SLUGS[locale]).find(([, s]) => s === slug);
@@ -162,8 +162,8 @@ export const CANADA_TEXT: Record<CanadaLocale, CanadaText> = {
     hub: {
       metaTitle: "SDS Management and WHMIS Compliance for Clinics",
       metaDescription:
-        "SDS and WHMIS software for dental, veterinary and medical clinics in Ontario, BC and Québec, with every requirement tied to its provincial regulation.",
-      eyebrow: "WHMIS 2015 · Ontario · British Columbia · Québec",
+        "SDS and WHMIS software for dental, veterinary and medical clinics in Ontario, BC, Alberta and Québec, with every requirement tied to its provincial regulation.",
+      eyebrow: "WHMIS 2015 · Ontario · British Columbia · Alberta · Québec",
       h1: "SDS management and WHMIS compliance for clinics",
       lead:
         "HazLedger centralizes your safety data sheets, keeps them current and gives every worker access at all times through a QR poster. Each requirement of your province is verified and documented, ready to present during an inspection.",
@@ -287,7 +287,7 @@ export const CANADA_TEXT: Record<CanadaLocale, CanadaText> = {
       items: [
         {
           q: "Which provinces are covered?",
-          a: "HazLedger covers Ontario, British Columbia and Québec. Each requirement is tied to the applicable text: the Occupational Health and Safety Act and Regulation 860 in Ontario; Part 5 of the Occupational Health and Safety Regulation in British Columbia; the Regulation respecting hazardous products information in Québec.",
+          a: "HazLedger covers Ontario, British Columbia, Alberta and Québec. Each requirement is tied to the applicable text: the Occupational Health and Safety Act and Regulation 860 in Ontario; Part 5 of the Occupational Health and Safety Regulation in British Columbia; Part 29 of the Occupational Health and Safety Code in Alberta; the Regulation respecting hazardous products information in Québec.",
         },
         {
           q: "Is the solution available in French?",
@@ -369,6 +369,19 @@ export const CANADA_TEXT: Record<CanadaLocale, CanadaText> = {
         highlight:
           "A supplier SDS must be replaced once it is three years old, unless the supplier confirms in writing that it is unchanged. The WHMIS program must be reviewed at least once a year.",
       },
+      AB: {
+        name: "Alberta",
+        inspector: "Alberta OHS officers",
+        law: "Occupational Health and Safety Code, Part 29 (Alta Reg 191/2021)",
+        metaTitle: "WHMIS in Alberta: Requirements for Clinics",
+        metaDescription:
+          "WHMIS for Alberta clinics: supplier SDSs, work site labels, training on each product's procedures, emergency eyewash. Each requirement cited to the OHS Code.",
+        h1: "WHMIS in Alberta clinics",
+        intro:
+          "In Alberta, employer WHMIS obligations derive from Part 29 of the Occupational Health and Safety Code, made under the Occupational Health and Safety Act. They are enforced by Alberta occupational health and safety officers.",
+        highlight:
+          "Training must cover the procedures for each hazardous product, developed with the joint committee or representative if there is one, and an SDS must be updated within 90 days of significant new data.",
+      },
     },
     footer: {
       tagline: "SDS management and WHMIS compliance for dental, veterinary and medical clinics.",
@@ -397,8 +410,8 @@ export const CANADA_TEXT: Record<CanadaLocale, CanadaText> = {
     hub: {
       metaTitle: "Gestion des FDS et conformité SIMDUT | Cliniques",
       metaDescription:
-        "Logiciel de FDS et de SIMDUT pour les cliniques dentaires, vétérinaires et médicales du Québec, de l'Ontario et de la C.-B. Chaque exigence cite son règlement.",
-      eyebrow: "SIMDUT 2015 · Québec · Ontario · Colombie-Britannique",
+        "Logiciel de FDS et de SIMDUT pour les cliniques dentaires, vétérinaires et médicales du Québec, de l'Ontario, de la C.-B. et de l'Alberta, avec le règlement cité.",
+      eyebrow: "SIMDUT 2015 · Québec · Ontario · Colombie-Britannique · Alberta",
       h1: "Gestion des FDS et conformité au SIMDUT pour les cliniques",
       lead:
         "HazLedger centralise vos fiches de données de sécurité, en assure la mise à jour et les rend accessibles en tout temps à vos travailleurs, en français, au moyen d'une affiche à code QR. Chaque exigence de votre province fait l'objet d'une vérification documentée, prête à présenter lors d'une inspection.",
@@ -550,7 +563,7 @@ export const CANADA_TEXT: Record<CanadaLocale, CanadaText> = {
       items: [
         {
           q: "Quelles provinces sont couvertes?",
-          a: "HazLedger couvre le Québec, l'Ontario et la Colombie-Britannique. Chaque exigence est rattachée au texte applicable : le Règlement sur l'information concernant les produits dangereux au Québec; la Loi sur la santé et la sécurité au travail et le Règlement 860 en Ontario; la partie 5 de l'Occupational Health and Safety Regulation en Colombie-Britannique.",
+          a: "HazLedger couvre le Québec, l'Ontario, la Colombie-Britannique et l'Alberta. Chaque exigence est rattachée au texte applicable : le Règlement sur l'information concernant les produits dangereux au Québec; la Loi sur la santé et la sécurité au travail et le Règlement 860 en Ontario; la partie 5 de l'Occupational Health and Safety Regulation en Colombie-Britannique; la partie 29 de l'Occupational Health and Safety Code en Alberta.",
         },
         {
           q: "La solution est-elle offerte entièrement en français?",
@@ -632,6 +645,19 @@ export const CANADA_TEXT: Record<CanadaLocale, CanadaText> = {
           "En Colombie-Britannique, les obligations de l'employeur en matière de SIMDUT découlent de la partie 5 de l'Occupational Health and Safety Regulation. Leur application relève des agents de prévention de WorkSafeBC.",
         highlight:
           "Une FDS de fournisseur doit être remplacée lorsqu'elle date de trois ans, sauf confirmation écrite du fournisseur qu'elle est inchangée. Le programme SIMDUT doit être revu au moins une fois par année.",
+      },
+      AB: {
+        name: "Alberta",
+        inspector: "agents de santé et de sécurité au travail de l'Alberta",
+        law: "Occupational Health and Safety Code, partie 29 (Alta Reg 191/2021)",
+        metaTitle: "SIMDUT en Alberta : exigences pour les cliniques",
+        metaDescription:
+          "SIMDUT en Alberta : FDS des fournisseurs, étiquettes du lieu de travail, formation sur les procédures de chaque produit, rince-yeux. Références au OHS Code.",
+        h1: "Le SIMDUT dans les cliniques de l'Alberta",
+        intro:
+          "En Alberta, les obligations de l'employeur en matière de SIMDUT découlent de la partie 29 de l'Occupational Health and Safety Code, pris en vertu de l'Occupational Health and Safety Act. Leur application relève des agents de santé et de sécurité au travail de l'Alberta.",
+        highlight:
+          "La formation doit couvrir les procédures propres à chaque produit dangereux, élaborées avec le comité mixte ou le représentant s'il y en a un, et une FDS doit être mise à jour dans les 90 jours d'une nouvelle donnée importante.",
       },
     },
     footer: {

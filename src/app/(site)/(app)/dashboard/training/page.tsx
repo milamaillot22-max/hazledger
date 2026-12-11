@@ -30,7 +30,7 @@ async function Training() {
   const [{ clinic }, { locale, t }] = await Promise.all([requirePlan(), getMessages()]);
   const m = t.training;
   const ca = clinic.country === "CA";
-  const intro = ca ? (m.intro[clinic.state as "ON" | "BC" | "QC"] ?? m.intro.ON) : m.intro.US;
+  const intro = ca ? (m.intro[clinic.state as "ON" | "BC" | "QC" | "AB"] ?? m.intro.ON) : m.intro.US;
   const overview = await getTrainingOverview(clinic.id);
   return (
     <>

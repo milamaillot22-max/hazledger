@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { evaluateReadiness, nextActions, type ReadinessInput } from "../src/features/readiness/evaluate.ts";
 import { hazardCodes, triggers } from "../src/features/readiness/hazards.ts";
 import { ANSWER_VALID_DAYS, HCS_2024_EMPLOYER_DEADLINES, RULES, RULES_REVIEWED_ON } from "../src/features/readiness/rules.ts";
-import { WHMIS_RULES } from "../src/features/readiness/whmis-rules.ts";
+import { WHMIS_RULES, type WhmisProvince } from "../src/features/readiness/whmis-rules.ts";
 
 const today = "2026-12-09";
 const sds = (over: Partial<ReadinessInput["docs"][number]> = {}) => ({
@@ -252,9 +252,10 @@ test("an archived or unconfirmed corrosive SDS does not trigger the check", () =
   assert.equal(check({ ...ready(), docs }, "eyewash_corrosives").status, "not_applicable");
 });
 
-test("Ontario has no eyewash rule; British Columbia and Québec do", () => {
-  const ids = (p: "ON" | "BC" | "QC") => WHMIS_RULES[p].filter((r) => r.area === "emergency").map((r) => r.id);
+test("Ontario has no eyewash rule; British Columbia, Québec and Alberta do", () => {
+  const ids = (p: WhmisProvince) => WHMIS_RULES[p].filter((r) => r.area === "emergency").map((r) => r.id);
   assert.deepEqual(ids("ON"), []);
   assert.deepEqual(ids("BC"), ["bc_eyewash"]);
   assert.deepEqual(ids("QC"), ["qc_eyewash", "qc_rinsing"]);
+  assert.deepEqual(ids("AB"), ["ab_eyewash"]);
 });

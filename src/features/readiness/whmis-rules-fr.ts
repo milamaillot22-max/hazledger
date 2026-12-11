@@ -283,12 +283,106 @@ export const WHMIS_RULES_FR: Record<WhmisProvince, Record<string, RuleTextFr>> =
       fix: "Mettez à jour le programme avec votre comité ou après consultation de vos travailleurs, notez la date, puis confirmez ici.",
     },
   },
+  AB: {
+    full_sds_each_product: {
+      title: "Une FDS du fournisseur pour chaque produit dangereux acquis",
+      requirement:
+        "L'employeur qui acquiert un produit dangereux pour l'utiliser sur un lieu de travail obtient la fiche de données de sécurité du fournisseur. Un produit peut être entreposé sans elle pendant au plus 120 jours, si l'employeur cherche activement à l'obtenir.",
+    },
+    ordered_chemicals_have_sds: {
+      ...BUY_SDS,
+      requirement:
+        "Chaque produit dangereux acquis doit avoir sa FDS du fournisseur. HazLedger compare vos commandes importées avec votre bibliothèque de FDS.",
+    },
+    sds_reviewed: {
+      title: "Chaque FDS est confirmée et facilement accessible sur le lieu de travail",
+      requirement:
+        "La FDS est facilement accessible sur le lieu de travail aux travailleurs susceptibles d'être exposés au produit. Une FDS encore en attente de vérification n'apparaît pas dans l'accès d'équipe.",
+    },
+    team_access: {
+      title: "Les travailleurs accèdent aux FDS sur le lieu de travail par le code QR de l'équipe",
+      requirement:
+        "Les FDS sont facilement accessibles sur le lieu de travail aux travailleurs susceptibles d'être exposés. Assurez-vous qu'à chaque quart, un téléphone ou un appareil partagé permet d'ouvrir la page QR de l'équipe.",
+    },
+    ab_sds_committee: {
+      title: "FDS accessibles au comité mixte ou au représentant en santé et sécurité",
+      requirement:
+        "Les FDS sont facilement accessibles au comité mixte de santé et de sécurité ou au représentant en santé et sécurité, s'il y en a un.",
+      question: "Votre comité mixte ou votre représentant en santé et sécurité a-t-il accès aux FDS (le code QR de l'équipe)?",
+      fix: "Communiquez le code QR de l'équipe à votre comité ou à votre représentant.",
+    },
+    ab_current_sds: {
+      title: "FDS à jour, mises à jour dans les 90 jours d'une nouvelle donnée",
+      requirement:
+        "La FDS reçue à l'achat est la version la plus récente. Lorsque le fournisseur transmet une nouvelle donnée importante, l'employeur met la FDS à jour dès que raisonnablement possible et au plus tard dans les 90 jours.",
+      question:
+        "Lorsqu'un fournisseur envoie une nouvelle version d'une FDS, est-elle numérisée dans HazLedger dans les 90 jours pour remplacer l'ancienne?",
+      fix: "Numérisez chaque FDS révisée dès sa réception; HazLedger archive la version précédente.",
+    },
+    ab_supplier_labels: {
+      title: "Chaque contenant porte une étiquette du fournisseur ou du lieu de travail, intacte et lisible",
+      requirement:
+        "Chaque produit dangereux ou son contenant porte une étiquette du fournisseur ou une étiquette du lieu de travail. L'étiquette du fournisseur n'est ni enlevée ni modifiée tant qu'il reste du produit dans le contenant, et une étiquette illisible, enlevée ou détachée est remplacée immédiatement.",
+      question: "Chaque produit dangereux porte-t-il une étiquette du fournisseur ou du lieu de travail, intacte et lisible?",
+      fix: REPLACE_LABEL,
+    },
+    ab_workplace_labels: {
+      title: "Les produits transvidés portent une étiquette du lieu de travail",
+      requirement:
+        "Le contenant dans lequel un produit dangereux est transvidé porte une étiquette du lieu de travail, sauf un contenant portatif rempli directement à partir d'un contenant étiqueté lorsque tout le produit est requis pour un usage immédiat, reste sous le contrôle du travailleur qui l'a rempli et n'est utilisé que par lui, pendant ce quart seulement, et que son contenu est clairement identifié.",
+      question:
+        "Chaque vaporisateur, contenant de dilution ou de transvidage porte-t-il une étiquette du lieu de travail (sauf s'il est entièrement utilisé par le même travailleur pendant le même quart, avec son contenu clairement identifié)?",
+      fix: PRINT_LABELS,
+    },
+    ab_hazardous_waste: {
+      title: "Déchets dangereux identifiés et travailleurs informés",
+      requirement:
+        "Les déchets dangereux produits sur le lieu de travail (par exemple fixateur usé, désinfectant usé ou produit périmé) sont entreposés et manipulés de façon sécuritaire, avec un moyen d'identification approprié et des instructions aux travailleurs sur leur manipulation sécuritaire.",
+      question: "Vos déchets dangereux sont-ils clairement identifiés, et les travailleurs savent-ils comment les manipuler de façon sécuritaire?",
+      fix: "Étiquetez chaque contenant de déchets et ajoutez leur manipulation à votre prochaine séance de formation.",
+    },
+    initial_training: {
+      title: "Chaque travailleur qui travaille avec ou près d'un produit dangereux est formé",
+      requirement:
+        "L'employeur veille à ce que chaque travailleur qui travaille avec ou près d'un produit dangereux soit formé sur les étiquettes, les FDS et les procédures propres aux produits du lieu de travail.",
+    },
+    new_hazard_training: {
+      title: "Formation sur les procédures de chaque nouveau produit dangereux",
+      requirement:
+        "La formation couvre les procédures d'entreposage, d'utilisation et de manipulation sécuritaires de chaque produit dangereux avec lequel ou près duquel le travailleur travaille; un nouveau produit exige donc une formation sur celui-ci.",
+    },
+    ab_training_content: {
+      title: "La formation couvre chaque sujet exigé",
+      requirement:
+        "La formation couvre le contenu, le but et la signification des étiquettes du fournisseur et du lieu de travail et des FDS, les procédures d'entreposage, d'utilisation et de manipulation sécuritaires des produits, les procédures en cas d'émissions fugitives et les procédures en cas d'urgence.",
+      question:
+        "Votre formation a-t-elle couvert : la lecture des étiquettes et des FDS, l'entreposage, l'utilisation et la manipulation sécuritaires de vos produits, les fuites et déversements (émissions fugitives) et la procédure d'urgence?",
+      fix: NEXT_SESSION,
+    },
+    ab_procedures_consulted: {
+      title: "Procédures élaborées avec le comité ou le représentant",
+      requirement:
+        "L'employeur élabore et met en œuvre les procédures d'entreposage, d'utilisation, de manipulation, d'émissions fugitives et d'urgence en consultation avec le comité mixte de santé et de sécurité ou le représentant en santé et sécurité, s'il y en a un.",
+      question:
+        "Vos procédures SIMDUT (entreposage, utilisation, déversements, urgences) ont-elles été élaborées avec votre comité mixte ou votre représentant en santé et sécurité?",
+      fix: "Revoyez vos procédures avec votre comité ou votre représentant, notez la date, puis confirmez ici.",
+    },
+    ab_eyewash: {
+      title: "Accès immédiat à un équipement de lavage d'urgence",
+      requirement:
+        "Là où des produits chimiques nocifs pour les yeux ou la peau sont utilisés, les travailleurs ont un accès immédiat, sur le lieu de travail, à des bains, douches, rince-yeux d'urgence ou autre équipement adapté au niveau d'exposition possible.",
+      question:
+        "Pour chacun de ces produits, les travailleurs ont-ils un accès immédiat à un rince-yeux ou à un autre équipement de lavage adapté à l'exposition?",
+      fix: "Installez un rince-yeux ou un équipement de lavage adapté aux produits à portée immédiate, puis confirmez ici.",
+    },
+  },
 };
 
 export const WHMIS_NOTES_FR: Record<WhmisProvince, string> = {
   ON: "L'Ontario ne fixe aucune durée de validité pour une FDS : l'employeur la met à jour dès que possible après de nouvelles données importantes.",
   BC: "La Colombie-Britannique exige une FDS à jour lorsqu'une FDS du fournisseur a 3 ans, sauf si le fournisseur confirme par écrit qu'elle est inchangée.",
   QC: "Le Québec ne fixe aucune durée de validité pour une FDS : l'employeur la met à jour dans les 90 jours d'une nouvelle donnée importante.",
+  AB: "L'Alberta ne fixe aucune durée de validité pour une FDS : elle doit être la version la plus récente à l'achat, et est mise à jour dans les 90 jours d'une nouvelle donnée importante.",
 };
 
 export const WHMIS_SOURCES_FR: Record<WhmisProvince, { label: string; url: string }[]> = {
@@ -313,6 +407,16 @@ export const WHMIS_SOURCES_FR: Record<WhmisProvince, { label: string; url: strin
       url: "https://www.legisquebec.gouv.qc.ca/fr/document/cr/S-2.1,%20r.%2013",
     },
   ],
+  AB: [
+    {
+      label: "Occupational Health and Safety Code (Alberta), Alta Reg 191/2021, partie 29 (SIMDUT)",
+      url: "https://search-ohs-laws.alberta.ca/legislation/occupational-health-and-safety-code/part-29-workplace-hazardous-materials-information-system-whmis/",
+    },
+    {
+      label: "Occupational Health and Safety Code (Alberta), partie 4, art. 24 (lavage d'urgence)",
+      url: "https://search-ohs-laws.alberta.ca/legislation/occupational-health-and-safety-code/part-4-chemical-hazards-biological-hazards-and-harmful-substances/",
+    },
+  ],
 };
 
 /** A citation as a French reader expects it: RLRQ, LSST (Ont.), art., and the French text of Québec law. */
@@ -321,6 +425,7 @@ export function citationFr(c: Citation): Citation {
     .replace(/^OHSA \(Ont\.\) /, "LSST (Ont.) ")
     .replace(/^O\. Reg\. 860 /, "Règl. 860 (Ont.) ")
     .replace(/^BC OHS Reg\. /, "OHS Reg. (C.-B.) ")
+    .replace(/^Alberta OHS Code /, "OHS Code (Alb.) ")
     .replace(/^CQLR c ([A-Z]-?[\d.]+)(?:, r ([\d.]+))?/, (_m, ch: string, r?: string) => `RLRQ, c. ${ch}${r ? `, r. ${r}` : ""}`)
     .replace(/\bs\. /g, "art. ");
   const url = c.url.replace("legisquebec.gouv.qc.ca/en/", "legisquebec.gouv.qc.ca/fr/");
