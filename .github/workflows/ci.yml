@@ -40,3 +40,28 @@ jobs:
       - run: tests/db/run.sh
         env:
           PGURL: postgresql://postgres:postgres@localhost:5432/ci
+
+  site:
+    name: Public site in a real browser (desktop and mobile)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm install --no-save --no-audit --no-fund playwright@1.63.0 axe-core@4.14.1
+      - run: npx playwright install --with-deps chromium
+      - run: npx next build
+      - run: |
+          npx next start -p 3000 &
+          npx --yes wait-on@8 -t 60000 http://localhost:3000/
+          node tests/e2e/smoke.mjs
+        env:
+          BASE_URL: http://localhost:3000
