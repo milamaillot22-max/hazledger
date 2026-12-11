@@ -55,10 +55,10 @@ const SECTIONS: LegalSection[] = [
       "We rely on a small number of providers who process data on our behalf, under contracts that limit their use of it:",
       [
         "Supabase — database, file storage and sign-in (hosted in the United States, us-east-1).",
-        "Vercel — website and application hosting, and anonymous, cookie-free visit statistics (Vercel Web Analytics).",
-        "Stripe — payments, invoices and tax calculation.",
-        "Anthropic — AI extraction of the SDS and supplier invoices you choose to process.",
-        "Google — optional sign-in with Google.",
+        "Vercel (United States) — website and application hosting, and anonymous, cookie-free visit statistics (Vercel Web Analytics).",
+        "Stripe (United States, with entities in Canada and Ireland) — payments, invoices and tax calculation.",
+        "Anthropic (United States) — AI extraction of the SDS and supplier invoices you choose to process.",
+        "Google (United States) — optional sign-in with Google.",
         "Infomaniak (Switzerland) — account emails such as sign-in links, the weekly summary, and the mailbox that receives the orders forwarded to your order inbox.",
       ],
     ],
@@ -96,10 +96,10 @@ const SECTIONS: LegalSection[] = [
   {
     title: "Canada and Québec",
     body: [
-      `For clinics in Canada, this policy also reflects the Personal Information Protection and Electronic Documents Act (PIPEDA), British Columbia's Personal Information Protection Act and Québec's Act respecting the protection of personal information in the private sector. The person in charge of the protection of personal information is ${siteConfig.legalEntity ? siteConfig.legalEntity.name.replace(" (sole proprietor)", "") : siteConfig.name}, as the person with the highest authority in the business (Québec Act, s. 3.1), reachable at ${siteConfig.contactEmail}. This person approves these practices and oversees their application; access to personal information is limited to those who need it for their duties.`,
+      `For clinics in Canada, this policy also reflects the Personal Information Protection and Electronic Documents Act (PIPEDA), British Columbia's and Alberta's Personal Information Protection Acts and Québec's Act respecting the protection of personal information in the private sector. The person in charge of the protection of personal information is ${siteConfig.legalEntity ? siteConfig.legalEntity.name.replace(" (sole proprietor)", "") : siteConfig.name}, as the person with the highest authority in the business (Québec Act, s. 3.1), reachable at ${siteConfig.contactEmail}. This person approves these practices and oversees their application; access to personal information is limited to those who need it for their duties.`,
       `Complaints about the protection of personal information can be sent in writing to ${siteConfig.contactEmail}. We acknowledge them within 5 business days and send a written, reasoned answer within 30 days (s. 3.2).`,
-      "Worker information, such as names in training records, is processed on behalf of the clinic, which remains responsible for it. Before any communication to a provider outside Québec, we assess the privacy-related factors and govern the communication by a written agreement (s. 17); a Québec clinic communicating its workers' information to us conducts its own assessment, and we provide the information it needs on request. We keep a register of confidentiality incidents; when an incident presents a risk of serious injury, we promptly notify the Commission d'accès à l'information and the persons concerned, and we notify affected clinics without delay when it involves information we hold on their behalf (ss. 3.5 and 3.8).",
-      "You may also file a complaint with the Commission d'accès à l'information du Québec, the Office of the Privacy Commissioner of Canada or the Office of the Information and Privacy Commissioner for British Columbia, as applicable.",
+      "Worker information, such as names in training records, is processed on behalf of the clinic, which remains responsible for it. Before any communication to a provider outside Québec, we assess the privacy-related factors and govern the communication by a written agreement (s. 17); a Québec clinic communicating its workers' information to us conducts its own assessment, and we provide the information it needs on request. We keep a register of confidentiality incidents; when an incident presents a risk of serious injury, we promptly notify the Commission d'accès à l'information and the persons concerned, and we notify affected clinics without delay when it involves information we hold on their behalf (ss. 3.5 and 3.8). Some of our service providers are outside Canada (see Service providers); for written information about how they handle personal information, or for any question about it, contact the person in charge named above (Alberta Act, s. 13.1). Where an incident involving information collected in Alberta presents a real risk of significant harm, we also notify the Information and Privacy Commissioner of Alberta (s. 34.1).",
+      "You may also file a complaint with the Commission d'accès à l'information du Québec, the Office of the Privacy Commissioner of Canada the Office of the Information and Privacy Commissioner for British Columbia or the Office of the Information and Privacy Commissioner of Alberta, as applicable.",
     ],
   },
   {

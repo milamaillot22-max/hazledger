@@ -162,7 +162,7 @@ export const PRIVACY_FR = {
   metaTitle: "Politique de confidentialité",
   metaDescription: `Renseignements personnels recueillis par ${name}, finalités, fournisseurs, hébergement, droits et responsable de la protection des renseignements personnels.`,
   title: "Politique de confidentialité",
-  intro: `La présente politique explique comment ${name} traite les renseignements personnels lorsque vous utilisez notre site Web et notre service. Elle tient compte de la Loi sur la protection des renseignements personnels dans le secteur privé du Québec, de la Loi sur la protection des renseignements personnels et les documents électroniques (LPRPDE) et de la Personal Information Protection Act de la Colombie-Britannique.`,
+  intro: `La présente politique explique comment ${name} traite les renseignements personnels lorsque vous utilisez notre site Web et notre service. Elle tient compte de la Loi sur la protection des renseignements personnels dans le secteur privé du Québec, de la Loi sur la protection des renseignements personnels et les documents électroniques (LPRPDE) et des lois sur la protection des renseignements personnels (Personal Information Protection Act) de la Colombie-Britannique et de l'Alberta.`,
   sections: [
     {
       title: "Responsable de la protection des renseignements personnels",
@@ -210,10 +210,10 @@ export const PRIVACY_FR = {
         "Nous faisons appel à un nombre restreint de fournisseurs qui traitent des renseignements pour notre compte, en vertu de contrats qui en limitent l'utilisation :",
         [
           "Supabase : base de données, stockage de fichiers et connexion (hébergement aux États-Unis, région us-east-1).",
-          "Vercel : hébergement du site Web et de l'application, et statistiques de visite anonymes, sans témoins (Vercel Web Analytics).",
-          "Stripe : paiements, factures et calcul des taxes.",
-          "Anthropic : extraction par intelligence artificielle des FDS et des factures de fournisseurs que vous choisissez de traiter.",
-          "Google : connexion facultative avec un compte Google.",
+          "Vercel (États-Unis) : hébergement du site Web et de l'application, et statistiques de visite anonymes, sans témoins (Vercel Web Analytics).",
+          "Stripe (États-Unis, avec des entités au Canada et en Irlande) : paiements, factures et calcul des taxes.",
+          "Anthropic (États-Unis) : extraction par intelligence artificielle des FDS et des factures de fournisseurs que vous choisissez de traiter.",
+          "Google (États-Unis) : connexion facultative avec un compte Google.",
           "Infomaniak (Suisse) : courriels liés au compte, comme les liens de connexion, résumé hebdomadaire et boîte aux lettres qui reçoit les commandes transférées à votre boîte de commandes.",
         ],
       ],
@@ -255,7 +255,7 @@ export const PRIVACY_FR = {
       title: "Vos droits",
       body: [
         "Vous pouvez accéder à vos renseignements personnels, les faire rectifier, en obtenir une copie dans un format technologique structuré et couramment utilisé, retirer votre consentement ou en demander la suppression en écrivant à notre responsable de la protection des renseignements personnels. Nous répondons dans un délai de 30 jours. Les personnes propriétaires ou administratrices d'une clinique peuvent aussi exporter en tout temps les données de la clinique à partir de la page Facturation du compte, en fichiers CSV accompagnés des FDS originales.",
-        "Si vous êtes insatisfait de notre réponse, vous pouvez porter plainte auprès de la Commission d'accès à l'information du Québec, du Commissariat à la protection de la vie privée du Canada ou de l'Office of the Information and Privacy Commissioner de la Colombie-Britannique, selon le cas.",
+        "Si notre réponse ne vous satisfait pas, vous pouvez porter plainte auprès de la Commission d'accès à l'information du Québec, du Commissariat à la protection de la vie privée du Canada, de l'Office of the Information and Privacy Commissioner de la Colombie-Britannique ou de l'Office of the Information and Privacy Commissioner de l'Alberta, selon le cas. Certains de nos fournisseurs sont situés hors du Canada : pour obtenir de l'information écrite sur la façon dont ils traitent les renseignements personnels, ou pour toute question à ce sujet, écrivez à notre responsable de la protection des renseignements personnels (loi de l'Alberta, art. 13.1). Lorsqu'un incident touchant des renseignements recueillis en Alberta présente un risque réel de préjudice important, nous en avisons aussi le commissaire à l'information et à la protection de la vie privée de l'Alberta (art. 34.1).",
       ],
     },
     {
