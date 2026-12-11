@@ -15,7 +15,10 @@ import { formatDay } from "@/lib/i18n/format";
 import { getMessages } from "@/lib/i18n/locale";
 import type { Messages } from "@/lib/i18n/messages/en";
 
-export const metadata: Metadata = { title: "SDS library" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getMessages();
+  return { title: t.library.title };
+}
 
 export default function SdsLibraryPage({ searchParams }: PageProps<"/dashboard/sds">) {
   return (
