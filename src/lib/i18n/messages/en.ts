@@ -2,6 +2,8 @@
  * Interface text in English: the reference dictionary. fr.ts must have the
  * same shape (checked by TypeScript). Functions take the values they insert.
  */
+
+import { moreReportCites, moreTrainingIntro } from "../../../features/readiness/whmis-rules-more.ts";
 export const en = {
   shell: {
     nav: {
@@ -353,6 +355,7 @@ export const en = {
         access:
           "SDSs are readily available at the work site to workers who may be exposed and to the joint committee or representative, electronically through the team QR code posted in each work area (OHS Code s. 407).",
       },
+      ...moreReportCites("en"),
     },
     locked: "Not in your current plan",
     lockedTitle: "Inspection-ready SDS report",
@@ -396,6 +399,7 @@ export const en = {
       BC: "Who was trained on the hazardous products in your practice, and when. Every worker receives WHMIS education and workplace-specific training on the products they work with (OHS Regulation, s. 5.6, 5.7).",
       QC: "Who was trained on the hazardous products in your practice, and when. Each new worker, and each worker before using a new hazardous product, is trained under your training and information program (CQLR c S-2.1, r 8.1, s. 31, 32).",
       AB: "Who was trained on the hazardous products in your practice, and when. Every worker who works with or near a hazardous product is trained in labels, SDSs and the procedures for safely storing, using and handling each product (Alberta OHS Code, s. 397(1)).",
+      ...moreTrainingIntro("en"),
     },
     whmisCourse: "WHMIS course (EN / FR)",
     microUs: "Micro-trainings (EN / ES)",
@@ -626,6 +630,7 @@ export const en = {
     workersInformed: "Workers informed: confirm",
     noNewHazard: "No new hazard: confirm",
     supplierConfirmed: "Supplier confirmed in writing: confirm",
+    updateUnobtainable: "No update available, new data added: confirm",
     errors: {
       editorsOnly: "Only clinic owners and admins can answer the inspection check.",
       choose: "Choose an answer.",
@@ -634,7 +639,18 @@ export const en = {
       cantSave: "We couldn't save your answer. Please try again.",
     },
   },
-  provinces: { AB: "Alberta", BC: "British Columbia", ON: "Ontario", QC: "Québec" } as Record<string, string>,
+  provinces: {
+    AB: "Alberta",
+    BC: "British Columbia",
+    MB: "Manitoba",
+    NB: "New Brunswick",
+    NL: "Newfoundland and Labrador",
+    NS: "Nova Scotia",
+    ON: "Ontario",
+    PE: "Prince Edward Island",
+    QC: "Québec",
+    YT: "Yukon",
+  } as Record<string, string>,
   teamAccess: {
     metaTitle: "Team QR access",
     title: "Team QR access",
@@ -887,7 +903,7 @@ export const en = {
     },
     trust: "Encrypted · Hosted in the US · Cancel anytime",
     panelBadgeUs: "OSHA HazCom · 29 CFR 1910.1200",
-    panelBadgeCa: "WHMIS · Québec, Ontario, British Columbia, Alberta",
+    panelBadgeCa: "WHMIS · 9 provinces and Yukon",
     panelTitle: "Your SDS library, ",
     panelTitleAccent: "inspection-ready.",
     panelBody:

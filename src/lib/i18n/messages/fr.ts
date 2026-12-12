@@ -1,4 +1,5 @@
 import type { Messages } from "./en";
+import { moreReportCites, moreTrainingIntro } from "../../../features/readiness/whmis-rules-more.ts";
 
 /**
  * Interface text in French, as written in Québec workplaces (OQLF usage:
@@ -358,6 +359,7 @@ export const fr: Messages = {
         access:
           "Les FDS sont facilement accessibles sur le lieu de travail aux travailleurs susceptibles d'être exposés et au comité mixte ou au représentant, en version électronique par le code QR de l'équipe affiché dans chaque aire de travail (OHS Code (Alb.) art. 407).",
       },
+      ...moreReportCites("fr"),
     },
     locked: "Non compris dans votre forfait actuel",
     lockedTitle: "Rapport de FDS prêt pour l'inspection",
@@ -401,6 +403,7 @@ export const fr: Messages = {
       BC: "Qui a été formé sur les produits dangereux de votre clinique, et quand. Chaque travailleur reçoit l'éducation SIMDUT et une formation propre au lieu de travail sur les produits qu'il utilise (OHS Regulation, art. 5.6 et 5.7).",
       QC: "Qui a été formé sur les produits dangereux de votre clinique, et quand. Chaque nouveau travailleur, et chaque travailleur avant d'utiliser un nouveau produit dangereux, est formé selon votre programme de formation et d'information (RLRQ, c. S-2.1, r. 8.1, art. 31 et 32).",
       AB: "Qui a été formé sur les produits dangereux de votre clinique, et quand. Chaque travailleur qui travaille avec ou près d'un produit dangereux est formé sur les étiquettes, les FDS et les procédures d'entreposage, d'utilisation et de manipulation sécuritaires de chaque produit (OHS Code (Alb.) par. 397(1)).",
+      ...moreTrainingIntro("fr"),
     },
     whmisCourse: "Cours SIMDUT (FR / EN)",
     microUs: "Microformations (EN / ES)",
@@ -632,6 +635,7 @@ export const fr: Messages = {
     workersInformed: "Travailleurs informés : confirmer",
     noNewHazard: "Aucun nouveau danger : confirmer",
     supplierConfirmed: "Confirmation écrite du fournisseur : confirmer",
+    updateUnobtainable: "Aucune mise à jour disponible, nouvelles données ajoutées : confirmer",
     errors: {
       editorsOnly: "Seules les personnes propriétaires ou administratrices de la clinique peuvent répondre à la vérification d'inspection.",
       choose: "Choisissez une réponse.",
@@ -640,7 +644,18 @@ export const fr: Messages = {
       cantSave: "Nous n'avons pas pu enregistrer votre réponse. Veuillez réessayer.",
     },
   },
-  provinces: { AB: "Alberta", BC: "Colombie-Britannique", ON: "Ontario", QC: "Québec" },
+  provinces: {
+    AB: "Alberta",
+    BC: "Colombie-Britannique",
+    MB: "Manitoba",
+    NB: "Nouveau-Brunswick",
+    NL: "Terre-Neuve-et-Labrador",
+    NS: "Nouvelle-Écosse",
+    ON: "Ontario",
+    PE: "Île-du-Prince-Édouard",
+    QC: "Québec",
+    YT: "Yukon",
+  },
   teamAccess: {
     metaTitle: "Accès QR de l'équipe",
     title: "Accès QR de l'équipe",
@@ -897,7 +912,7 @@ export const fr: Messages = {
     },
     trust: "Chiffré · Hébergé aux États-Unis · Annulable en tout temps",
     panelBadgeUs: "OSHA HazCom · 29 CFR 1910.1200",
-    panelBadgeCa: "SIMDUT · Québec, Ontario, Colombie-Britannique, Alberta",
+    panelBadgeCa: "SIMDUT · 9 provinces et le Yukon",
     panelTitle: "Votre bibliothèque de FDS, ",
     panelTitleAccent: "prête pour l'inspection.",
     panelBody:

@@ -49,8 +49,10 @@ const en = {
   allRecent: "Every confirmed SDS was revised less than 3 years ago.",
   supplierConfirmed: (date: string) =>
     `You confirmed on ${date} that the supplier confirmed in writing that the older SDSs are unchanged, or that an update cannot be obtained and any new data was added.`,
-  stale: (n: number, names: string[], more: number) =>
-    `${n} ${n === 1 ? "SDS" : "SDSs"} 3 years old or more: ${list(names, more, "and")}${more > 0 ? " more" : ""}. Ask the supplier for the current version and scan it, or keep the supplier's written confirmation that it is unchanged.`,
+  stale: (n: number, names: string[], more: number, unobtainable = false) =>
+    `${n} ${n === 1 ? "SDS" : "SDSs"} 3 years old or more: ${list(names, more, "and")}${more > 0 ? " more" : ""}. Ask the supplier for the current version and scan it, ${
+      unobtainable ? "or, if none can be obtained, add any significant new data you know of to the SDS." : "or keep the supplier's written confirmation that it is unchanged."
+    }`,
   undated: (n: number) =>
     `${n} confirmed ${n === 1 ? "SDS has" : "SDSs have"} no revision date. Open ${n === 1 ? "it" : "them"} and add the date shown on the SDS.`,
   confirmedOn: (date: string) => `Confirmed on ${date}.`,
@@ -120,8 +122,10 @@ const fr: DetailText = {
   allRecent: "Chaque FDS confirmée a été révisée il y a moins de 3 ans.",
   supplierConfirmed: (date) =>
     `Vous avez confirmé le ${date} que le fournisseur a confirmé par écrit que les FDS plus anciennes sont inchangées, ou qu'une mise à jour ne peut être obtenue et que toute nouvelle donnée a été ajoutée.`,
-  stale: (n, names, more) =>
-    `${n} FDS ${n > 1 ? "datent" : "date"} de 3 ans ou plus : ${names.join(", ")}${more > 0 ? ` et ${more} autre${s(more)}` : ""}. Demandez la version à jour au fournisseur et numérisez-la, ou conservez la confirmation écrite du fournisseur qu'elle est inchangée.`,
+  stale: (n, names, more, unobtainable = false) =>
+    `${n} FDS ${n > 1 ? "datent" : "date"} de 3 ans ou plus : ${names.join(", ")}${more > 0 ? ` et ${more} autre${s(more)}` : ""}. Demandez la version à jour au fournisseur et numérisez-la, ${
+      unobtainable ? "ou, si aucune ne peut être obtenue, ajoutez à la FDS toute nouvelle donnée importante dont vous avez connaissance." : "ou conservez la confirmation écrite du fournisseur qu'elle est inchangée."
+    }`,
   undated: (n) =>
     `${n} FDS confirmée${s(n)} ${n > 1 ? "n'ont" : "n'a"} pas de date de révision. Ouvrez-${n > 1 ? "les" : "la"} et ajoutez la date indiquée sur la FDS.`,
   confirmedOn: (date) => `Confirmé le ${date}.`,

@@ -147,6 +147,36 @@ const DECANT_EXCEPTION: Record<WhmisProvince, Record<CourseLanguage, string>> = 
     en: "Exception: a portable container filled directly from a labelled container needs no work site label if all of the product is needed right away, it stays with and is used only by the worker who filled it, during that shift, and its contents are clearly identified.",
     fr: "Exception : un contenant portatif rempli directement à partir d'un contenant étiqueté n'a pas besoin d'étiquette du lieu de travail si tout le produit est requis immédiatement, qu'il reste avec la personne qui l'a rempli et n'est utilisé que par elle, pendant ce quart de travail, et que son contenu est clairement identifié.",
   },
+  // Man. Reg. 217/2006, s. 35.8(2) (rule "mb_workplace_labels").
+  MB: {
+    en: "Exception: a portable container filled directly from a labelled container needs no workplace label if its contents are clearly identified and either all of the product is needed right away, or it stays with and is used only by the worker who filled it and is used up during that shift.",
+    fr: "Exception : un contenant portatif rempli directement à partir d'un contenant étiqueté n'a pas besoin d'étiquette du lieu de travail si son contenu est clairement identifié et que tout le produit est requis immédiatement, ou qu'il reste avec la personne qui l'a rempli, n'est utilisé que par elle et est entièrement utilisé pendant ce quart de travail.",
+  },
+  // N.S. Reg. 52/2013, s. 3.8(2) (rule "ns_workplace_labels").
+  NS: {
+    en: "Exception: a portable container filled directly from a labelled container needs no workplace label if all of the product is needed right away, or if it stays with and is used only by the worker who filled it, during that shift, with its contents clearly identified.",
+    fr: "Exception : un contenant portatif rempli directement à partir d'un contenant étiqueté n'a pas besoin d'étiquette du lieu de travail si tout le produit est requis immédiatement, ou s'il reste avec la personne qui l'a rempli et n'est utilisé que par elle, pendant ce quart de travail, avec son contenu clairement identifié.",
+  },
+  // N.B. Reg. 2016-6, s. 10 (rule "nb_workplace_labels").
+  NB: {
+    en: "Exception: a portable container filled from a labelled container needs no workplace label if only the worker who filled it uses it, during that shift, and it is clearly identified, or if all of the product is needed right away.",
+    fr: "Exception : un contenant portatif rempli à partir d'un contenant étiqueté n'a pas besoin d'étiquette du lieu de travail si seule la personne qui l'a rempli l'utilise, pendant ce quart de travail, et qu'il est clairement identifié, ou si tout le produit est requis immédiatement.",
+  },
+  // NLR 34/18, s. 9(2) (rule "nl_workplace_labels").
+  NL: {
+    en: "Exception: a portable container filled directly from a labelled container needs no workplace label if it stays with and is used only by the worker who filled it, during that shift, with its contents clearly identified, or if all of the product is needed right away.",
+    fr: "Exception : un contenant portatif rempli directement à partir d'un contenant étiqueté n'a pas besoin d'étiquette du lieu de travail s'il reste avec la personne qui l'a rempli et n'est utilisé que par elle, pendant ce quart de travail, avec son contenu clairement identifié, ou si tout le produit est requis immédiatement.",
+  },
+  // P.E.I. WHMIS Regs, s. 9(2) (rule "pe_workplace_labels").
+  PE: {
+    en: "Exception: a portable container filled directly from a labelled container needs no workplace label if all of the product is needed right away, or if it is used only by the worker who filled it, during that shift, and is clearly identified.",
+    fr: "Exception : un contenant portatif rempli directement à partir d'un contenant étiqueté n'a pas besoin d'étiquette du lieu de travail si tout le produit est requis immédiatement, ou s'il n'est utilisé que par la personne qui l'a rempli, pendant ce quart de travail, et qu'il est clairement identifié.",
+  },
+  // Y.O.I.C. 2015/151, s. 8(2) (rule "yt_workplace_labels").
+  YT: {
+    en: "Exception: a portable container filled directly from a labelled container needs no workplace label if it stays with and is used only by the worker who filled it, for that shift only, with its contents clearly identified, or if all of the product is needed right away.",
+    fr: "Exception : un contenant portatif rempli directement à partir d'un contenant étiqueté n'a pas besoin d'étiquette du lieu de travail s'il reste avec la personne qui l'a rempli et n'est utilisé que par elle, pour ce quart de travail seulement, avec son contenu clairement identifié, ou si tout le produit est requis immédiatement.",
+  },
 };
 
 export function whmisCourse(lang: CourseLanguage, province: WhmisProvince): WhmisCourse {

@@ -7,7 +7,18 @@ import { CANADA_TEXT, canadaPath, type CanadaLocale } from "./content";
 
 const publisher = () => ({ "@type": "Organization", "@id": absoluteUrl("/#organization"), name: siteConfig.name, url: absoluteUrl("/") });
 
-const PROVINCE_NAMES_EN: Record<WhmisProvince, string> = { QC: "Quebec", ON: "Ontario", BC: "British Columbia", AB: "Alberta" };
+const PROVINCE_NAMES_EN: Record<WhmisProvince, string> = {
+  QC: "Quebec",
+  ON: "Ontario",
+  BC: "British Columbia",
+  AB: "Alberta",
+  MB: "Manitoba",
+  NS: "Nova Scotia",
+  NB: "New Brunswick",
+  NL: "Newfoundland and Labrador",
+  PE: "Prince Edward Island",
+  YT: "Yukon",
+};
 
 /** schema.org for the Canadian pages: verifiable facts only (no ratings until real ones exist). */
 export function canadaStructuredData(locale: CanadaLocale, province?: WhmisProvince) {

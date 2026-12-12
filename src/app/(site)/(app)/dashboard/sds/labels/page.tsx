@@ -56,6 +56,12 @@ const CA_CITATION: Record<string, string> = {
   BC: "BC OHS Regulation, s. 5.1",
   QC: "CQLR c S-2.1, r 8.1, s. 7",
   AB: "Alberta OHS Code, s. 394.1",
+  MB: "Man. Reg. 217/2006, s. 35.26",
+  NS: "N.S. Reg. 52/2013, s. 3.1",
+  NB: "N.B. Reg. 2016-6, s. 3",
+  NL: "NLR 34/18, s. 2(x)",
+  PE: "P.E.I. WHMIS Regs, s. 7(1)",
+  YT: "Y.O.I.C. 2015/151, s. 1(1)",
 };
 
 async function Intro() {

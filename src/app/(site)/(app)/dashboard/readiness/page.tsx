@@ -322,7 +322,7 @@ function CheckCard({
               <AnswerButtons
                 ruleId={rule.id}
                 current={null}
-                options={[{ value: "yes", label: m.supplierConfirmed }]}
+                options={[{ value: "yes", label: rule.staleConfirm === "unobtainable" ? m.updateUnobtainable : m.supplierConfirmed }]}
               />
             )}
             {link && c.status !== "met" && c.status !== "not_applicable" && (

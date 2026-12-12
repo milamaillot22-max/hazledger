@@ -27,12 +27,34 @@ export type CanadaLocale = "en" | "fr";
 export const CANADA_BASE: Record<CanadaLocale, string> = { en: "/ca", fr: "/fr" };
 
 export const PROVINCE_SLUGS: Record<CanadaLocale, Record<WhmisProvince, string>> = {
-  en: { QC: "quebec", ON: "ontario", BC: "british-columbia", AB: "alberta" },
-  fr: { QC: "quebec", ON: "ontario", BC: "colombie-britannique", AB: "alberta" },
+  en: {
+    QC: "quebec",
+    ON: "ontario",
+    BC: "british-columbia",
+    AB: "alberta",
+    MB: "manitoba",
+    NS: "nova-scotia",
+    NB: "new-brunswick",
+    NL: "newfoundland-and-labrador",
+    PE: "prince-edward-island",
+    YT: "yukon",
+  },
+  fr: {
+    QC: "quebec",
+    ON: "ontario",
+    BC: "colombie-britannique",
+    AB: "alberta",
+    MB: "manitoba",
+    NS: "nouvelle-ecosse",
+    NB: "nouveau-brunswick",
+    NL: "terre-neuve-et-labrador",
+    PE: "ile-du-prince-edouard",
+    YT: "yukon",
+  },
 };
 
-/** Order of the province cards: Québec first (largest French market), then Ontario, BC and Alberta. */
-export const PROVINCE_ORDER: WhmisProvince[] = ["QC", "ON", "BC", "AB"];
+/** Order of the province cards: Québec first (largest French market), then by size. */
+export const PROVINCE_ORDER: WhmisProvince[] = ["QC", "ON", "BC", "AB", "MB", "NS", "NB", "NL", "PE", "YT"];
 
 export function provinceFromSlug(locale: CanadaLocale, slug: string): WhmisProvince | null {
   const entry = Object.entries(PROVINCE_SLUGS[locale]).find(([, s]) => s === slug);
@@ -162,8 +184,8 @@ export const CANADA_TEXT: Record<CanadaLocale, CanadaText> = {
     hub: {
       metaTitle: "SDS Management and WHMIS Compliance for Clinics",
       metaDescription:
-        "SDS and WHMIS software for dental, veterinary and medical clinics in Ontario, BC, Alberta and Québec, with every requirement tied to its provincial regulation.",
-      eyebrow: "WHMIS 2015 · Ontario · British Columbia · Alberta · Québec",
+        "SDS and WHMIS software for dental, veterinary and medical clinics in Québec, Ontario, BC, Alberta, the Prairies, the Atlantic provinces and Yukon, each requirement tied to its regulation.",
+      eyebrow: "WHMIS 2015 · 9 provinces and Yukon",
       h1: "SDS management and WHMIS compliance for clinics",
       lead:
         "HazLedger centralizes your safety data sheets, keeps them current and gives every worker access at all times through a QR poster. Each requirement of your province is verified and documented, ready to present during an inspection.",
@@ -287,7 +309,7 @@ export const CANADA_TEXT: Record<CanadaLocale, CanadaText> = {
       items: [
         {
           q: "Which provinces are covered?",
-          a: "HazLedger covers Ontario, British Columbia, Alberta and Québec. Each requirement is tied to the applicable text: the Occupational Health and Safety Act and Regulation 860 in Ontario; Part 5 of the Occupational Health and Safety Regulation in British Columbia; Part 29 of the Occupational Health and Safety Code in Alberta; the Regulation respecting hazardous products information in Québec.",
+          a: "HazLedger covers Québec, Ontario, British Columbia, Alberta, Manitoba, Nova Scotia, New Brunswick, Newfoundland and Labrador, Prince Edward Island and Yukon. Each requirement is tied to the applicable text: the Regulation respecting hazardous products information in Québec; the Occupational Health and Safety Act and Regulation 860 in Ontario; Part 5 of the Occupational Health and Safety Regulation in British Columbia; Part 29 of the Occupational Health and Safety Code in Alberta; and each other province's or territory's WHMIS regulation. Saskatchewan, the Northwest Territories and Nunavut are not covered yet.",
         },
         {
           q: "Is the solution available in French?",
@@ -382,6 +404,66 @@ export const CANADA_TEXT: Record<CanadaLocale, CanadaText> = {
         highlight:
           "Training must cover the procedures for each hazardous product, developed with the joint committee or representative if there is one, and an SDS must be updated within 90 days of significant new data.",
       },
+      MB: {
+        name: "Manitoba",
+        inspector: "Manitoba safety and health officers",
+        law: "Workplace Safety and Health Regulation, Part 35 (Man. Reg. 217/2006)",
+        metaTitle: "WHMIS in Manitoba: Requirements for Clinics",
+        metaDescription: "WHMIS for Manitoba clinics: supplier SDSs, workplace labels, training on each product, a program reviewed yearly. Each requirement cited to Part 35.",
+        h1: "WHMIS in Manitoba clinics",
+        intro: "In Manitoba, employer WHMIS obligations derive from Part 35 of the Workplace Safety and Health Regulation, made under The Workplace Safety and Health Act. They are enforced by Manitoba safety and health officers.",
+        highlight: "Training must cover each hazardous product the worker works with, and the program must be reviewed at least once a year with the committee or representative.",
+      },
+      NS: {
+        name: "Nova Scotia",
+        inspector: "Nova Scotia OHS officers",
+        law: "Workplace Health and Safety Regulations, Part 3 (N.S. Reg. 52/2013)",
+        metaTitle: "WHMIS in Nova Scotia: Requirements for Clinics",
+        metaDescription: "WHMIS for Nova Scotia clinics: SDSs no older than three years, a back-up for electronic SDSs, workplace labels, yearly review. Each requirement cited.",
+        h1: "WHMIS in Nova Scotia clinics",
+        intro: "In Nova Scotia, employer WHMIS obligations derive from Part 3 of the Workplace Health and Safety Regulations, made under the Occupational Health and Safety Act. They are enforced by Nova Scotia occupational health and safety officers.",
+        highlight: "An electronic SDS counts only if a back-up version is available, and a supplier SDS that is three years old must be replaced where possible.",
+      },
+      NB: {
+        name: "New Brunswick",
+        inspector: "WorkSafeNB",
+        law: "WHMIS Regulation (N.B. Reg. 2016-6)",
+        metaTitle: "WHMIS in New Brunswick: Requirements for Clinics",
+        metaDescription: "WHMIS for New Brunswick clinics: supplier SDSs, workplace labels, training evaluated regularly, a program reviewed yearly. Each requirement cited.",
+        h1: "WHMIS in New Brunswick clinics",
+        intro: "In New Brunswick, employer WHMIS obligations derive from the Workplace Hazardous Materials Information System Regulation, made under the Occupational Health and Safety Act. They are enforced by WorkSafeNB.",
+        highlight: "The education and training program is developed with the committee or representative and reviewed at least once a year, and workers' knowledge is evaluated regularly.",
+      },
+      NL: {
+        name: "Newfoundland and Labrador",
+        inspector: "Newfoundland and Labrador OHS officers",
+        law: "WHMIS Regulations, 2018 (NLR 34/18)",
+        metaTitle: "WHMIS in Newfoundland and Labrador Clinics",
+        metaDescription: "WHMIS for Newfoundland and Labrador clinics: SDSs no older than three years, workplace labels, a training program reviewed yearly. Each requirement cited.",
+        h1: "WHMIS in Newfoundland and Labrador clinics",
+        intro: "In Newfoundland and Labrador, employer WHMIS obligations derive from the Workplace Hazardous Materials Information System (WHMIS) Regulations, 2018, made under the Occupational Health and Safety Act. They are enforced by occupational health and safety officers.",
+        highlight: "A supplier SDS that is three years old must be replaced where possible, and the training program must be reviewed at least once a year.",
+      },
+      PE: {
+        name: "Prince Edward Island",
+        inspector: "P.E.I. OHS officers",
+        law: "WHMIS Regulations (Occupational Health and Safety Act, c. O-1.01)",
+        metaTitle: "WHMIS in P.E.I.: Requirements for Clinics",
+        metaDescription: "WHMIS for P.E.I. clinics: supplier SDSs accessible at all times, workplace labels, a training program reviewed yearly. Each requirement cited.",
+        h1: "WHMIS in Prince Edward Island clinics",
+        intro: "In Prince Edward Island, employer WHMIS obligations derive from the Workplace Hazardous Materials Information System Regulations, made under the Occupational Health and Safety Act. They are enforced by occupational health and safety officers.",
+        highlight: "SDSs must be kept in an appropriate place and accessible at all times, and the training program must be reviewed at least once a year.",
+      },
+      YT: {
+        name: "Yukon",
+        inspector: "Yukon OHS officers",
+        law: "WHMIS Regulation (O.I.C. 2015/151)",
+        metaTitle: "WHMIS in Yukon: Requirements for Clinics",
+        metaDescription: "WHMIS for Yukon clinics: SDSs no older than three years, workplace labels, a training program reviewed yearly. Each requirement cited to the regulation.",
+        h1: "WHMIS in Yukon clinics",
+        intro: "In Yukon, employer WHMIS obligations derive from the Workplace Hazardous Materials Information System Regulation, made under the Occupational Health and Safety Act. They are enforced by occupational health and safety officers.",
+        highlight: "A supplier SDS in use for three years must be replaced where possible, and SDSs must also be available to first-aid attendants.",
+      },
     },
     footer: {
       tagline: "SDS management and WHMIS compliance for dental, veterinary and medical clinics.",
@@ -410,8 +492,8 @@ export const CANADA_TEXT: Record<CanadaLocale, CanadaText> = {
     hub: {
       metaTitle: "Gestion des FDS et conformité SIMDUT | Cliniques",
       metaDescription:
-        "Logiciel de FDS et de SIMDUT pour les cliniques dentaires, vétérinaires et médicales du Québec, de l'Ontario, de la C.-B. et de l'Alberta, avec le règlement cité.",
-      eyebrow: "SIMDUT 2015 · Québec · Ontario · Colombie-Britannique · Alberta",
+        "Logiciel de FDS et de SIMDUT pour les cliniques dentaires, vétérinaires et médicales du Québec, de l'Ontario, de l'Ouest, de l'Atlantique et du Yukon, règlement cité.",
+      eyebrow: "SIMDUT 2015 · 9 provinces et le Yukon",
       h1: "Gestion des FDS et conformité au SIMDUT pour les cliniques",
       lead:
         "HazLedger centralise vos fiches de données de sécurité, en assure la mise à jour et les rend accessibles en tout temps à vos travailleurs, en français, au moyen d'une affiche à code QR. Chaque exigence de votre province fait l'objet d'une vérification documentée, prête à présenter lors d'une inspection.",
@@ -563,7 +645,7 @@ export const CANADA_TEXT: Record<CanadaLocale, CanadaText> = {
       items: [
         {
           q: "Quelles provinces sont couvertes?",
-          a: "HazLedger couvre le Québec, l'Ontario, la Colombie-Britannique et l'Alberta. Chaque exigence est rattachée au texte applicable : le Règlement sur l'information concernant les produits dangereux au Québec; la Loi sur la santé et la sécurité au travail et le Règlement 860 en Ontario; la partie 5 de l'Occupational Health and Safety Regulation en Colombie-Britannique; la partie 29 de l'Occupational Health and Safety Code en Alberta.",
+          a: "HazLedger couvre le Québec, l'Ontario, la Colombie-Britannique, l'Alberta, le Manitoba, la Nouvelle-Écosse, le Nouveau-Brunswick, Terre-Neuve-et-Labrador, l'Île-du-Prince-Édouard et le Yukon. Chaque exigence est rattachée au texte applicable : le Règlement sur l'information concernant les produits dangereux au Québec; la Loi sur la santé et la sécurité au travail et le Règlement 860 en Ontario; la partie 5 de l'Occupational Health and Safety Regulation en Colombie-Britannique; la partie 29 de l'Occupational Health and Safety Code en Alberta; et le règlement sur le SIMDUT de chaque autre province ou territoire. La Saskatchewan, les Territoires du Nord-Ouest et le Nunavut ne sont pas encore couverts.",
         },
         {
           q: "La solution est-elle offerte entièrement en français?",
@@ -658,6 +740,66 @@ export const CANADA_TEXT: Record<CanadaLocale, CanadaText> = {
           "En Alberta, les obligations de l'employeur en matière de SIMDUT découlent de la partie 29 de l'Occupational Health and Safety Code, pris en vertu de l'Occupational Health and Safety Act. Leur application relève des agents de santé et de sécurité au travail de l'Alberta.",
         highlight:
           "La formation doit couvrir les procédures propres à chaque produit dangereux, élaborées avec le comité mixte ou le représentant s'il y en a un, et une FDS doit être mise à jour dans les 90 jours d'une nouvelle donnée importante.",
+      },
+      MB: {
+        name: "Manitoba",
+        inspector: "agents de sécurité et d'hygiène du Manitoba",
+        law: "Workplace Safety and Health Regulation, partie 35 (Règl. du Man. 217/2006)",
+        metaTitle: "SIMDUT au Manitoba : exigences pour les cliniques",
+        metaDescription: "SIMDUT au Manitoba : FDS des fournisseurs, étiquettes du lieu de travail, formation sur chaque produit, programme revu chaque année. Partie 35 citée.",
+        h1: "Le SIMDUT dans les cliniques du Manitoba",
+        intro: "Au Manitoba, les obligations de l'employeur en matière de SIMDUT découlent de la partie 35 du Workplace Safety and Health Regulation, pris en vertu de la Loi sur la sécurité et l'hygiène du travail. Leur application relève des agents de sécurité et d'hygiène du Manitoba.",
+        highlight: "La formation doit couvrir chaque produit dangereux avec lequel le travailleur travaille, et le programme doit être revu au moins une fois par année avec le comité ou le représentant.",
+      },
+      NS: {
+        name: "Nouvelle-Écosse",
+        inspector: "agents de santé et de sécurité au travail de la Nouvelle-Écosse",
+        law: "Workplace Health and Safety Regulations, partie 3 (Règl. de la N.-É. 52/2013)",
+        metaTitle: "SIMDUT en Nouvelle-Écosse : exigences cliniques",
+        metaDescription: "SIMDUT en Nouvelle-Écosse : FDS de moins de trois ans, copie de secours des FDS électroniques, étiquettes, revue annuelle. Chaque exigence citée.",
+        h1: "Le SIMDUT dans les cliniques de la Nouvelle-Écosse",
+        intro: "En Nouvelle-Écosse, les obligations de l'employeur en matière de SIMDUT découlent de la partie 3 des Workplace Health and Safety Regulations, pris en vertu de l'Occupational Health and Safety Act. Leur application relève des agents de santé et de sécurité au travail de la Nouvelle-Écosse.",
+        highlight: "Une FDS électronique n'est valable que si une version de secours est disponible, et une FDS de fournisseur qui a trois ans doit être remplacée lorsque c'est possible.",
+      },
+      NB: {
+        name: "Nouveau-Brunswick",
+        inspector: "Travail sécuritaire NB",
+        law: "Règlement sur le SIMDUT (Règl. du N.-B. 2016-6)",
+        metaTitle: "SIMDUT au Nouveau-Brunswick : exigences cliniques",
+        metaDescription: "SIMDUT au Nouveau-Brunswick : FDS des fournisseurs, étiquettes du lieu de travail, formation évaluée, programme revu chaque année. Chaque exigence citée.",
+        h1: "Le SIMDUT dans les cliniques du Nouveau-Brunswick",
+        intro: "Au Nouveau-Brunswick, les obligations de l'employeur en matière de SIMDUT découlent du Règlement sur le système d'information sur les matières dangereuses utilisées au travail, pris en vertu de la Loi sur l'hygiène et la sécurité au travail. Leur application relève de Travail sécuritaire NB.",
+        highlight: "Le programme d'éducation et de formation est élaboré avec le comité ou le représentant et revu au moins une fois par année, et les connaissances des travailleurs sont évaluées régulièrement.",
+      },
+      NL: {
+        name: "Terre-Neuve-et-Labrador",
+        inspector: "agents de santé et de sécurité au travail de Terre-Neuve-et-Labrador",
+        law: "WHMIS Regulations, 2018 (Règl. de T.-N.-L. 34/18)",
+        metaTitle: "SIMDUT : cliniques de Terre-Neuve-et-Labrador",
+        metaDescription: "SIMDUT à Terre-Neuve-et-Labrador : FDS de moins de trois ans, étiquettes du lieu de travail, formation revue chaque année. Chaque exigence citée.",
+        h1: "Le SIMDUT dans les cliniques de Terre-Neuve-et-Labrador",
+        intro: "À Terre-Neuve-et-Labrador, les obligations de l'employeur en matière de SIMDUT découlent des Workplace Hazardous Materials Information System (WHMIS) Regulations, 2018, pris en vertu de l'Occupational Health and Safety Act. Leur application relève des agents de santé et de sécurité au travail.",
+        highlight: "Une FDS de fournisseur qui a trois ans doit être remplacée lorsque c'est possible, et le programme de formation doit être revu au moins une fois par année.",
+      },
+      PE: {
+        name: "Île-du-Prince-Édouard",
+        inspector: "agents de santé et de sécurité au travail de l'Î.-P.-É.",
+        law: "WHMIS Regulations (Occupational Health and Safety Act, c. O-1.01)",
+        metaTitle: "SIMDUT : cliniques de l'Î.-P.-É.",
+        metaDescription: "SIMDUT à l'Î.-P.-É. : FDS accessibles en tout temps, étiquettes du lieu de travail, programme de formation revu chaque année. Chaque exigence citée.",
+        h1: "Le SIMDUT dans les cliniques de l'Île-du-Prince-Édouard",
+        intro: "À l'Île-du-Prince-Édouard, les obligations de l'employeur en matière de SIMDUT découlent des Workplace Hazardous Materials Information System Regulations, pris en vertu de l'Occupational Health and Safety Act. Leur application relève des agents de santé et de sécurité au travail.",
+        highlight: "Les FDS doivent être conservées à un endroit approprié et accessibles en tout temps, et le programme de formation doit être revu au moins une fois par année.",
+      },
+      YT: {
+        name: "Yukon",
+        inspector: "agents de santé et de sécurité au travail du Yukon",
+        law: "Règlement sur le SIMDUT (décret 2015/151)",
+        metaTitle: "SIMDUT au Yukon : exigences pour les cliniques",
+        metaDescription: "SIMDUT au Yukon : FDS de moins de trois ans, étiquettes du lieu de travail, programme de formation revu chaque année. Chaque exigence citée.",
+        h1: "Le SIMDUT dans les cliniques du Yukon",
+        intro: "Au Yukon, les obligations de l'employeur en matière de SIMDUT découlent du Règlement sur le système d'information sur les matières dangereuses utilisées au travail, pris en vertu de la Loi sur la santé et la sécurité au travail. Leur application relève des agents de santé et de sécurité au travail.",
+        highlight: "Une FDS de fournisseur utilisée depuis trois ans doit être remplacée lorsque c'est possible, et les FDS doivent aussi être accessibles aux secouristes.",
       },
     },
     footer: {

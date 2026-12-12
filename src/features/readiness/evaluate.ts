@@ -236,7 +236,7 @@ export function evaluateReadiness(input: ReadinessInput): Readiness {
         const parts: string[] = [];
         if (uncovered.length > 0) {
           const shown = uncovered.slice(0, 5).map((s) => s.name);
-          parts.push(T.stale(uncovered.length, shown, Math.max(0, uncovered.length - 5)));
+          parts.push(T.stale(uncovered.length, shown, Math.max(0, uncovered.length - 5), rule.staleConfirm === "unobtainable"));
         }
         if (undated > 0)
           parts.push(T.undated(undated));

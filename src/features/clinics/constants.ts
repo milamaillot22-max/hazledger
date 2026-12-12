@@ -102,14 +102,22 @@ export const COUNTRY_CODES = COUNTRIES.map((c) => c.code) as [Country, ...Countr
  * checked article by article against the text in force:
  * ON: OHSA R.S.O. 1990 c O.1 + R.R.O. 1990, Reg. 860;
  * BC: OHS Regulation Part 5; QC: CQLR c S-2.1, r 8.1;
- * AB: OHS Code (Alta Reg 191/2021) Part 29.
+ * AB: OHS Code (Alta Reg 191/2021) Part 29; MB: Man. Reg. 217/2006 Part 35;
+ * NS: N.S. Reg. 52/2013 Part 3; NB: N.B. Reg. 2016-6; NL: NLR 34/18;
+ * PE: WHMIS Regulations (c. O-1.01); YT: O.I.C. 2015/151.
  * The database accepts exactly these (clinics_ca_province_check).
  */
 export const CA_PROVINCES = [
   { code: "AB", name: "Alberta" },
   { code: "BC", name: "British Columbia" },
+  { code: "MB", name: "Manitoba" },
+  { code: "NB", name: "New Brunswick" },
+  { code: "NL", name: "Newfoundland and Labrador" },
+  { code: "NS", name: "Nova Scotia" },
   { code: "ON", name: "Ontario" },
+  { code: "PE", name: "Prince Edward Island" },
   { code: "QC", name: "Québec" },
+  { code: "YT", name: "Yukon" },
 ] as const;
 
 export type CaProvinceCode = (typeof CA_PROVINCES)[number]["code"];

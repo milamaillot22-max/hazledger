@@ -64,6 +64,13 @@ type BaseRule = {
    * (29 CFR 1910.1200(h)(1) turns on a new hazard, not a new product).
    */
   newProduct?: "no_new_hazard" | "informed" | "training_required";
+  /**
+   * sds_three_years only: what the manager may confirm for an old SDS.
+   * Default "unchanged" (the supplier confirmed in writing it is unchanged);
+   * "unobtainable" where the text has no such exception and only allows
+   * adding new data when no update can be obtained (Yukon, s. 12(3)).
+   */
+  staleConfirm?: "unchanged" | "unobtainable";
 };
 
 /** Verified by HazLedger from the clinic's own records. */
