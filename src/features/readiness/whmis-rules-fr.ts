@@ -12,6 +12,7 @@
 
 import type { Citation, Rule } from "./rules.ts";
 import type { WhmisProvince } from "./whmis-rules.ts";
+import { MORE_NOTES, MORE_RULES_FR, MORE_SOURCES_FR } from "./whmis-rules-more.ts";
 
 export type RuleTextFr = { title: string; requirement: string; question?: string; fix?: string };
 
@@ -376,6 +377,7 @@ export const WHMIS_RULES_FR: Record<WhmisProvince, Record<string, RuleTextFr>> =
       fix: "Installez un rince-yeux ou un équipement de lavage adapté aux produits à portée immédiate, puis confirmez ici.",
     },
   },
+  ...MORE_RULES_FR,
 };
 
 export const WHMIS_NOTES_FR: Record<WhmisProvince, string> = {
@@ -383,6 +385,7 @@ export const WHMIS_NOTES_FR: Record<WhmisProvince, string> = {
   BC: "La Colombie-Britannique exige une FDS à jour lorsqu'une FDS du fournisseur a 3 ans, sauf si le fournisseur confirme par écrit qu'elle est inchangée.",
   QC: "Le Québec ne fixe aucune durée de validité pour une FDS : l'employeur la met à jour dans les 90 jours d'une nouvelle donnée importante.",
   AB: "L'Alberta ne fixe aucune durée de validité pour une FDS : elle doit être la version la plus récente à l'achat, et est mise à jour dans les 90 jours d'une nouvelle donnée importante.",
+  ...(Object.fromEntries(Object.entries(MORE_NOTES).map(([p, n]) => [p, n.fr])) as Record<keyof typeof MORE_NOTES, string>),
 };
 
 export const WHMIS_SOURCES_FR: Record<WhmisProvince, { label: string; url: string }[]> = {
@@ -417,6 +420,7 @@ export const WHMIS_SOURCES_FR: Record<WhmisProvince, { label: string; url: strin
       url: "https://search-ohs-laws.alberta.ca/legislation/occupational-health-and-safety-code/part-4-chemical-hazards-biological-hazards-and-harmful-substances/",
     },
   ],
+  ...MORE_SOURCES_FR,
 };
 
 /** A citation as a French reader expects it: RLRQ, LSST (Ont.), art., and the French text of Québec law. */
@@ -426,6 +430,12 @@ export function citationFr(c: Citation): Citation {
     .replace(/^O\. Reg\. 860 /, "Règl. 860 (Ont.) ")
     .replace(/^BC OHS Reg\. /, "OHS Reg. (C.-B.) ")
     .replace(/^Alberta OHS Code /, "OHS Code (Alb.) ")
+    .replace(/^Man\. Reg\. /, "Règl. du Man. ")
+    .replace(/^N\.S\. Reg\. /, "Règl. de la N.-É. ")
+    .replace(/^N\.B\. Reg\. /, "Règl. du N.-B. ")
+    .replace(/^NLR /, "Règl. de T.-N.-L. ")
+    .replace(/^P\.E\.I\. WHMIS Regs/, "Règl. SIMDUT (Î.-P.-É.)")
+    .replace(/^Y\.O\.I\.C\. /, "Décret du Yn ")
     .replace(/^CQLR c ([A-Z]-?[\d.]+)(?:, r ([\d.]+))?/, (_m, ch: string, r?: string) => `RLRQ, c. ${ch}${r ? `, r. ${r}` : ""}`)
     .replace(/\bs\. /g, "art. ");
   const url = c.url.replace("legisquebec.gouv.qc.ca/en/", "legisquebec.gouv.qc.ca/fr/");

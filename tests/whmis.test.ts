@@ -16,7 +16,8 @@ import { CA_PROVINCE_CODES } from "../src/features/clinics/constants.ts";
 
 const today = "2026-12-09";
 const AUTO_IDS = new Set([...RULES.filter((r) => r.kind === "auto").map((r) => r.id), "sds_three_years"]);
-const OFFICIAL = /^https:\/\/(www\.(ontario\.ca|worksafebc\.com|legisquebec\.gouv\.qc\.ca)|search-ohs-laws\.alberta\.ca)\//;
+const OFFICIAL =
+  /^https:\/\/(www\.(ontario\.ca|worksafebc\.com|legisquebec\.gouv\.qc\.ca|princeedwardisland\.ca)|search-ohs-laws\.alberta\.ca|web2\.gov\.mb\.ca|novascotia\.ca|www2\.gnb\.ca|assembly\.nl\.ca|laws\.yukon\.ca)\//;
 
 const sds = (over: Partial<ReadinessInput["docs"][number]> = {}) => ({
   status: "current",
@@ -73,10 +74,9 @@ test("sign-up provinces are exactly the provinces with a verified rule set", () 
   assert.deepEqual([...CA_PROVINCE_CODES].sort(), [...WHMIS_PROVINCES].sort());
 });
 
-test("the 3-year SDS rule applies in British Columbia only", () => {
-  assert.ok(WHMIS_RULES.BC.some((r) => r.id === "sds_three_years"));
-  assert.ok(!WHMIS_RULES.ON.some((r) => r.id === "sds_three_years"));
-  assert.ok(!WHMIS_RULES.QC.some((r) => r.id === "sds_three_years"));
+test("the 3-year SDS rule applies exactly where the text sets it: BC, Nova Scotia, Newfoundland and Labrador, Yukon", () => {
+  const withRule = WHMIS_PROVINCES.filter((p) => WHMIS_RULES[p].some((r) => r.id === "sds_three_years"));
+  assert.deepEqual([...withRule].sort(), ["BC", "NL", "NS", "YT"]);
   assert.ok(!RULES.some((r) => (r.id as string) === "sds_three_years"));
 });
 
@@ -181,4 +181,67 @@ test("Alberta: rules come from OHS Code Part 29 and s. 24, with no annual review
   }
   assert.equal(rules.find((r) => r.id === "new_hazard_training")?.newProduct, "training_required");
   assert.deepEqual(jurisdictionOf("CA", "AB"), { kind: "whmis", province: "AB" });
+});
+
+const MORE_SET = ["MB", "NS", "NB", "NL", "PE", "YT"] as const;
+
+test("Manitoba, the Atlantic provinces and Yukon: each citation names its own regulation", () => {
+  const prefix: Record<(typeof MORE_SET)[number], RegExp> = {
+    MB: /^Man\. Reg\. 217\/2006, s\. 35\.\d/,
+    NS: /^N\.S\. Reg\. 52\/2013, s\. 3\.\d/,
+    NB: /^N\.B\. Reg\. 2016-6, s\. \d/,
+    NL: /^NLR 34\/18, s\. \d/,
+    PE: /^P\.E\.I\. WHMIS Regs, s\. \d/,
+    YT: /^Y\.O\.I\.C\. 2015\/151, s\. \d/,
+  };
+  for (const p of MORE_SET) {
+    for (const r of WHMIS_RULES[p]) for (const c of r.citations) assert.match(c.ref, prefix[p], `${p}/${r.id}: ${c.ref}`);
+    assert.deepEqual(jurisdictionOf("CA", p), { kind: "whmis", province: p });
+    // Only the WHMIS regulations were reviewed: no emergency washing rule is claimed.
+    assert.ok(!WHMIS_RULES[p].some((r) => r.area === "emergency"), `${p} has an eyewash rule`);
+    assert.ok(WHMIS_RULES[p].some((r) => r.id === `${p.toLowerCase()}_training_review`), `${p}: annual review`);
+  }
+});
+
+test("Manitoba requires training on each product; the others let the manager confirm workers were informed", () => {
+  const np = (p: WhmisProvince) => WHMIS_RULES[p].find((r) => r.id === "new_hazard_training")?.newProduct;
+  assert.equal(np("MB"), "training_required");
+  for (const p of ["NS", "NB", "NL", "PE", "YT"] as const) assert.equal(np(p), "informed", p);
+});
+
+test("Yukon's 3-year rule has no supplier-unchanged exception; Nova Scotia's and Newfoundland's do", () => {
+  const rule = (p: WhmisProvince) => WHMIS_RULES[p].find((r) => r.id === "sds_three_years")!;
+  assert.equal(rule("YT").staleConfirm, "unobtainable");
+  assert.doesNotMatch(rule("YT").requirement, /unchanged/);
+  for (const p of ["NS", "NL", "BC"] as const) {
+    assert.notEqual(rule(p).staleConfirm, "unobtainable", p);
+  }
+  const input = ready("YT");
+  input.docs = [sds({ product_name: "Old Etch", revision_date: "2023-11-01" })];
+  const c = check(input, "sds_three_years");
+  assert.equal(c.status, "action");
+  assert.match(c.detail, /add any significant new data/);
+});
+
+test("Manitoba and Yukon do not claim a duty to consult the committee on SDS access", () => {
+  for (const p of ["MB", "YT"] as const) {
+    const r = WHMIS_RULES[p].find((x) => x.id === `${p.toLowerCase()}_sds_committee`)!;
+    assert.doesNotMatch(r.requirement, /consult/);
+  }
+  for (const p of ["NS", "NB", "NL", "PE"] as const) {
+    const r = WHMIS_RULES[p].find((x) => x.id === `${p.toLowerCase()}_sds_committee`)!;
+    assert.match(r.requirement, /consult/);
+  }
+});
+
+test("every rule of the new provinces has French text, with French citations", async () => {
+  const { WHMIS_RULES_FR, rulesInFrench } = await import("../src/features/readiness/whmis-rules-fr.ts");
+  for (const p of MORE_SET) {
+    for (const r of WHMIS_RULES[p]) {
+      const fr = WHMIS_RULES_FR[p][r.id];
+      assert.ok(fr, `${p}/${r.id} has no French text`);
+      if (r.kind === "manual") assert.ok(fr.question && fr.fix, `${p}/${r.id}: French question and fix`);
+    }
+    for (const r of rulesInFrench(WHMIS_RULES[p], p)) for (const c of r.citations) assert.match(c.ref, /^(Règl\.|Décret).* art\. /, `${p}/${r.id}: ${c.ref}`);
+  }
 });

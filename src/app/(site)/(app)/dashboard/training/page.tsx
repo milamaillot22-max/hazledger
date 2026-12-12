@@ -10,6 +10,7 @@ import { PrintButton } from "@/features/team-access/components/print-button";
 import { TrainingView } from "@/features/training/components/training-view";
 import { getTrainingOverview } from "@/features/training/queries";
 import { getMessages } from "@/lib/i18n/locale";
+import type { WhmisProvince } from "@/features/readiness/whmis-rules";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getMessages();
@@ -30,7 +31,7 @@ async function Training() {
   const [{ clinic }, { locale, t }] = await Promise.all([requirePlan(), getMessages()]);
   const m = t.training;
   const ca = clinic.country === "CA";
-  const intro = ca ? (m.intro[clinic.state as "ON" | "BC" | "QC" | "AB"] ?? m.intro.ON) : m.intro.US;
+  const intro = ca ? (m.intro[clinic.state as WhmisProvince] ?? m.intro.ON) : m.intro.US;
   const overview = await getTrainingOverview(clinic.id);
   return (
     <>

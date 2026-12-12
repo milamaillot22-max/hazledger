@@ -258,4 +258,5 @@ test("Ontario has no eyewash rule; British Columbia, Québec and Alberta do", ()
   assert.deepEqual(ids("BC"), ["bc_eyewash"]);
   assert.deepEqual(ids("QC"), ["qc_eyewash", "qc_rinsing"]);
   assert.deepEqual(ids("AB"), ["ab_eyewash"]);
+  for (const p of ["MB", "NS", "NB", "NL", "PE", "YT"] as const) assert.deepEqual(ids(p), [], p);
 });

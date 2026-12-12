@@ -21,16 +21,20 @@
  *   search-ohs-laws.alberta.ca on 2026-12-11. Part 29 sets no annual program
  *   review, so the Alberta set has no such rule.
  *
+ * - Manitoba, Nova Scotia, New Brunswick, Newfoundland and Labrador, Prince
+ *   Edward Island and Yukon: see ./whmis-rules-more.ts (read 2026-12-12).
+ *
  * Auto rules reuse the ids of the OSHA rules (same records, same check);
  * manual rules carry a province prefix so an answer never crosses
  * jurisdictions. Same versioning and yearly review as ./rules.ts.
  */
 
 import type { Citation, Rule } from "./rules.ts";
+import { MORE_NOTES, MORE_RULES, MORE_SOURCES, MORE_TRAINING_SOURCE } from "./whmis-rules-more.ts";
 
 export const WHMIS_REVIEWED_ON = "2026-12-09";
 
-export const WHMIS_PROVINCES = ["ON", "BC", "QC", "AB"] as const;
+export const WHMIS_PROVINCES = ["ON", "BC", "QC", "AB", "MB", "NS", "NB", "NL", "PE", "YT"] as const;
 export type WhmisProvince = (typeof WHMIS_PROVINCES)[number];
 
 const ON_OHSA = "https://www.ontario.ca/laws/statute/90o01";
@@ -61,6 +65,7 @@ export const WHMIS_TRAINING_SOURCE: Record<WhmisProvince, { cite: string; url: s
   BC: { cite: "WHMIS · OHS Regulation, s. 5.6, 5.7", url: BC_PART_5 },
   QC: { cite: "SIMDUT · RLRQ c S-2.1, r 8.1, art. 30–32", url: QC_R_8_1 },
   AB: { cite: "WHMIS · Alberta OHS Code, s. 397", url: AB_PART_29 },
+  ...MORE_TRAINING_SOURCE,
 };
 
 export const WHMIS_SOURCES: Record<WhmisProvince, { label: string; url: string }[]> = {
@@ -78,6 +83,7 @@ export const WHMIS_SOURCES: Record<WhmisProvince, { label: string; url: string }
     { label: "Occupational Health and Safety Code, Alta Reg 191/2021, Part 29 (WHMIS)", url: AB_PART_29 },
     { label: "Occupational Health and Safety Code, Part 4, s. 24 (emergency washing)", url: AB_PART_4 },
   ],
+  ...MORE_SOURCES,
 };
 
 const ONTARIO: Rule[] = [
@@ -727,6 +733,7 @@ export const WHMIS_RULES: Record<WhmisProvince, readonly Rule[]> = {
   BC: BRITISH_COLUMBIA,
   QC: QUEBEC,
   AB: ALBERTA,
+  ...MORE_RULES,
 };
 
 /** Notes shown with the Canadian check, not scored. */
@@ -746,5 +753,8 @@ export const WHMIS_NOTES: Record<WhmisProvince, { text: string; citation: Citati
   AB: {
     text: "Alberta sets no fixed age for an SDS: it must be the current version when purchased, and is updated within 90 days of significant new data.",
     citation: ab("s. 406"),
-  },
+  },  ...(Object.fromEntries(Object.entries(MORE_NOTES).map(([p, n]) => [p, { text: n.en, citation: n.citation }])) as Record<
+    keyof typeof MORE_NOTES,
+    { text: string; citation: Citation }
+  >),
 };
