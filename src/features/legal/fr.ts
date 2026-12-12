@@ -21,8 +21,8 @@ const operatorFr = siteConfig.legalEntity
 /** "1490" → "1 490" with a no-break space, as written in Canadian French. */
 const amount = (n: number) => n.toLocaleString("fr-CA").replace(/\s/g, " ");
 
-export const LEGAL_UPDATED_FR = "10 décembre 2026";
-export const TERMS_UPDATED_FR = "10 décembre 2026";
+export const LEGAL_UPDATED_FR = "11 décembre 2026";
+export const TERMS_UPDATED_FR = "11 décembre 2026";
 
 export const LEGAL_LABELS_FR = {
   eyebrow: "Renseignements juridiques",
@@ -96,7 +96,7 @@ export const TERMS_FR = {
     {
       title: "Vos données",
       body: [
-        "Les documents et les registres que vous ajoutez vous appartiennent. Nous les traitons uniquement pour fournir le service, comme le décrit notre politique de confidentialité. Vous pouvez en tout temps exporter vos données à partir de la page Facturation de votre compte, avec ou sans abonnement, et en demander la suppression en nous écrivant.",
+        "Les documents et les registres que vous ajoutez vous appartiennent. Nous les traitons uniquement pour fournir le service, comme le décrit notre politique de confidentialité. Vous pouvez en tout temps exporter vos données à partir de la page Facturation de votre compte, avec ou sans abonnement, et en demander la suppression en nous écrivant. Certains registres doivent être conservés longtemps par votre clinique en vertu de la réglementation qui s'applique à elle : exportez-les avant de fermer votre compte, car nous les supprimons dans les 30 jours suivant la fermeture.",
         "Les renseignements personnels que votre clinique nous confie, notamment ceux de ses travailleurs, nous sont communiqués à titre de mandataire, pour l'exécution du service. Nous nous engageons à les utiliser uniquement à cette fin ; à prendre les mesures de sécurité propres à en assurer la confidentialité ; à aviser sans délai la personne responsable de la protection des renseignements personnels de votre clinique de toute violation ou tentative de violation de ces obligations de confidentialité, y compris de tout incident de confidentialité ; à vous permettre d'effectuer toute vérification relative à cette confidentialité, notamment en vous remettant sur demande les renseignements et les documents qui la démontrent ; et à les détruire dans les 30 jours suivant la fermeture du compte de votre clinique, à l'exception des documents que la loi nous oblige à conserver.",
         "Pour exécuter le service, nous faisons appel aux fournisseurs nommés dans notre politique de confidentialité, dont certains sont situés à l'extérieur du Québec. Chacun est lié par une entente écrite qui limite l'usage des renseignements à l'exécution du service, impose des mesures de sécurité et prévoit l'avis de toute violation. Ces communications s'effectuent selon les mesures de protection retenues dans notre évaluation des facteurs relatifs à la vie privée, dont nous vous remettons un résumé sur demande. Nous mettons à jour la liste de ces fournisseurs dans notre politique de confidentialité avant tout changement.",
         "Le présent article constitue le contrat écrit prévu à l'article 18.3 et l'entente écrite prévue à l'article 17 de la Loi sur la protection des renseignements personnels dans le secteur privé.",
@@ -162,7 +162,7 @@ export const PRIVACY_FR = {
   metaTitle: "Politique de confidentialité",
   metaDescription: `Renseignements personnels recueillis par ${name}, finalités, fournisseurs, hébergement, droits et responsable de la protection des renseignements personnels.`,
   title: "Politique de confidentialité",
-  intro: `La présente politique explique comment ${name} traite les renseignements personnels lorsque vous utilisez notre site Web et notre service. Elle tient compte de la Loi sur la protection des renseignements personnels dans le secteur privé du Québec, de la Loi sur la protection des renseignements personnels et les documents électroniques (LPRPDE) et de la Personal Information Protection Act de la Colombie-Britannique.`,
+  intro: `La présente politique explique comment ${name} traite les renseignements personnels lorsque vous utilisez notre site Web et notre service. Elle tient compte de la Loi sur la protection des renseignements personnels dans le secteur privé du Québec, de la Loi sur la protection des renseignements personnels et les documents électroniques (LPRPDE) et des lois sur la protection des renseignements personnels (Personal Information Protection Act) de la Colombie-Britannique et de l'Alberta.`,
   sections: [
     {
       title: "Responsable de la protection des renseignements personnels",
@@ -180,7 +180,7 @@ export const PRIVACY_FR = {
           "Registres de formation : nom des travailleurs formés, modules suivis, dates et signatures.",
           "Documents téléversés : FDS en format PDF, photos d'étiquettes et fiches qui en sont extraites.",
           "Commandes de fournitures : factures et confirmations de commande de vos fournisseurs, que vous téléversez ou transférez à la boîte de commandes de votre clinique. Elles peuvent indiquer le nom de l'employé qui a passé la commande.",
-          "Données de facturation : forfait, statut de facturation, nom et adresse de facturation. Les renseignements de carte sont recueillis et conservés par Stripe, jamais par nous.",
+          "Données de facturation : forfait, statut de facturation, nom et adresse de facturation et, si vous le fournissez, votre numéro d'inscription à la TPS/TVH ou à la TVQ. Les renseignements de carte sont recueillis et conservés par Stripe, jamais par nous.",
           "Données techniques : journaux nécessaires au fonctionnement et à la sécurité du service (par exemple, l'adresse IP et l'heure des requêtes).",
         ],
         "Nous ne souhaitons recevoir aucun renseignement sur des patients ni aucun autre renseignement de santé; veuillez ne pas en téléverser.",
@@ -210,10 +210,10 @@ export const PRIVACY_FR = {
         "Nous faisons appel à un nombre restreint de fournisseurs qui traitent des renseignements pour notre compte, en vertu de contrats qui en limitent l'utilisation :",
         [
           "Supabase : base de données, stockage de fichiers et connexion (hébergement aux États-Unis, région us-east-1).",
-          "Vercel : hébergement du site Web et de l'application, et statistiques de visite anonymes, sans témoins (Vercel Web Analytics).",
-          "Stripe : paiements, factures et calcul des taxes.",
-          "Anthropic : extraction par intelligence artificielle des FDS et des factures de fournisseurs que vous choisissez de traiter.",
-          "Google : connexion facultative avec un compte Google.",
+          "Vercel (États-Unis) : hébergement du site Web et de l'application, et statistiques de visite anonymes, sans témoins (Vercel Web Analytics).",
+          "Stripe (États-Unis, avec des entités au Canada et en Irlande) : paiements, factures et calcul des taxes.",
+          "Anthropic (États-Unis) : extraction par intelligence artificielle des FDS et des factures de fournisseurs que vous choisissez de traiter.",
+          "Google (États-Unis) : connexion facultative avec un compte Google.",
           "Infomaniak (Suisse) : courriels liés au compte, comme les liens de connexion, résumé hebdomadaire et boîte aux lettres qui reçoit les commandes transférées à votre boîte de commandes.",
         ],
       ],
@@ -255,7 +255,7 @@ export const PRIVACY_FR = {
       title: "Vos droits",
       body: [
         "Vous pouvez accéder à vos renseignements personnels, les faire rectifier, en obtenir une copie dans un format technologique structuré et couramment utilisé, retirer votre consentement ou en demander la suppression en écrivant à notre responsable de la protection des renseignements personnels. Nous répondons dans un délai de 30 jours. Les personnes propriétaires ou administratrices d'une clinique peuvent aussi exporter en tout temps les données de la clinique à partir de la page Facturation du compte, en fichiers CSV accompagnés des FDS originales.",
-        "Si vous êtes insatisfait de notre réponse, vous pouvez porter plainte auprès de la Commission d'accès à l'information du Québec, du Commissariat à la protection de la vie privée du Canada ou de l'Office of the Information and Privacy Commissioner de la Colombie-Britannique, selon le cas.",
+        "Si notre réponse ne vous satisfait pas, vous pouvez porter plainte auprès de la Commission d'accès à l'information du Québec, du Commissariat à la protection de la vie privée du Canada, de l'Office of the Information and Privacy Commissioner de la Colombie-Britannique ou de l'Office of the Information and Privacy Commissioner de l'Alberta, selon le cas. Certains de nos fournisseurs sont situés hors du Canada : pour obtenir de l'information écrite sur la façon dont ils traitent les renseignements personnels, ou pour toute question à ce sujet, écrivez à notre responsable de la protection des renseignements personnels (loi de l'Alberta, art. 13.1). Lorsqu'un incident touchant des renseignements recueillis en Alberta présente un risque réel de préjudice important, nous en avisons aussi le commissaire à l'information et à la protection de la vie privée de l'Alberta (art. 34.1).",
       ],
     },
     {

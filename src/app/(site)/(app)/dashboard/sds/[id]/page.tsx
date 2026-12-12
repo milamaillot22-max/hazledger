@@ -20,7 +20,10 @@ import type { Messages, UiLocale } from "@/lib/i18n/messages";
 
 // Confirming a review also prepares the team QR emergency steps in the background (after()).
 export const maxDuration = 120;
-export const metadata: Metadata = { title: "Review SDS" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getMessages();
+  return { title: t.review.metaTitle };
+}
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

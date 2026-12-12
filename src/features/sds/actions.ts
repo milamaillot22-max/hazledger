@@ -113,11 +113,15 @@ export async function processSdsUpload(input: z.input<typeof uploadSchema>): Pro
   } catch (error) {
     const message =
       error instanceof ScannerError
-        ? locale === "en" || error.message === e.cantRead
+        ? error.message === e.cantRead || (locale === "en" && error.code !== "not_configured" && error.code !== "api_error")
           ? error.message
           : (e.scanner[error.code] ?? e.generic)
         : e.generic;
-    if (!(error instanceof ScannerError)) console.error("[sds] extraction failed", error);
+    // A configuration or upstream fault must reach the logs: the customer only
+    // sees a generic "unavailable" message.
+    if (!(error instanceof ScannerError) || error.code === "not_configured" || error.code === "api_error") {
+      console.error("[sds] extraction failed", error instanceof ScannerError ? `${error.code}: ${error.message}` : error);
+    }
     await supabase.from("sds_documents").update({ status: "failed", error: message }).eq("id", row.id);
     return { ok: false, id: row.id, error: message };
   }

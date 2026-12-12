@@ -40,6 +40,16 @@ export type ExportStaff = { id: string; full_name: string; job_title: string | n
 export type ExportTraining = { staff_member_id: string; topic: string; trained_on: string; trainer: string | null; notes: string | null };
 export type ExportAnswer = { rule_id: string; answer: string; rule_version: number; answered_at: string };
 export type ExportSharps = { occurred_on: string; device_type: string; device_brand: string | null; work_area: string; description: string };
+export type ExportHbv = { staff_member_id: string; status: string; offered_on: string | null; declination_signed_on: string | null };
+export type ExportBbpTraining = {
+  trained_on: string;
+  kind: string;
+  content_summary: string | null;
+  trainer_name: string | null;
+  trainer_qualifications: string | null;
+  /** Names of the employees who attended. */
+  attendees: string[];
+};
 
 const EXT: Record<string, string> = { "application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 
@@ -84,6 +94,10 @@ const TEXT = {
     answers: ["Check", "Answer", "Rule version", "Answered on"],
     answer: { yes: "Yes", no: "No", na: "Not applicable" } as Record<string, string>,
     sharps: ["Date", "Device type", "Brand", "Work area", "How the injury occurred"],
+    hbv: ["Name", "Hepatitis B vaccination status", "Offered on", "Declination signed on"],
+    bbpTraining: ["Date", "Type", "Content", "Trainer", "Trainer qualifications", "Attendees"],
+    bbpRetention:
+      "Hepatitis B vaccination records are part of each employee's medical record: keep them confidential, for the duration of employment plus 30 years (29 CFR 1910.1030(h)(1), 1910.1020(d)(1)(i)). Keep bloodborne pathogens training records for 3 years (29 CFR 1910.1030(h)(2)).",
     readme: (clinic: string, date: string, files: string[]) =>
       [
         `HazLedger export for ${clinic}, created ${date}.`,
@@ -101,6 +115,8 @@ const TEXT = {
       training: "training-log.csv: every training recorded.",
       answers: "inspection-check-answers.csv: your answers to the inspection check.",
       sharps: "sharps-injury-log.csv: your sharps injury log.",
+      hbv: "hepatitis-b-vaccination.csv: each employee's hepatitis B vaccination status (confidential medical record).",
+      bbpTraining: "bloodborne-pathogens-training.csv: every bloodborne pathogens training session and who attended.",
     },
   },
   fr: {
@@ -115,6 +131,10 @@ const TEXT = {
     answers: ["Point de vérification", "Réponse", "Version de la règle", "Répondu le"],
     answer: { yes: "Oui", no: "Non", na: "Sans objet" } as Record<string, string>,
     sharps: ["Date", "Type de dispositif", "Marque", "Aire de travail", "Circonstances de la blessure"],
+    hbv: ["Nom", "Vaccination contre l'hépatite B", "Offerte le", "Refus signé le"],
+    bbpTraining: ["Date", "Type", "Contenu", "Formateur ou formatrice", "Qualifications", "Participants et participantes"],
+    bbpRetention:
+      "Le dossier de vaccination contre l'hépatite B fait partie du dossier médical de chaque personne : gardez-le confidentiel pendant toute la durée de l'emploi, plus 30 ans.",
     readme: (clinic: string, date: string, files: string[]) =>
       [
         `Export HazLedger de ${clinic}, créé le ${date}.`,
@@ -132,13 +152,15 @@ const TEXT = {
       training: "registre-de-formation.csv : chaque formation inscrite.",
       answers: "reponses-verification.csv : vos réponses à la vérification d'inspection.",
       sharps: "registre-piqures.csv : votre registre des blessures par objets piquants ou tranchants.",
+      hbv: "vaccination-hepatite-b.csv : la vaccination contre l'hépatite B de chaque personne (dossier médical confidentiel).",
+      bbpTraining: "formation-pathogenes-sang.csv : chaque séance de formation sur les pathogènes transmissibles par le sang.",
     },
   },
 } as const;
 
 export const EXPORT_FILES = {
-  en: { chemicals: "chemical-list.csv", staff: "staff.csv", training: "training-log.csv", answers: "inspection-check-answers.csv", sharps: "sharps-injury-log.csv", readme: "README.txt" },
-  fr: { chemicals: "liste-des-produits.csv", staff: "personnel.csv", training: "registre-de-formation.csv", answers: "reponses-verification.csv", sharps: "registre-piqures.csv", readme: "LISEZ-MOI.txt" },
+  en: { chemicals: "chemical-list.csv", staff: "staff.csv", training: "training-log.csv", answers: "inspection-check-answers.csv", sharps: "sharps-injury-log.csv", hbv: "hepatitis-b-vaccination.csv", bbpTraining: "bloodborne-pathogens-training.csv", readme: "README.txt" },
+  fr: { chemicals: "liste-des-produits.csv", staff: "personnel.csv", training: "registre-de-formation.csv", answers: "reponses-verification.csv", sharps: "registre-piqures.csv", hbv: "vaccination-hepatite-b.csv", bbpTraining: "formation-pathogenes-sang.csv", readme: "LISEZ-MOI.txt" },
 } as const;
 
 export type ExportData = {
@@ -156,6 +178,14 @@ export type ExportData = {
   topicLabels: Record<string, string>;
   /** Sharps injury log (US clinics); omitted when null. */
   sharps: ExportSharps[] | null;
+  /** Hepatitis B vaccination status by employee (US clinics); omitted when null. */
+  hbv: ExportHbv[] | null;
+  /** Hepatitis B status labels, by status key. */
+  hbvLabels?: Record<string, string>;
+  /** Bloodborne pathogens training sessions (US clinics); omitted when null. */
+  bbpTraining: ExportBbpTraining[] | null;
+  /** Bloodborne pathogens training type labels, by kind key. */
+  bbpKindLabels?: Record<string, string>;
 };
 
 /** The text files of the export, by path. */
@@ -208,8 +238,44 @@ export function exportTextFiles(d: ExportData, lang: ExportLanguage): { name: st
           },
         ]
       : []),
+    ...(d.hbv
+      ? [
+          {
+            name: F.hbv,
+            text: toCsv(
+              [...T.hbv],
+              d.hbv
+                .map((h) => [names.get(h.staff_member_id) ?? "", d.hbvLabels?.[h.status] ?? h.status, day(h.offered_on), day(h.declination_signed_on)])
+                .sort((a, b) => String(a[0]).localeCompare(String(b[0]), lang))
+            ),
+            describe: T.files.hbv,
+          },
+        ]
+      : []),
+    ...(d.bbpTraining
+      ? [
+          {
+            name: F.bbpTraining,
+            text: toCsv(
+              [...T.bbpTraining],
+              [...d.bbpTraining]
+                .sort((a, b) => b.trained_on.localeCompare(a.trained_on))
+                .map((x) => [
+                  day(x.trained_on),
+                  d.bbpKindLabels?.[x.kind] ?? x.kind,
+                  x.content_summary,
+                  x.trainer_name,
+                  x.trainer_qualifications,
+                  x.attendees.join("; "),
+                ])
+            ),
+            describe: T.files.bbpTraining,
+          },
+        ]
+      : []),
   ];
-  const readme = { name: F.readme, text: T.readme(d.clinicName, d.today, files.map((f) => `- ${f.describe}`)) + "\r\n" };
+  const readmeText = T.readme(d.clinicName, d.today, files.map((f) => `- ${f.describe}`)) + (d.hbv || d.bbpTraining ? `\r\n${T.bbpRetention}` : "");
+  const readme = { name: F.readme, text: readmeText + "\r\n" };
   return [readme, ...files.filter((f) => f.name).map(({ name, text }) => ({ name, text }))];
 }
 

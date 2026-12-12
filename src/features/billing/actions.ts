@@ -58,9 +58,12 @@ export async function startCheckout(formData: FormData) {
   }
 
   const fr = (await getUiLocale()) === "fr";
-  // Invoices and receipts in the clinic's language (Québec: Charter of the
-  // French language, s. 57, invoices and receipts in French).
-  const preferredLocales = fr ? ["fr-CA"] : ["en"];
+  // Québec clinics: invoices and receipts in French whatever the interface
+  // language (Charter of the French language, s. 57), and the French terms are
+  // the ones accepted at checkout (s. 55: an adhesion contract is delivered in
+  // French first; English binds only at the clinic's express wish).
+  const quebec = clinic.country === "CA" && clinic.state === "QC";
+  const preferredLocales = fr || quebec ? ["fr-CA"] : ["en"];
 
   let customerId = state.row?.stripe_customer_id ?? null;
   if (!customerId) {
@@ -99,9 +102,18 @@ export async function startCheckout(formData: FormData) {
     billing_address_collection: "required",
     customer_update: { address: "auto", name: "auto" },
     automatic_tax: { enabled: getServerEnv().STRIPE_AUTOMATIC_TAX === "true" },
+    // A clinic registered for GST/HST or QST
+    // enters its number here: under Canada's simplified GST/HST and QST
+    // systems, tax is charged only to recipients who give no registration
+    // number (Excise Tax Act, s. 211.1, "specified Canadian recipient").
+    tax_id_collection: { enabled: true },
     custom_text: {
       submit: {
-        message: fr
+        message: quebec && !fr
+          ? withTrial
+            ? `Gratuit pendant ${TRIAL_DAYS} jours, puis facturé automatiquement sauf annulation avant la fin de l'essai. Vous acceptez les conditions d'utilisation (${base}${routes.termsFr}). Free for ${TRIAL_DAYS} days, then billed automatically unless you cancel before the trial ends. You agree to the Terms of Service in French above; an English version is available at ${base}${routes.terms} and binds you only if you expressly choose it by writing to us.`
+            : `Facturé automatiquement à chaque période jusqu'à annulation. Vous acceptez les conditions d'utilisation (${base}${routes.termsFr}). Billed automatically each period until you cancel. You agree to the Terms of Service in French above; an English version is available at ${base}${routes.terms} and binds you only if you expressly choose it by writing to us.`
+          : fr
           ? withTrial
             ? `Gratuit pendant ${TRIAL_DAYS} jours, puis facturé automatiquement, sauf si vous annulez avant la fin de l'essai (Facturation → Gérer l'abonnement). En commençant votre essai, vous acceptez les conditions d'utilisation de HazLedger (${base}${routes.termsFr}).`
             : `Facturé automatiquement à chaque période jusqu'à ce que vous annuliez (Facturation → Gérer l'abonnement). En vous abonnant, vous acceptez les conditions d'utilisation de HazLedger (${base}${routes.termsFr}).`

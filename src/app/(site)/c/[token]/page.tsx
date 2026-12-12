@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Link from "next/link";
-import { Suspense } from "react";
+import { cache, Suspense } from "react";
 import { MapPin, Phone, QrCode, ShieldAlert } from "lucide-react";
 
 import { LogoMark } from "@/components/brand/logo";
@@ -17,11 +17,36 @@ import { getPublicSafetyLibrary } from "@/features/team-access/queries";
 import { messagesFor } from "@/lib/i18n/messages";
 import { hasAdminClient } from "@/lib/supabase/admin";
 
-export const metadata: Metadata = {
-  title: "Safety Data Sheets",
-  robots: { index: false, follow: false },
-  referrer: "no-referrer",
+const PAGE_TITLE: Record<GuideLanguage, string> = {
+  en: "Safety Data Sheets",
+  es: "Hojas de datos de seguridad",
+  fr: "Fiches de données de sécurité",
 };
+
+// One database read per request, shared by the title and the page.
+const loadLibrary = cache(getPublicSafetyLibrary);
+
+/** The tab title follows the language the page opens in. */
+async function staffLanguageFor(token: string, requested: string | string[] | undefined) {
+  const [library, h] = await Promise.all([loadLibrary(token), headers()]);
+  const country = library?.clinic.country ?? "US";
+  const lang = pickStaffLanguage(staffLanguages(country), {
+    requested,
+    province: country === "CA" ? library?.clinic.state : undefined,
+    acceptLanguage: h.get("accept-language"),
+  });
+  return { library, country, lang };
+}
+
+export async function generateMetadata({ params, searchParams }: PageProps<"/c/[token]">): Promise<Metadata> {
+  const [{ token }, sp] = await Promise.all([params, searchParams]);
+  const { lang } = await staffLanguageFor(token, sp.lang);
+  return {
+    title: PAGE_TITLE[lang],
+    robots: { index: false, follow: false },
+    referrer: "no-referrer",
+  };
+}
 
 /** Login-free staff view opened by the team QR poster. */
 export default function PublicSafetyPage({ params, searchParams }: PageProps<"/c/[token]">) {
@@ -47,15 +72,9 @@ async function Library({
   params: PageProps<"/c/[token]">["params"];
   searchParams: PageProps<"/c/[token]">["searchParams"];
 }) {
-  const [{ token }, sp, h] = await Promise.all([params, searchParams, headers()]);
-  const library = await getPublicSafetyLibrary(token);
-  const country = library?.clinic.country ?? "US";
+  const [{ token }, sp] = await Promise.all([params, searchParams]);
+  const { library, country, lang } = await staffLanguageFor(token, sp.lang);
   const languages = staffLanguages(country);
-  const lang = pickStaffLanguage(languages, {
-    requested: sp.lang,
-    province: country === "CA" ? library?.clinic.state : undefined,
-    acceptLanguage: h.get("accept-language"),
-  });
   const t = STAFF_TEXT[lang];
   // Unknown token: the clinic's country is unknown, so only 911 is shown.
   const poison = library ? poisonRegion(country, library.clinic.state) : null;

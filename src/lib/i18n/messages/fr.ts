@@ -136,6 +136,7 @@ export const fr: Messages = {
   },
   archiveReasons: { discontinued: "N'est plus utilisé", replaced: "Remplacé par un autre produit", other: "Autre motif" },
   review: {
+    metaTitle: "Vérifier la FDS",
     confident: (pct) => `Fiabilité ${pct}\u00a0%`,
     product: "Nom du produit",
     manufacturer: "Fabricant",
