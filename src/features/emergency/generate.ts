@@ -5,6 +5,7 @@ import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 
 import { EmergencyGuideSchema, EmergencyGuideSchemaCa, guideProblems, type EmergencyGuide } from "@/features/emergency/guide";
 import { ScannerError } from "@/features/sds/extract";
+import { noteAiError } from "@/lib/ai-alert";
 import { getServerEnv } from "@/lib/env";
 
 export const GUIDE_MODEL = "claude-opus-5-5";
@@ -65,6 +66,7 @@ export async function generateEmergencyGuide(
       ],
     });
   } catch (error) {
+    if (noteAiError("emergency", error)) throw new ScannerError("The guide writer is temporarily unavailable.", "api_error");
     if (error instanceof Anthropic.AuthenticationError) throw new ScannerError("The guide writer's API key was rejected.", "not_configured");
     if (error instanceof Anthropic.RateLimitError) throw new ScannerError("The guide writer is busy.", "api_error");
     if (error instanceof Anthropic.APIError) throw new ScannerError(`The guide writer is unavailable (${error.status ?? "network"}).`, "api_error");

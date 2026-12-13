@@ -7,16 +7,9 @@ name: AI features evaluation
 # Without the ANTHROPIC_API_KEY secret each step reports that there
 # is nothing to evaluate.
 on:
+  # Real Claude calls cost money (a scanner run is ~21 full SDS scans):
+  # run on demand only, from the Actions tab, before merging an AI change.
   workflow_dispatch:
-  pull_request:
-    paths:
-      - "src/features/sds/finder/**"
-      - "src/features/shelf/**"
-      - "src/features/assistant/**"
-      - "scripts/sds-finder-eval/**"
-      - "scripts/shelf-eval/**"
-      - "scripts/assistant-eval/**"
-      - ".github/workflows/ai-features-eval.yml"
 
 jobs:
   finder:
