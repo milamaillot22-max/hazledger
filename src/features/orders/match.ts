@@ -20,9 +20,10 @@ const GENERIC = new Set([
 
 export function normalizeName(raw: string): string {
   return raw
+    // Before NFKD, which turns "™" into the letters "TM" ("Virkon™ S" → "virkontm s").
+    .replace(/[®™©℠]/g, "")
     .normalize("NFKD")
     .replace(/[̀-ͯ]/g, "")
-    .replace(/[®™©]/g, "")
     .replace(PACK, " ")
     .replace(SIZE, " ")
     .toLowerCase()
