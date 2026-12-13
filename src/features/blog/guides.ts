@@ -170,19 +170,22 @@ export const GUIDES: Post[] = [
   },
   {
     slug: "digital-sds-binder-osha-electronic-access",
-    seoTitle: "Is a Digital SDS Binder OSHA Compliant?",
-    metaDescription: "OSHA allows electronic Safety Data Sheets instead of paper, under conditions. What 1910.1200(g)(8) requires, backups for outages, and a clinic checklist.",
+    seoTitle: "Can SDS Sheets Be Electronic? OSHA's Rules",
+    metaDescription: "Yes, OSHA allows electronic SDSs instead of a paper binder if access has no barriers. What 1910.1200(g)(8) requires, backups, and paperless options.",
     title: "Is a digital SDS binder OSHA compliant? Electronic access rules for clinics",
     description:
       "OSHA allows electronic Safety Data Sheets instead of a paper binder, under conditions. What 1910.1200(g)(8) requires, what OSHA has said about backups and outages, and a checklist for clinics.",
     category: "Regulation",
     publishedAt: "2026-11-28",
-    readingMinutes: 6,
+    updatedAt: "2026-12-13",
+    readingMinutes: 7,
     cover: receptionPhoto,
     coverAlt: "Bright clinic reception area",
-    keywords: ["digital SDS binder", "electronic SDS OSHA", "SDS binder requirements", "is electronic SDS access OSHA compliant", "SDS QR code"],
+    keywords: ["digital SDS binder", "electronic SDS OSHA", "can SDS sheets be electronic", "paperless SDS system", "SDS binder requirements", "SDS QR code"],
     specialties: ["dental", "veterinary", "medical"],
     related: [PILLAR_SLUG, "written-hazard-communication-program-clinic", "osha-hazcom-inspection-checklist"],
+    summary:
+      "Yes, Safety Data Sheets can be electronic. OSHA's Hazard Communication Standard, 1910.1200(g)(8), allows electronic access and other alternatives to a paper binder, as long as every employee can open the SDS immediately, in their work area, on every shift, and a backup covers power or network outages.",
     faq: [
       {
         q: "Can Safety Data Sheets be kept electronically instead of in a binder?",
@@ -233,6 +236,25 @@ export const GUIDES: Post[] = [
           "A backup exists: a printed index with supplier contact numbers, or a printed set for high-hazard products kept where they are used.",
         ],
       },
+      { type: "h2", text: "Paperless SDS systems compared" },
+      {
+        type: "p",
+        text: "\"Paperless SDS system\" covers very different setups. What matters to OSHA is not the technology but whether staff can reach the right sheet immediately. How the common options measure up in a small practice:",
+      },
+      {
+        type: "table",
+        head: ["Setup", "Immediate access in every work area?", "Typical weak point"],
+        rows: [
+          ["PDFs in a shared folder on the office computer", "Only if a computer is unlocked and reachable from each work area", "Logins, locked offices after hours, files that never get updated"],
+          ["Supplier or manufacturer websites", "No; staff must search each site under pressure", "Sheets move or disappear, and there is no list of what you actually stock"],
+          ["Online SDS database with a staff login", "Yes, if every employee has working credentials", "Shared passwords, new hires without an account"],
+          ["Practice SDS library opened by QR code, no login", "Yes, from any phone in any room", "Needs a printed backup index for outages"],
+        ],
+      },
+      {
+        type: "p",
+        text: "Whichever you choose, the electronic library has to match the hazardous chemical list in your [written hazard communication program](/resources/blog/written-hazard-communication-program-clinic), and the program has to describe how staff open an SDS and what they do when the system is down.",
+      },
       {
         type: "callout",
         title: "Where HazLedger fits",
@@ -247,17 +269,18 @@ export const GUIDES: Post[] = [
   },
   {
     slug: "secondary-container-labeling-clinics",
-    seoTitle: "Secondary Container Labeling: OSHA Rules for Clinics",
-    metaDescription: "When a spray bottle, soaking tray or specimen jar needs a label under OSHA 1910.1200(f)(6), what the label must say, and the one narrow exemption.",
+    seoTitle: "Secondary Container Label Requirements: OSHA Rules",
+    metaDescription: "OSHA secondary container label requirements under 1910.1200(f)(6): what the label must say, a sample label, the one exemption, and common clinic cases.",
     title: "Secondary container labeling in clinics: what OSHA requires",
     description:
       "Spray bottles, soaking trays, ultrasonic cleaners and specimen jars: when a workplace container needs a label under 1910.1200(f)(6), what the label must say, and the one narrow exemption.",
     category: "Regulation",
     publishedAt: "2026-11-28",
-    readingMinutes: 5,
+    updatedAt: "2026-12-13",
+    readingMinutes: 6,
     cover: privateRoomPhoto,
     coverAlt: "Clean, private clinic treatment room",
-    keywords: ["secondary container labeling OSHA", "workplace labels HazCom", "spray bottle label OSHA", "1910.1200(f)(6)", "secondary container label requirements"],
+    keywords: ["secondary container label requirements", "secondary container labeling OSHA", "OSHA container labeling", "workplace labels HazCom", "spray bottle label OSHA", "1910.1200(f)(6)"],
     specialties: ["dental", "veterinary", "medical"],
     related: [PILLAR_SLUG, "written-hazard-communication-program-clinic", "osha-hazcom-inspection-checklist"],
     summary:
@@ -275,11 +298,20 @@ export const GUIDES: Post[] = [
         q: "Can we use NFPA or HMIS labels on secondary containers?",
         a: "Yes, as an alternative system under (f)(6)(ii), as long as employees are trained on what the ratings mean and the SDS is available.",
       },
+      {
+        q: "Do secondary container labels have to use GHS pictograms?",
+        a: "No. Workplace labels may use the full GHS label elements, but the standard also accepts the product identifier with words, pictures or symbols that convey the hazards. Pictograms are simply the clearest way to do it.",
+      },
     ],
     blocks: [
       {
         type: "p",
         text: "Unlabeled secondary containers are among the easiest gaps for an inspector to spot in a clinic. Under 1910.1200(f)(6), the employer must make sure every container of a hazardous chemical in the workplace is labeled, tagged or marked.",
+      },
+      { type: "h2", text: "Shipped containers vs. workplace containers" },
+      {
+        type: "p",
+        text: "OSHA's container labeling rules work on two levels. Shipped containers, the bottles and jugs that arrive from the supplier, must carry the full manufacturer label under 1910.1200(f)(1), and you must not remove or deface it. Workplace containers, anything your staff fill, dilute or decant into, fall under (f)(6), which is more flexible about what the label shows. Most citations in clinics come from the second group.",
       },
       { type: "h2", text: "What the label must say" },
       {
@@ -291,6 +323,22 @@ export const GUIDES: Post[] = [
         items: [
           "The full shipped-container label information required under (f)(1): product identifier, signal word, hazard statements, pictograms, precautionary statements and the manufacturer's name, address and phone number.",
           "Or the product identifier plus words, pictures, symbols or a combination of them that give general information about the hazards and, together with other information immediately available to employees (such as the SDS), specific information about each hazard. Alternative systems like NFPA or HMIS ratings can work here if staff are trained on what they mean.",
+        ],
+      },
+      { type: "h2", text: "Sample secondary container label" },
+      {
+        type: "p",
+        text: "A label that meets the second option, for a spray bottle of diluted disinfectant, can be as short as this. Copy the wording from the product's SDS, Section 2.",
+      },
+      {
+        type: "table",
+        head: ["Label element", "Example"],
+        rows: [
+          ["Product identifier (as on the SDS)", "Brand X Disinfectant Concentrate, diluted 1:64"],
+          ["Signal word", "Warning"],
+          ["Hazards", "Causes serious eye irritation. Causes skin irritation. Exclamation-mark pictogram."],
+          ["Where to find details", "Full SDS: scan the team QR code or see the SDS library"],
+          ["Optional but useful", "Date mixed and initials, so the next person knows how old the dilution is"],
         ],
       },
       { type: "h2", text: "The narrow exemption" },
@@ -306,10 +354,14 @@ export const GUIDES: Post[] = [
           ["Disinfectant decanted into a spray bottle", "All specialties", "Yes, if it stays in use beyond the person who filled it"],
           ["High-level disinfectant soaking tray", "Medical, dental, veterinary endoscopy", "Yes"],
           ["Ultrasonic cleaner solution", "Dental and veterinary sterilization areas", "Yes"],
-          ["Formalin specimen containers", "Medical and veterinary procedure rooms", "Yes; formaldehyde has its own labeling rules under 1910.1048"],
+          ["Formalin specimen containers", "Medical and veterinary procedure rooms", "Yes; formaldehyde has its own labeling rules under 1910.1048 (see [formalin in clinics](/resources/blog/formaldehyde-formalin-clinics-osha))"],
           ["Diluted kennel disinfectant in a mop bucket or foamer", "Veterinary kennels", "Yes, unless used up immediately by the person who mixed it"],
           ["Lab stain transferred to a dropper bottle", "Physician-office and veterinary labs", "Yes"],
         ],
+      },
+      {
+        type: "p",
+        text: "Your [written hazard communication program](/resources/blog/written-hazard-communication-program-clinic) should say how secondary containers are labeled and who checks them.",
       },
       {
         type: "callout",
@@ -321,19 +373,25 @@ export const GUIDES: Post[] = [
   },
   {
     slug: "written-hazard-communication-program-clinic",
-    seoTitle: "Written HazCom Program for Clinics (Template)",
-    metaDescription: "The required elements of a written hazard communication program under 1910.1200(e)(1), with a template outline for medical, vet and dental practices.",
+    seoTitle: "Hazard Communication Program Template (Free PDF)",
+    metaDescription: "Free hazard communication program template (PDF) for medical, dental and vet practices: what 1910.1200(e)(1) requires, a fill-in outline and a chemical list.",
     title: "Written hazard communication program for clinics: what to include, with a template",
     description:
       "Every practice needs a written HazCom program under 1910.1200(e)(1). The required elements, an outline you can adapt for a medical, veterinary or dental practice, and how to keep the chemical list current.",
     category: "Templates",
     publishedAt: "2026-11-28",
+    updatedAt: "2026-12-13",
     readingMinutes: 7,
     cover: specialtyMedical,
     coverAlt: "Medical team in a modern clinic",
-    keywords: ["written hazard communication program template", "HazCom program for medical office", "written HazCom program clinic", "hazard communication plan template", "1910.1200(e)(1)"],
+    keywords: ["hazard communication program template", "written hazard communication program template", "HazCom program for medical office", "written HazCom program clinic", "hazard communication plan template", "1910.1200(e)(1)"],
     specialties: ["dental", "veterinary", "medical"],
     related: [PILLAR_SLUG, "secondary-container-labeling-clinics", "digital-sds-binder-osha-electronic-access"],
+    download: {
+      href: "/templates/written-hazard-communication-program-template.pdf",
+      label: "Free hazard communication program template (PDF)",
+      description: "US Letter, 3 pages: the eight sections below with blanks to fill in, a review and sign-off table, and a hazardous chemical list form.",
+    },
     summary:
       "A written hazard communication program is a short document, required by 1910.1200(e)(1), that explains how your practice handles labels, Safety Data Sheets and training, and lists every hazardous chemical on site by the name on its SDS. It must be kept at each location and shown to employees or OSHA on request.",
     faq: [
@@ -367,13 +425,18 @@ export const GUIDES: Post[] = [
       },
       { type: "h2", text: "A template outline" },
       {
+        type: "p",
+        text: "Download the fill-in version below, or copy the outline into your own document. Each section maps to a requirement of 1910.1200(e).",
+      },
+      { type: "download" },
+      {
         type: "table",
         head: ["Section", "What to write"],
         rows: [
           ["1. Purpose and scope", "Practice name, address, locations and work areas covered; the person responsible for the program."],
           ["2. Chemical inventory", "The hazardous chemical list by product identifier, matched to SDSs; how and how often it is updated (for example, whenever a new product is ordered)."],
-          ["3. Safety Data Sheets", "Where SDSs are kept, how employees open them in each work area, the backup for outages, and who requests updated SDSs from suppliers."],
-          ["4. Labels", "Shipped containers keep the manufacturer label; how secondary containers are labeled and who checks them."],
+          ["3. Safety Data Sheets", "Where SDSs are kept, how employees open them in each work area, the backup for outages, and who requests updated SDSs from suppliers. Electronic access is allowed (see [electronic SDS rules](/resources/blog/digital-sds-binder-osha-electronic-access))."],
+          ["4. Labels", "Shipped containers keep the manufacturer label; how secondary containers are labeled and who checks them (see [secondary container labeling](/resources/blog/secondary-container-labeling-clinics))."],
           ["5. Training", "Training at hire and when a new hazard is introduced; content per 1910.1200(h)(3); how training is documented."],
           ["6. Non-routine tasks", "How staff are briefed before tasks such as spill cleanup or sterilant changes."],
           ["7. Contractors and other employers", "How SDSs and precautions are shared with cleaners, building staff or other practices."],
@@ -525,17 +588,18 @@ export const GUIDES: Post[] = [
   },
   {
     slug: "formaldehyde-formalin-clinics-osha",
-    seoTitle: "Formalin in Clinics: OSHA's Formaldehyde Standard",
-    metaDescription: "Biopsy jars bring 29 CFR 1910.1048 into your practice: exposure limits, monitoring, annual training, eyewash and labels, in plain language.",
+    seoTitle: "Formalin Safety and OSHA Compliance for Clinics",
+    metaDescription: "Formalin safety compliance under OSHA 1910.1048 for clinics: exposure limits, monitoring, annual training, eyewash, labels and the records to keep.",
     title: "Formalin in medical and veterinary clinics: OSHA's formaldehyde standard explained",
     description:
       "Biopsy jars and fixatives bring 29 CFR 1910.1048 into your practice. Exposure limits, when monitoring and annual training are required, eyewash rules and labeling, in plain language.",
     category: "Regulation",
     publishedAt: "2026-11-28",
-    readingMinutes: 6,
+    updatedAt: "2026-12-13",
+    readingMinutes: 7,
     cover: specialtyVet,
     coverAlt: "Veterinarian caring for a patient in a modern clinic",
-    keywords: ["formaldehyde OSHA standard clinic", "formalin OSHA requirements", "1910.1048 formaldehyde", "formalin biopsy jar safety", "formaldehyde training annual OSHA"],
+    keywords: ["formalin safety compliance", "formaldehyde OSHA standard clinic", "formalin OSHA requirements", "1910.1048 formaldehyde", "formalin biopsy jar safety", "formaldehyde training annual OSHA"],
     specialties: ["medical", "veterinary", "dental"],
     related: [PILLAR_SLUG, "secondary-container-labeling-clinics", "high-level-disinfection-log-sheet"],
     summary:
@@ -582,6 +646,22 @@ export const GUIDES: Post[] = [
           "Training: at initial assignment, whenever a new exposure is introduced, and at least annually, for all employees assigned to workplaces where there is exposure, unless objective data show exposure stays below 0.1 ppm.",
           "Hazard communication: formaldehyde solutions above 0.1% are covered, with specific label wording. Products that may release formaldehyde above 0.5 ppm must carry \"May cause cancer\" on the label.",
           "Medical surveillance for employees exposed at or above the action level or above the STEL, and for anyone who develops signs or symptoms of overexposure.",
+        ],
+      },
+      { type: "h2", text: "Formalin compliance checklist: the records to keep" },
+      {
+        type: "p",
+        text: "An inspector will ask for documents, not intentions. For a practice that uses formalin, have these on file:",
+      },
+      {
+        type: "ul",
+        items: [
+          "Your exposure determination: monitoring results, or the objective data showing exposure stays below the action level and STEL. Exposure records must be kept for at least 30 years under 1910.1048(o).",
+          "Formaldehyde training records: initial assignment and every year since, unless objective data show exposure below 0.1 ppm.",
+          "The current SDS for each formalin product, reachable in the room where specimens are handled.",
+          "Formalin listed on the chemical list of your [written hazard communication program](/resources/blog/written-hazard-communication-program-clinic).",
+          "Medical surveillance records, if any employee is exposed at or above the action level or STEL; these are kept for the duration of employment plus 30 years.",
+          "Proof that an eyewash is in the immediate work area, for example your eyewash check log.",
         ],
       },
       { type: "h2", text: "Practical controls for small practices" },
