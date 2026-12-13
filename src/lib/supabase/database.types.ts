@@ -375,6 +375,53 @@ export type Database = {
           },
         ]
       }
+      compliance_shares: {
+        Row: {
+          clinic_id: string
+          created_at: string
+          created_by: string
+          expires_at: string
+          id: string
+          label: string
+          last_viewed_at: string | null
+          revoked_at: string | null
+          token: string
+          view_count: number
+        }
+        Insert: {
+          clinic_id: string
+          created_at?: string
+          created_by: string
+          expires_at: string
+          id?: string
+          label: string
+          last_viewed_at?: string | null
+          revoked_at?: string | null
+          token: string
+          view_count?: number
+        }
+        Update: {
+          clinic_id?: string
+          created_at?: string
+          created_by?: string
+          expires_at?: string
+          id?: string
+          label?: string
+          last_viewed_at?: string | null
+          revoked_at?: string | null
+          token?: string
+          view_count?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "compliance_shares_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: false
+            referencedRelation: "clinics"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       clinic_members: {
         Row: {
           clinic_id: string
@@ -572,6 +619,8 @@ export type Database = {
           document_type: string | null
           emergency_guide: Json | null
           emergency_guide_at: string | null
+          emergency_guide_failed_at: string | null
+          emergency_guide_failures: number
           emergency_guide_model: string | null
           emergency_phone: string | null
           error: string | null
@@ -616,6 +665,8 @@ export type Database = {
           document_type?: string | null
           emergency_guide?: Json | null
           emergency_guide_at?: string | null
+          emergency_guide_failed_at?: string | null
+          emergency_guide_failures?: number
           emergency_guide_model?: string | null
           emergency_phone?: string | null
           error?: string | null
@@ -660,6 +711,8 @@ export type Database = {
           document_type?: string | null
           emergency_guide?: Json | null
           emergency_guide_at?: string | null
+          emergency_guide_failed_at?: string | null
+          emergency_guide_failures?: number
           emergency_guide_model?: string | null
           emergency_phone?: string | null
           error?: string | null
@@ -1107,6 +1160,14 @@ export type Database = {
       }
       remove_clinic_member: {
         Args: { p_clinic_id: string; p_user_id: string }
+        Returns: undefined
+      }
+      open_compliance_share: {
+        Args: { p_token: string; p_count?: boolean }
+        Returns: { clinic_id: string; label: string; expires_at: string }[]
+      }
+      revoke_compliance_share: {
+        Args: { p_id: string }
         Returns: undefined
       }
       sds_revisions_due: {
