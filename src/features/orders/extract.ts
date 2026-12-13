@@ -7,6 +7,7 @@ import { OrderExtractionSchema, type OrderExtraction } from "@/features/orders/s
 import { prepare, ScannerError } from "@/features/sds/extract";
 import type { AcceptedMimeType } from "@/features/sds/schema";
 import { getServerEnv } from "@/lib/env";
+import { noteAiError } from "@/lib/ai-alert";
 
 export const ORDER_EXTRACTION_MODEL = "claude-opus-5-5";
 
@@ -75,6 +76,7 @@ export async function extractOrder(
       messages: [{ role: "user", content: [block, { type: "text", text: "List the purchased products in the required format." }] }],
     });
   } catch (error) {
+    if (noteAiError("orders", error)) throw new ScannerError("Order reading is temporarily unavailable. Please try again later.", "api_error");
     if (error instanceof Anthropic.AuthenticationError) throw new ScannerError("The order reader's API key was rejected.", "not_configured");
     if (error instanceof Anthropic.BadRequestError) throw new ScannerError("This file couldn't be read. Use a readable PDF or photo.", "unreadable");
     if (error instanceof Anthropic.RateLimitError) throw new ScannerError("The reader is busy. Please try again in a minute.", "api_error");

@@ -8,6 +8,7 @@ import type { AcceptedMimeType } from "@/features/sds/schema";
 import { getServerEnv } from "@/lib/env";
 
 import { ShelfExtractionSchema, type ShelfExtraction } from "./schema";
+import { noteAiError } from "@/lib/ai-alert";
 
 export const SHELF_MODEL = "claude-opus-5-5";
 
@@ -55,7 +56,7 @@ export async function extractShelf(
       messages: [{ role: "user", content: [...blocks, { type: "text", text: "List the product containers in the required format." }] }],
     });
   } catch (error) {
-    if (error instanceof Anthropic.APIError) console.error("[shelf] Anthropic API error", error.status, error.message);
+    if (noteAiError("shelf", error)) throw new ScannerError("The shelf scan is temporarily unavailable. Please try again later.", "api_error");
     if (error instanceof Anthropic.AuthenticationError) throw new ScannerError("The shelf scan's API key was rejected.", "not_configured");
     if (error instanceof Anthropic.BadRequestError) throw new ScannerError("These photos couldn't be read. Try clearer photos.", "unreadable");
     if (error instanceof Anthropic.RateLimitError) throw new ScannerError("The shelf scan is busy. Please try again in a minute.", "api_error");

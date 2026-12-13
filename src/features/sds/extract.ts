@@ -6,6 +6,7 @@ import sharp from "sharp";
 
 import { SdsExtractionSchema, type AcceptedMimeType, type SdsExtraction } from "@/features/sds/schema";
 import { getServerEnv } from "@/lib/env";
+import { noteAiError } from "@/lib/ai-alert";
 
 /** Default model for extraction. Opus 5.5: thinking is always on; effort controls depth. */
 export const SDS_EXTRACTION_MODEL = "claude-opus-5-5";
@@ -134,6 +135,7 @@ export async function extractSds(
       ],
     });
   } catch (error) {
+    if (noteAiError("scanner", error)) throw new ScannerError("The scanner is temporarily unavailable. Please try again later.", "api_error");
     if (error instanceof Anthropic.AuthenticationError) {
       throw new ScannerError("The SDS scanner's API key was rejected.", "not_configured");
     }
