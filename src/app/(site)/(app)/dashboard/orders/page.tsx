@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { CheckCircle2, CircleAlert, Clock, ExternalLink, Mail, ScanLine } from "lucide-react";
+import { CheckCircle2, CircleAlert, Clock, ExternalLink, Mail, ScanLine, Search } from "lucide-react";
 
 import { routes } from "@/config/site";
 import { requirePlan } from "@/features/billing/server";
@@ -9,7 +9,7 @@ import { CopyButton } from "@/features/orders/components/copy-button";
 import { AcceptSuggestions, DecisionButtons, LinkSds, UndoDecision } from "@/features/orders/components/order-controls";
 import { OrderUploader } from "@/features/orders/components/order-uploader";
 import { clinicInboxAddress } from "@/features/orders/inbox";
-import { itemLabel, itemState, sdsSearchUrl, type ItemState } from "@/features/orders/match";
+import { itemLabel, itemState, sdsFinderHref, sdsSearchUrl, type ItemState } from "@/features/orders/match";
 import { getOrdersPage, type OrderItemRow } from "@/features/orders/queries";
 import { jurisdictionOf, rulesFor } from "@/features/readiness/jurisdiction";
 import { citationFr } from "@/features/readiness/whmis-rules-fr";
@@ -141,9 +141,15 @@ async function Orders() {
               <Link href={routes.sdsScan} className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">
                 <ScanLine className="size-4" /> {m.scanSds}
               </Link>
-              <a href={sdsSearchUrl(item)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm font-medium text-slate-600 hover:text-primary">
-                <ExternalLink className="size-4" /> {m.findOnline}
-              </a>
+              {canEdit ? (
+                <Link href={sdsFinderHref(routes.sdsScan, item)} className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">
+                  <Search className="size-4" /> {t.finder.orderFind}
+                </Link>
+              ) : (
+                <a href={sdsSearchUrl(item)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm font-medium text-slate-600 hover:text-primary">
+                  <ExternalLink className="size-4" /> {m.findOnline}
+                </a>
+              )}
               <LinkSds id={item.id} options={libraryOptions} disabled={!canEdit} locale={locale} />
               {canEdit && <UndoDecision id={item.id} locale={locale} />}
             </div>

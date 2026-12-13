@@ -8,12 +8,10 @@ import { routes } from "@/config/site";
 import { canAddSds } from "@/features/billing/entitlement";
 import { buildEmergencyGuide } from "@/features/emergency/run";
 import { getBillingState } from "@/features/billing/server";
-import { extractSds, ScannerError, SDS_EXTRACTION_MODEL } from "@/features/sds/extract";
-import { normalizeExtraction } from "@/features/sds/normalize";
+import { scanStoredFile, type ScanResult } from "@/features/sds/scan";
 import { ACCEPTED_MIME_TYPES, ARCHIVE_REASONS, GHS_CODES, MAX_UPLOAD_BYTES } from "@/features/sds/schema";
 import { requireClinic } from "@/lib/auth/dal";
 import { getMessages } from "@/lib/i18n/locale";
-import type { Json } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
 
 const EDITOR_ROLES = new Set(["owner", "admin"]);
@@ -32,7 +30,7 @@ const uploadSchema = z.object({
   mime: z.enum(ACCEPTED_MIME_TYPES),
 });
 
-export type ScanResult = { ok: true; id: string } | { ok: false; id?: string; error: string };
+export type { ScanResult };
 
 /**
  * Called after the browser uploaded the file to `sds-files/<clinic_id>/…`.
@@ -56,75 +54,7 @@ export async function processSdsUpload(input: z.input<typeof uploadSchema>): Pro
   }
 
   const supabase = await createClient();
-  const { data: row, error: insertError } = await supabase
-    .from("sds_documents")
-    .insert({
-      clinic_id: clinic.id,
-      source_path: path,
-      source_name: name ?? null,
-      source_mime: mime,
-      source_size: size,
-      status: "processing",
-      extraction_model: SDS_EXTRACTION_MODEL,
-    })
-    .select("id")
-    .single();
-  if (insertError || !row) return { ok: false, error: e.cantCreate };
-
-  try {
-    const { data: file, error: downloadError } = await supabase.storage.from("sds-files").download(path);
-    if (downloadError || !file) throw new ScannerError(e.cantRead, "unreadable");
-
-    const bytes = Buffer.from(await file.arrayBuffer());
-    // Canadian clinics: WHMIS context; summaries and review notes in the reviewer's language.
-    const country = clinic.country === "CA" ? "CA" : "US";
-    const language = country === "CA" && locale === "fr" ? "fr" : "en";
-    const { extraction, model } = await extractSds(bytes, mime, { country, language });
-    const n = normalizeExtraction(extraction, new Date(), language);
-
-    const { error: updateError } = await supabase
-      .from("sds_documents")
-      .update({
-        status: "needs_review",
-        document_type: n.document_type,
-        product_name: n.product_name,
-        manufacturer: n.manufacturer,
-        manufacturer_phone: n.manufacturer_phone,
-        emergency_phone: n.emergency_phone,
-        recommended_use: n.recommended_use,
-        revision_date: n.revision_date,
-        signal_word: n.signal_word,
-        pictograms: n.pictograms,
-        cas_numbers: n.cas_numbers,
-        hazard_statements: n.hazard_statements as Json,
-        ingredients: n.ingredients as Json,
-        ppe: n.ppe,
-        sections: n.sections as Json,
-        confidence: n.confidence as Json,
-        review_flags: n.review_flags,
-        extraction: extraction as unknown as Json,
-        extraction_model: model,
-        error: null,
-      })
-      .eq("id", row.id);
-    if (updateError) throw new Error(updateError.message);
-
-    return { ok: true, id: row.id };
-  } catch (error) {
-    const message =
-      error instanceof ScannerError
-        ? error.message === e.cantRead || (locale === "en" && error.code !== "not_configured" && error.code !== "api_error")
-          ? error.message
-          : (e.scanner[error.code] ?? e.generic)
-        : e.generic;
-    // A configuration or upstream fault must reach the logs: the customer only
-    // sees a generic "unavailable" message.
-    if (!(error instanceof ScannerError) || error.code === "not_configured" || error.code === "api_error") {
-      console.error("[sds] extraction failed", error instanceof ScannerError ? `${error.code}: ${error.message}` : error);
-    }
-    await supabase.from("sds_documents").update({ status: "failed", error: message }).eq("id", row.id);
-    return { ok: false, id: row.id, error: message };
-  }
+  return scanStoredFile(supabase, { clinic, locale, t }, { path, name: name ?? null, size, mime });
 }
 
 const reviewSchema = z.object({

@@ -6,6 +6,7 @@ import { ArrowLeft, Camera, FileText, Tag } from "lucide-react";
 import { routes } from "@/config/site";
 import { canAddSds } from "@/features/billing/entitlement";
 import { requirePlan } from "@/features/billing/server";
+import { SdsFinder } from "@/features/sds/components/sds-finder";
 import { SdsUploader } from "@/features/sds/components/sds-uploader";
 import { getMessages } from "@/lib/i18n/locale";
 
@@ -14,12 +15,12 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t.scan.metaTitle };
 }
 
-/** Server Actions on this page run the AI extraction (PDFs can take ~60s). */
-export const maxDuration = 120;
+/** Server Actions on this page run the AI extraction (PDFs can take ~60s) and the web search for an SDS. */
+export const maxDuration = 300;
 
 const TIP_ICONS = [FileText, Camera, Tag];
 
-export default async function ScanPage() {
+export default async function ScanPage({ searchParams }: PageProps<"/dashboard/sds/scan">) {
   const { t } = await getMessages();
   const m = t.scan;
   return (
@@ -33,7 +34,7 @@ export default async function ScanPage() {
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <Suspense fallback={<div className="h-80 animate-pulse rounded-2xl bg-slate-100" />}>
-          <UploaderGate />
+          <UploaderGate searchParams={searchParams} />
         </Suspense>
         <aside className="rounded-2xl border border-slate-200/80 bg-white p-6">
           <h2 className="text-sm font-semibold text-slate-900">{m.tipsTitle}</h2>
@@ -59,7 +60,7 @@ export default async function ScanPage() {
   );
 }
 
-async function UploaderGate() {
+async function UploaderGate({ searchParams }: { searchParams: PageProps<"/dashboard/sds/scan">["searchParams"] }) {
   const [{ clinic, billing }, { locale, t }] = await Promise.all([requirePlan(), getMessages()]);
   if (clinic.role !== "owner" && clinic.role !== "admin") {
     return (
@@ -83,5 +84,12 @@ async function UploaderGate() {
       </div>
     );
   }
-  return <SdsUploader clinicId={clinic.id} locale={locale} />;
+  const params = await searchParams;
+  const one = (v: string | string[] | undefined) => (typeof v === "string" ? v.slice(0, 200) : "");
+  return (
+    <div className="flex flex-col gap-6">
+      <SdsUploader clinicId={clinic.id} locale={locale} />
+      <SdsFinder locale={locale} country={clinic.country} product={one(params.find)} manufacturer={one(params.maker)} />
+    </div>
+  );
 }

@@ -14,7 +14,7 @@ export type SdsDetail = Omit<SdsRow, "hazard_statements" | "ingredients" | "sect
 };
 
 const LIST_COLUMNS =
-  "id, status, document_type, product_name, manufacturer, revision_date, signal_word, pictograms, cas_numbers, review_flags, created_at" as const;
+  "id, status, document_type, product_name, manufacturer, revision_date, signal_word, pictograms, cas_numbers, review_flags, newer_version, created_at" as const;
 
 /** RLS restricts rows to the caller's clinics; clinicId narrows to the active one. */
 export async function listSdsDocuments(clinicId: string) {

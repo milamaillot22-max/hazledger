@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Archive, CheckCircle2, ChevronRight, ClipboardList, FileSearch, FileText, ScanLine, Search, Tags, MapPinned, X } from "lucide-react";
+import { Archive, CheckCircle2, ChevronRight, ClipboardList, FileSearch, FileText, ScanLine, Search, Tags, MapPinned, RefreshCw, X } from "lucide-react";
 
 import { GhsDiamond } from "@/components/marketing/ghs-pictogram";
 import { Button } from "@/components/ui/button";
@@ -44,6 +44,8 @@ async function Library({ searchParams }: { searchParams: PageProps<"/dashboard/s
     review: docs.filter((d) => d.status === "needs_review").length,
     failed: docs.filter((d) => d.status === "failed").length,
   };
+  // Revision watch: a newer SDS was found on the supplier's website.
+  const newer = docs.filter((d) => d.status === "current" && d.newer_version);
   const query = parseQuery(params.q);
   const status = parseStatusFilter(params.status);
   const shown = filterSds(docs, query, status);
@@ -118,6 +120,24 @@ async function Library({ searchParams }: { searchParams: PageProps<"/dashboard/s
         >
           <Archive className="size-4" />
           {t.archived}
+        </div>
+      ) : null}
+
+      {newer.length > 0 ? (
+        <div className="mt-6 rounded-xl border border-sky-200 bg-brand-soft px-4 py-3 text-sm text-sky-900">
+          <p className="flex items-center gap-2 font-semibold">
+            <RefreshCw className="size-4" />
+            {m.finder.libraryNewer(newer.length)}
+          </p>
+          <ul className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 pl-6">
+            {newer.map((d) => (
+              <li key={d.id}>
+                <Link href={`${routes.sdsLibrary}/${d.id}`} className="font-medium underline-offset-2 hover:underline">
+                  {d.product_name}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       ) : null}
 

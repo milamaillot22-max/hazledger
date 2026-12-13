@@ -596,6 +596,9 @@ export type Database = {
           source_name: string | null
           source_path: string
           source_size: number
+          source_url: string | null
+          revision_checked_at: string | null
+          newer_version: Json | null
           status: string
           updated_at: string
         }
@@ -637,6 +640,9 @@ export type Database = {
           source_name?: string | null
           source_path: string
           source_size: number
+          source_url?: string | null
+          revision_checked_at?: string | null
+          newer_version?: Json | null
           status?: string
           updated_at?: string
         }
@@ -678,6 +684,9 @@ export type Database = {
           source_name?: string | null
           source_path?: string
           source_size?: number
+          source_url?: string | null
+          revision_checked_at?: string | null
+          newer_version?: Json | null
           status?: string
           updated_at?: string
         }
@@ -1099,6 +1108,10 @@ export type Database = {
       remove_clinic_member: {
         Args: { p_clinic_id: string; p_user_id: string }
         Returns: undefined
+      }
+      sds_revisions_due: {
+        Args: { p_limit: number; p_days: number }
+        Returns: string[]
       }
       emergency_guides_pending: {
         Args: { p_limit: number }

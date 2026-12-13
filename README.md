@@ -81,6 +81,24 @@ npm test   # unit tests (CAS validation, review flags)
 
 Set `ANTHROPIC_API_KEY` in `.env.local` (and in your host) to enable it.
 
+## SDS finder and revision watch
+
+- **Find by name** (`/dashboard/sds/scan`, and "Find the SDS" on an ordered product with no SDS):
+  `src/features/sds/finder/search.ts` asks Claude with web search + web fetch for the official PDF
+  (manufacturer first, then a healthcare distributor). `parse.ts` keeps only URLs the search actually
+  opened (web fetch), safe to download, best first. The manager picks one; `download.ts` fetches it
+  (HTTPS on 443, ≤ 20 MB, `%PDF-` header, ≤ 3 redirects, every resolved address must be public: the
+  check runs in the socket's own DNS lookup, so no rebinding gap), stores it in `sds-files/<clinic>/`
+  and the normal scanner + human review take over (`src/features/sds/scan.ts`). The review shows where
+  the file came from and flags a different product name than the one searched.
+- **Revision watch**: `/api/cron/sds-revisions` (hourly, 3 SDSs per run) re-checks each confirmed SDS
+  every 90 days (`REVISION_CHECK_DAYS`). When the supplier's site has the same product with a later
+  revision date, `sds_documents.newer_version` is set: banner on the SDS page ("Scan the new version" /
+  "Keep this version") and a notice in the library. Nothing is replaced automatically.
+- Tested in `tests/sds-finder.test.ts` (address and URL rules, reply parsing). The live check on real
+  products is `.github/workflows/sds-finder-eval.yml` (needs the `ANTHROPIC_API_KEY` secret).
+- Migration: `20261213120000_sds_finder_revisions.sql`.
+
 ## Team QR access
 
 `/dashboard/team-access` shows the clinic's QR code and prints a US Letter poster

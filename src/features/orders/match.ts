@@ -145,6 +145,13 @@ export function sdsSearchUrl(item: Pick<OrderItem, "product_name" | "description
   return `https://www.google.com/search?q=${encodeURIComponent(q)}`;
 }
 
+/** The SDS finder, prefilled with the ordered product (it searches the web and keeps only PDFs it opened). */
+export function sdsFinderHref(scanRoute: string, item: Pick<OrderItem, "product_name" | "description" | "manufacturer">) {
+  const params = new URLSearchParams({ find: itemLabel(item).slice(0, 200) });
+  if (item.manufacturer) params.set("maker", item.manufacturer.slice(0, 200));
+  return `${scanRoute}?${params.toString()}#sds-finder-title`;
+}
+
 /** The clinic's forwarding address: orders+<token>@domain (plus addressing lands in the same mailbox). */
 export function inboxAddress(mailbox: string, token: string) {
   const at = mailbox.lastIndexOf("@");

@@ -3,6 +3,7 @@
   "crons": [
     { "path": "/api/cron/weekly-digest", "schedule": "0 13 * * 1" },
     { "path": "/api/cron/orders-inbox", "schedule": "*/15 * * * *" },
-    { "path": "/api/cron/emergency-guides", "schedule": "20 * * * *" }
+    { "path": "/api/cron/emergency-guides", "schedule": "20 * * * *" },
+    { "path": "/api/cron/sds-revisions", "schedule": "40 * * * *" }
   ]
 }
