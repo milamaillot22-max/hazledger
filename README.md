@@ -120,6 +120,15 @@ come from the SDSs but cites none is downgraded to "Your SDSs don't say". Emerge
 steps and 911 / Poison Help first; no medical advice or dosing. Tested in `tests/assistant.test.ts`; live
 check on an invented library in `.github/workflows/ai-features-eval.yml`.
 
+## Multi-location overview
+
+`/dashboard/locations` (linked from the dashboard and the Team page when the user has 2+ locations):
+every location's inspection check computed live with the same rules (`loadReadinessInput` +
+`evaluateReadiness`, member session and RLS), worst first, with points to fix, questions to answer,
+SDSs to review, ordered products without an SDS, newer SDS versions and the next step. "Open this
+location" switches the active clinic and lands on its inspection check. Up to 30 locations
+(`MAX_LOCATIONS`). Pure part tested in `tests/locations.test.ts`.
+
 ## Team QR access
 
 `/dashboard/team-access` shows the clinic's QR code and prints a US Letter poster

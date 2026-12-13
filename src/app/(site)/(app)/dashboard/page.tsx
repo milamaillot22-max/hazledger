@@ -9,6 +9,7 @@ import { routes } from "@/config/site";
 import { TRIAL_MAX_SDS } from "@/features/billing/entitlement";
 import { requirePlan } from "@/features/billing/server";
 import { listSdsDocuments } from "@/features/sds/queries";
+import { listMyClinics } from "@/lib/auth/dal";
 import { getMessages } from "@/lib/i18n/locale";
 import { hasTrainingOnRecord } from "@/features/training/queries";
 import {
@@ -33,7 +34,12 @@ export default function DashboardPage() {
 
 async function DashboardContent() {
   const { clinic, billing } = await requirePlan();
-  const [docs, trained, { locale, t: m }] = await Promise.all([listSdsDocuments(clinic.id), hasTrainingOnRecord(clinic.id), getMessages()]);
+  const [docs, trained, { locale, t: m }, clinics] = await Promise.all([
+    listSdsDocuments(clinic.id),
+    hasTrainingOnRecord(clinic.id),
+    getMessages(),
+    listMyClinics(),
+  ]);
   const t = m.dashboard;
   const e = billing.entitlement;
   const current = docs.filter((d) => d.status === "current").length;
@@ -70,6 +76,11 @@ async function DashboardContent() {
           {m.practiceTypes[clinic.practiceType] ?? practiceTypeLabel(clinic.practiceType)} · {regionName(clinic.country, clinic.state)}
         </p>
         <h1 className="text-2xl font-semibold text-slate-900 sm:text-3xl">{clinic.name}</h1>
+        {clinics.length > 1 ? (
+          <Link href={routes.locations} className="text-sm font-semibold text-primary hover:underline">
+            {m.locations.link}
+          </Link>
+        ) : null}
       </div>
       {e.kind === "trialing" || e.kind === "ended" || e.kind === "past_due" ? (
         <div

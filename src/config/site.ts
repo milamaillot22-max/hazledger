@@ -22,6 +22,7 @@ export const routes = {
   hazcomProgram: "/dashboard/sds/program",
   readiness: "/dashboard/readiness",
   ask: "/dashboard/ask",
+  locations: "/dashboard/locations",
   orders: "/dashboard/orders",
   bloodborne: "/dashboard/bloodborne",
   bloodbornePlan: "/dashboard/bloodborne/plan",
