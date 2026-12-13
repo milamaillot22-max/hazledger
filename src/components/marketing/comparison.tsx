@@ -35,7 +35,11 @@ const ROWS: { label: string; cells: [Cell, Cell, Cell, Cell] }[] = [
   },
   {
     label: "Old revisions flagged",
-    cells: [{ kind: "yes", text: "At scan" }, { kind: "no" }, { kind: "partial", text: "Depends on the source" }, { kind: "yes", text: "Often" }],
+    cells: [{ kind: "yes", text: "At scan, then re-checked every 90 days" }, { kind: "no" }, { kind: "partial", text: "Depends on the source" }, { kind: "yes", text: "Often" }],
+  },
+  {
+    label: "Questions answered from your SDSs",
+    cells: [{ kind: "yes", text: "Ask in plain words, section cited" }, { kind: "no" }, { kind: "no" }, { kind: "partial", text: "Varies" }],
   },
   {
     label: "Written program and workplace labels",

@@ -14,6 +14,7 @@ import { regionName } from "@/features/clinics/constants";
 import { listMyClinics, requireClinic } from "@/lib/auth/dal";
 import { env } from "@/lib/env";
 import { getUiLocale } from "@/lib/i18n/locale";
+import { messagesFor } from "@/lib/i18n/messages";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: teamMessages(await getUiLocale()).metaTitle };
@@ -132,6 +133,11 @@ async function Team() {
             </li>
           ))}
         </ul>
+        {clinics.length > 1 ? (
+          <Button asChild size="lg" className="mt-4 mr-2">
+            <Link href={routes.locations}>{messagesFor(locale).locations.link}</Link>
+          </Button>
+        ) : null}
         <Button asChild variant="outline" size="lg" className="mt-4">
           <Link href={`${routes.onboarding}?new=1`}>
             <Plus data-icon="inline-start" />

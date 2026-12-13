@@ -57,6 +57,11 @@ const serverSchema = z.object({
   ORDERS_IMAP_PORT: z.preprocess((v) => (compact(v) === "" ? undefined : compact(v)), z.coerce.number().int().default(993)),
   ORDERS_IMAP_USER: optionalSecret(),
   ORDERS_IMAP_PASSWORD: z.preprocess((v) => (typeof v === "string" ? (v.trim() === "" ? undefined : v.trim()) : v), z.string().min(1).optional()),
+  /**
+   * Monthly AI budget in US dollars (estimated from token counts). Alerts go to
+   * ERROR_ALERT_TO at 50 %, 80 % and 100 %, and when one day uses a quarter of it.
+   */
+  AI_MONTHLY_BUDGET_USD: z.preprocess((v) => (compact(v) === "" ? undefined : compact(v)), z.coerce.number().positive().default(50)),
   /** Vercel sends it as "Authorization: Bearer <CRON_SECRET>" to /api/cron/*. */
   CRON_SECRET: optionalSecret(),
   /** Signs unsubscribe links (any long random string). */

@@ -272,6 +272,63 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_alerts: {
+        Row: {
+          key: string
+          sent_at: string
+        }
+        Insert: {
+          key: string
+          sent_at?: string
+        }
+        Update: {
+          key?: string
+          sent_at?: string
+        }
+        Relationships: []
+      }
+      ai_usage: {
+        Row: {
+          cache_read_tokens: number
+          clinic_id: string | null
+          cache_write_tokens: number
+          cost_usd: number
+          created_at: string
+          feature: string
+          id: number
+          input_tokens: number
+          model: string
+          output_tokens: number
+          web_searches: number
+        }
+        Insert: {
+          cache_read_tokens?: number
+          clinic_id?: string | null
+          cache_write_tokens?: number
+          cost_usd?: number
+          created_at?: string
+          feature: string
+          id?: number
+          input_tokens?: number
+          model: string
+          output_tokens?: number
+          web_searches?: number
+        }
+        Update: {
+          cache_read_tokens?: number
+          clinic_id?: string | null
+          cache_write_tokens?: number
+          cost_usd?: number
+          created_at?: string
+          feature?: string
+          id?: number
+          input_tokens?: number
+          model?: string
+          output_tokens?: number
+          web_searches?: number
+        }
+        Relationships: []
+      }
       clinic_billing: {
         Row: {
           billing_cycle: string | null
@@ -368,6 +425,53 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "clinic_invitations_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: false
+            referencedRelation: "clinics"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      compliance_shares: {
+        Row: {
+          clinic_id: string
+          created_at: string
+          created_by: string
+          expires_at: string
+          id: string
+          label: string
+          last_viewed_at: string | null
+          revoked_at: string | null
+          token: string
+          view_count: number
+        }
+        Insert: {
+          clinic_id: string
+          created_at?: string
+          created_by: string
+          expires_at: string
+          id?: string
+          label: string
+          last_viewed_at?: string | null
+          revoked_at?: string | null
+          token: string
+          view_count?: number
+        }
+        Update: {
+          clinic_id?: string
+          created_at?: string
+          created_by?: string
+          expires_at?: string
+          id?: string
+          label?: string
+          last_viewed_at?: string | null
+          revoked_at?: string | null
+          token?: string
+          view_count?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "compliance_shares_clinic_id_fkey"
             columns: ["clinic_id"]
             isOneToOne: false
             referencedRelation: "clinics"
@@ -572,6 +676,8 @@ export type Database = {
           document_type: string | null
           emergency_guide: Json | null
           emergency_guide_at: string | null
+          emergency_guide_failed_at: string | null
+          emergency_guide_failures: number
           emergency_guide_model: string | null
           emergency_phone: string | null
           error: string | null
@@ -596,6 +702,9 @@ export type Database = {
           source_name: string | null
           source_path: string
           source_size: number
+          source_url: string | null
+          revision_checked_at: string | null
+          newer_version: Json | null
           status: string
           updated_at: string
         }
@@ -613,6 +722,8 @@ export type Database = {
           document_type?: string | null
           emergency_guide?: Json | null
           emergency_guide_at?: string | null
+          emergency_guide_failed_at?: string | null
+          emergency_guide_failures?: number
           emergency_guide_model?: string | null
           emergency_phone?: string | null
           error?: string | null
@@ -637,6 +748,9 @@ export type Database = {
           source_name?: string | null
           source_path: string
           source_size: number
+          source_url?: string | null
+          revision_checked_at?: string | null
+          newer_version?: Json | null
           status?: string
           updated_at?: string
         }
@@ -654,6 +768,8 @@ export type Database = {
           document_type?: string | null
           emergency_guide?: Json | null
           emergency_guide_at?: string | null
+          emergency_guide_failed_at?: string | null
+          emergency_guide_failures?: number
           emergency_guide_model?: string | null
           emergency_phone?: string | null
           error?: string | null
@@ -678,6 +794,9 @@ export type Database = {
           source_name?: string | null
           source_path?: string
           source_size?: number
+          source_url?: string | null
+          revision_checked_at?: string | null
+          newer_version?: Json | null
           status?: string
           updated_at?: string
         }
@@ -1099,6 +1218,26 @@ export type Database = {
       remove_clinic_member: {
         Args: { p_clinic_id: string; p_user_id: string }
         Returns: undefined
+      }
+      ai_spend_summary: {
+        Args: Record<PropertyKey, never>
+        Returns: { feature: string; month_usd: number; day_usd: number; calls_month: number }[]
+      }
+      owner_activity: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      open_compliance_share: {
+        Args: { p_token: string; p_count?: boolean }
+        Returns: { clinic_id: string; label: string; expires_at: string }[]
+      }
+      revoke_compliance_share: {
+        Args: { p_id: string }
+        Returns: undefined
+      }
+      sds_revisions_due: {
+        Args: { p_limit: number; p_days: number }
+        Returns: string[]
       }
       emergency_guides_pending: {
         Args: { p_limit: number }

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { ArrowLeft, ArrowRight, CheckCircle2, CircleAlert } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, CircleAlert, Share2 } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { routes } from "@/config/site";
 import { requirePlan } from "@/features/billing/server";
 import { requireUsClinic } from "@/lib/auth/dal";
@@ -41,7 +42,12 @@ export default function InspectionDayPage() {
             visit runs under 29 CFR Part 1903.
           </p>
         </div>
-        <div className="print:hidden">
+        <div className="flex flex-wrap gap-2 print:hidden">
+          <Button asChild variant="outline">
+            <Link href={routes.shareFile}>
+              <Share2 /> Share the file
+            </Link>
+          </Button>
           <PrintButton track={false} label="Print this page" />
         </div>
       </div>

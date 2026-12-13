@@ -5,7 +5,9 @@ import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import sharp from "sharp";
 
 import { SdsExtractionSchema, type AcceptedMimeType, type SdsExtraction } from "@/features/sds/schema";
+import { recordAiUsage } from "@/lib/ai-usage";
 import { getServerEnv } from "@/lib/env";
+import { noteAiError } from "@/lib/ai-alert";
 
 /** Default model for extraction. Opus 5.5: thinking is always on; effort controls depth. */
 export const SDS_EXTRACTION_MODEL = "claude-opus-5-5";
@@ -134,6 +136,7 @@ export async function extractSds(
       ],
     });
   } catch (error) {
+    if (noteAiError("scanner", error)) throw new ScannerError("The scanner is temporarily unavailable. Please try again later.", "api_error");
     if (error instanceof Anthropic.AuthenticationError) {
       throw new ScannerError("The SDS scanner's API key was rejected.", "not_configured");
     }
@@ -148,6 +151,7 @@ export async function extractSds(
     }
     throw error;
   }
+  await recordAiUsage("scanner", response);
 
   if (response.stop_reason === "refusal") {
     throw new ScannerError("The scanner declined to process this document.", "refused");

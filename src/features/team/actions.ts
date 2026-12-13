@@ -114,5 +114,7 @@ export async function switchClinic(formData: FormData) {
   if (clinics.some((c) => c.id === id)) {
     (await cookies()).set(ACTIVE_CLINIC_COOKIE, id, COOKIE_OPTIONS);
   }
-  redirect(routes.dashboard);
+  // Optional landing page inside the app (multi-location overview opens a location's check).
+  const next = String(formData.get("next") ?? "");
+  redirect(/^\/dashboard(\/[a-z0-9/-]*)?$/.test(next) ? next : routes.dashboard);
 }

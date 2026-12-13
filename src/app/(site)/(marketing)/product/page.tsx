@@ -35,9 +35,14 @@ const SECURITY: { icon: LucideIcon; title: string; body: string }[] = [
   { icon: KeyRound, title: "Revocable staff access", body: "Regenerate your team QR code at any time; old posters stop working immediately." },
 ];
 
-const ROADMAP = [
-  "Supplier revision alerts",
+/** Recently shipped — every line here is live in the app today. */
+const NEW_FEATURES = [
+  "Find any SDS by name: the official PDF, fetched and scanned for you",
+  "Supplier revision alerts: a newer SDS is spotted before an inspector does",
+  "Shelf scan: photograph a shelf, see what has no SDS",
+  "Ask HazLedger: answers from your own SDSs, with the section cited",
   "Multi-location overview: every location's inspection check on one screen",
+  "Staff QR page works offline, even in a basement storeroom",
 ];
 
 export default function ProductPage() {
@@ -116,25 +121,26 @@ export default function ProductPage() {
 
       <Comparison />
 
-      <section aria-labelledby="roadmap-title" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+      <section aria-labelledby="new-title" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
         <div className="card-soft grid gap-10 rounded-3xl p-8 sm:p-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
           <div>
             <p className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
               <RefreshCw className="size-4" />
-              Roadmap
+              New
             </p>
-            <h2 id="roadmap-title" className="mt-3 font-heading text-2xl font-semibold tracking-[-0.02em] text-slate-900 sm:text-3xl">
-              What we&apos;re building next
+            <h2 id="new-title" className="mt-3 font-heading text-2xl font-semibold tracking-[-0.02em] text-slate-900 sm:text-3xl">
+              Just shipped
             </h2>
             <p className="mt-3 text-[15px] leading-relaxed text-slate-600">
-              Not part of any plan yet — listed so you can plan ahead. Everything on our pricing page is available today.
+              Included in every plan, available today. HazLedger does the searching, checking and watching, so your team
+              doesn&apos;t have to.
             </p>
           </div>
           <ul className="grid gap-2.5 sm:grid-cols-2">
-            {ROADMAP.map((r) => (
+            {NEW_FEATURES.map((r) => (
               <li key={r} className="flex items-center justify-between gap-3 rounded-xl bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700 ring-1 ring-slate-200/70">
                 {r}
-                <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold tracking-wide text-slate-500 uppercase ring-1 ring-slate-200">Planned</span>
+                <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold tracking-wide text-slate-500 uppercase ring-1 ring-slate-200">New</span>
               </li>
             ))}
           </ul>

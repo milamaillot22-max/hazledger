@@ -8,6 +8,8 @@ import type { GuideLanguage } from "@/features/emergency/guide";
 
 export const STAFF_TEXT: Record<GuideLanguage, Record<string, string>> = {
   en: {
+    offlineReady: "Saved on this phone: this page also opens without internet.",
+    offlineBanner: "No internet: you are seeing the copy saved on this phone ({date}). In an emergency, call 911.",
     heading: "Safety Data Sheets & emergency procedures",
     inEmergency: "In an emergency",
     call911: "Call 911",
@@ -36,6 +38,8 @@ export const STAFF_TEXT: Record<GuideLanguage, Record<string, string>> = {
     warning: "Warning",
   },
   es: {
+    offlineReady: "Guardada en este teléfono: esta página también se abre sin internet.",
+    offlineBanner: "Sin internet: está viendo la copia guardada en este teléfono ({date}). En una emergencia, llame al 911.",
     heading: "Hojas de datos de seguridad y procedimientos de emergencia",
     inEmergency: "En una emergencia",
     call911: "Llame al 911",
@@ -64,6 +68,8 @@ export const STAFF_TEXT: Record<GuideLanguage, Record<string, string>> = {
     warning: "Atención",
   },
   fr: {
+    offlineReady: "Enregistrée sur ce téléphone : cette page s'ouvre aussi sans Internet.",
+    offlineBanner: "Pas d'Internet : vous voyez la copie enregistrée sur ce téléphone ({date}). En cas d'urgence, composez le 911.",
     heading: "Fiches de données de sécurité et mesures d'urgence",
     inEmergency: "En cas d'urgence",
     call911: "Composez le 911",

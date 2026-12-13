@@ -81,6 +81,54 @@ npm test   # unit tests (CAS validation, review flags)
 
 Set `ANTHROPIC_API_KEY` in `.env.local` (and in your host) to enable it.
 
+## SDS finder and revision watch
+
+- **Find by name** (`/dashboard/sds/scan`, and "Find the SDS" on an ordered product with no SDS):
+  `src/features/sds/finder/search.ts` asks Claude with web search + web fetch for the official PDF
+  (manufacturer first, then a healthcare distributor). `parse.ts` keeps only URLs the search actually
+  opened (web fetch), safe to download, best first. The manager picks one; `download.ts` fetches it
+  (HTTPS on 443, ≤ 20 MB, `%PDF-` header, ≤ 3 redirects, every resolved address must be public: the
+  check runs in the socket's own DNS lookup, so no rebinding gap), stores it in `sds-files/<clinic>/`
+  and the normal scanner + human review take over (`src/features/sds/scan.ts`). The review shows where
+  the file came from and flags a different product name than the one searched.
+- **Revision watch**: `/api/cron/sds-revisions` (hourly, 3 SDSs per run) re-checks each confirmed SDS
+  every 90 days (`REVISION_CHECK_DAYS`). When the supplier's site has the same product with a later
+  revision date, `sds_documents.newer_version` is set: banner on the SDS page ("Scan the new version" /
+  "Keep this version") and a notice in the library. Nothing is replaced automatically.
+- Tested in `tests/sds-finder.test.ts` (address and URL rules, reply parsing). The live check on real
+  products is `.github/workflows/ai-features-eval.yml` (needs the `ANTHROPIC_API_KEY` secret).
+- Migration: `20261213120000_sds_finder_revisions.sql`.
+
+## Shelf scan
+
+`/dashboard/sds/shelf`: up to 4 photos of a cabinet, shelf or cart. `src/features/shelf/extract.ts` asks
+Claude (vision, structured output) for every container: the name only if readable (never guessed from
+shape or color), chemical or not, and whether it is a filled container with no label. `match.ts`
+compares each product with the library (same conservative matching as supply orders) and returns what
+to do: no SDS (find it or scan it), unlabeled container (print a label, 1910.1200(f)(6)), name not
+readable, SDS in review, SDS on file. The photos are uploaded to `sds-files/<clinic>/shelf/` and deleted
+right after the check; nothing is added to the library without the manager. Tested in `tests/shelf.test.ts`;
+live check with a generated photo in `.github/workflows/ai-features-eval.yml`.
+
+## Ask HazLedger
+
+`/dashboard/ask` (every member): a question about the practice's products, answered by Claude from the
+clinic's **confirmed** SDSs only (`src/features/assistant`). The library is sent as numbered `<sds key="S1">`
+blocks (ids stay on the server, `<`/`>` stripped from document text) in a cached system block; the
+structured answer names the SDSs and sections it used, which become links. An answer that claims to
+come from the SDSs but cites none is downgraded to "Your SDSs don't say". Emergencies get Section 4
+steps and 911 / Poison Help first; no medical advice or dosing. Tested in `tests/assistant.test.ts`; live
+check on an invented library in `.github/workflows/ai-features-eval.yml`.
+
+## Multi-location overview
+
+`/dashboard/locations` (linked from the dashboard and the Team page when the user has 2+ locations):
+every location's inspection check computed live with the same rules (`loadReadinessInput` +
+`evaluateReadiness`, member session and RLS), worst first, with points to fix, questions to answer,
+SDSs to review, ordered products without an SDS, newer SDS versions and the next step. "Open this
+location" switches the active clinic and lands on its inspection check. Up to 30 locations
+(`MAX_LOCATIONS`). Pure part tested in `tests/locations.test.ts`.
+
 ## Team QR access
 
 `/dashboard/team-access` shows the clinic's QR code and prints a US Letter poster
@@ -89,6 +137,12 @@ a login-free, read-only view of **confirmed** SDSs (first aid, spills, PPE first
 served only through `get_public_safety_library()`. Owners can regenerate the code,
 which disables old posters. Set `NEXT_PUBLIC_SITE_URL` to the production domain before
 printing; "Open the full SDS" links appear once `SUPABASE_SERVICE_ROLE_KEY` is set.
+
+**Offline.** `public/staff-sw.js` (scope `/c/`) keeps the last copy of the staff page on
+the phone: network first with a 6 s timeout, cached copy when there is no signal (a
+basement storeroom, a power cut). The page shows when that copy was saved. Each poster
+also gets a web manifest (`/c/<token>/app.webmanifest`) so staff can add it to their home
+screen. Only `/c/<token>` pages and `/_next/static/` assets are cached; nothing else.
 
 ## Growth surfaces
 
@@ -220,6 +274,34 @@ Off until these are set in Vercel: `SMTP_USER`, `SMTP_PASSWORD` (an Infomaniak m
 `SMTP_HOST`/`SMTP_PORT` default to `mail.infomaniak.com:587`, STARTTLS) and `CRON_SECRET`, plus
 `SUPABASE_SERVICE_ROLE_KEY`. Optional: `DIGEST_FROM` (defaults to "HazLedger <SMTP_USER>") and
 `DIGEST_SIGNING_SECRET` (defaults to a key derived from the service role key). Apply migration `20261209100000_readiness_and_digest.sql` first.
+
+## AI spend and alerts
+
+Every Claude call stores its tokens and estimated cost in `ai_usage`
+(`src/lib/ai-usage.ts`, prices in `src/lib/ai-cost.ts`). The hourly cron
+`/api/cron/owner-alerts` emails `ERROR_ALERT_TO` when this month's estimated spend
+reaches 50 %, 80 % and 100 % of `AI_MONTHLY_BUDGET_USD` (default 50), and when
+one day uses a quarter of the budget (a job stuck retrying, or abuse). When the
+Anthropic account is out of credits, every AI feature says "temporarily
+unavailable" and the same address gets an email at once (`src/lib/ai-alert.ts`).
+These are estimates: turn on auto-reload in the Anthropic Console so the AI
+never stops. The scanner and AI feature evaluations call Claude for real, so
+they run on demand only (Actions tab).
+
+The same hourly job emails the owner about each new trial and paying customer
+(the first paying one with a reminder to turn on auto-reload) and, once a day
+after 12:00 UTC, a report of sign-ups, customers and AI spend
+(`src/lib/owner-alerts.ts`, `owner_activity()`). AI usage rows carry the clinic
+they were made for, so spend can be read per clinic.
+
+## Shared compliance file
+
+`/dashboard/readiness/share`: owners and admins create a read-only link
+(`/share/<token>`, 7, 14 or 30 days) for an inspector, an insurer or a head
+office. It shows the inspection check with citations, the SDS index with PDFs
+(5-minute signed links) and a training summary; staff names read "Employee N".
+Links can be revoked, count their views, and open only while the plan is live
+(`open_compliance_share()`, service role). Needs `SUPABASE_SERVICE_ROLE_KEY`.
 
 ## Billing (Stripe)
 

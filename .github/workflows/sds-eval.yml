@@ -5,13 +5,9 @@ name: SDS scanner evaluation
 # Without the ANTHROPIC_API_KEY repository secret it only checks that the
 # documents can still be downloaded and read.
 on:
+  # Real Claude calls cost money (a scanner run is ~21 full SDS scans):
+  # run on demand only, from the Actions tab, before merging an AI change.
   workflow_dispatch:
-  pull_request:
-    paths:
-      - "src/features/sds/extract.ts"
-      - "src/features/sds/schema.ts"
-      - "scripts/sds-eval/**"
-      - ".github/workflows/sds-eval.yml"
 
 jobs:
   evaluate:

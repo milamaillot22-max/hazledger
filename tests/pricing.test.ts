@@ -18,10 +18,12 @@ test("the plan lists shipped features and no done-for-you service promises", () 
   const pro = getPlan();
   assert.equal(pro.features.some((f) => f.comingSoon), false);
   const labels = [...pro.limits, ...pro.features.map((f) => f.label)].join(" | ").toLowerCase();
-  for (const promise of ["import your", "same business day", "priority support", "revision alerts", "label printing"]) {
+  for (const promise of ["import your", "same business day", "priority support", "label printing"]) {
     assert.equal(labels.includes(promise), false, `must not promise: ${promise}`);
   }
   assert.ok(pro.limits.includes("Unlimited SDSs"));
+  // Shipped with the SDS finder (src/features/sds/finder/revisions.ts), so the plan may say it.
+  assert.ok(labels.includes("supplier revision alerts"));
 });
 
 test("Canadian locations pay CA$199 in Canadian dollars; others US$149", () => {

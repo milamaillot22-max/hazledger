@@ -20,9 +20,10 @@ const GENERIC = new Set([
 
 export function normalizeName(raw: string): string {
   return raw
+    // Before NFKD, which turns "™" into the letters "TM" ("Virkon™ S" → "virkontm s").
+    .replace(/[®™©℠]/g, "")
     .normalize("NFKD")
     .replace(/[̀-ͯ]/g, "")
-    .replace(/[®™©]/g, "")
     .replace(PACK, " ")
     .replace(SIZE, " ")
     .toLowerCase()
@@ -143,6 +144,13 @@ export function summarizeOrders(items: OrderItem[], library: LibraryDoc[]): Orde
 export function sdsSearchUrl(item: Pick<OrderItem, "product_name" | "description" | "manufacturer">) {
   const q = [item.manufacturer, itemLabel(item), "safety data sheet"].filter(Boolean).join(" ");
   return `https://www.google.com/search?q=${encodeURIComponent(q)}`;
+}
+
+/** The SDS finder, prefilled with the ordered product (it searches the web and keeps only PDFs it opened). */
+export function sdsFinderHref(scanRoute: string, item: Pick<OrderItem, "product_name" | "description" | "manufacturer">) {
+  const params = new URLSearchParams({ find: itemLabel(item).slice(0, 200) });
+  if (item.manufacturer) params.set("maker", item.manufacturer.slice(0, 200));
+  return `${scanRoute}?${params.toString()}#sds-finder-title`;
 }
 
 /** The clinic's forwarding address: orders+<token>@domain (plus addressing lands in the same mailbox). */

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { AlertTriangle, Archive, ArrowLeft, CheckCircle2, ExternalLink, Phone, ScanLine, XCircle } from "lucide-react";
+import { AlertTriangle, Archive, ArrowLeft, CheckCircle2, ExternalLink, Phone, RefreshCw, ScanLine, XCircle } from "lucide-react";
 
 import { GhsDiamond } from "@/components/marketing/ghs-pictogram";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -10,6 +10,9 @@ import { Button } from "@/components/ui/button";
 import { routes } from "@/config/site";
 import { ArchiveSdsButton, RestoreSdsButton } from "@/features/sds/components/archive-button";
 import { DeleteSdsButton } from "@/features/sds/components/delete-button";
+import { NewerVersionActions } from "@/features/sds/components/newer-version";
+import { readNewerVersion } from "@/features/sds/finder/newer";
+import { formatDay } from "@/lib/i18n/format";
 import { SdsReviewForm } from "@/features/sds/components/review-form";
 import { SdsStatusBadge } from "@/features/sds/components/status-badge";
 import { getSdsDocument, getSourceUrl, type SdsDetail } from "@/features/sds/queries";
@@ -19,7 +22,7 @@ import { getMessages } from "@/lib/i18n/locale";
 import type { Messages, UiLocale } from "@/lib/i18n/messages";
 
 // Confirming a review also prepares the team QR emergency steps in the background (after()).
-export const maxDuration = 120;
+export const maxDuration = 300;
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getMessages();
   return { title: t.review.metaTitle };
@@ -54,6 +57,7 @@ async function Detail({
   const canEdit = clinic.role === "owner" || clinic.role === "admin";
   // An archived SDS stays "current" (it was confirmed) and carries archived_at.
   const status = doc.archived_at ? "archived" : doc.status;
+  const newer = readNewerVersion(doc.newer_version);
 
   return (
     <>
@@ -105,6 +109,24 @@ async function Detail({
         </p>
       ) : null}
       {status === "archived" ? <ArchivedPanel doc={doc} m={m} day={day} /> : null}
+      {status === "current" && newer ? (
+        <div className="mt-6 rounded-2xl border border-sky-200 bg-brand-soft p-5">
+          <p className="flex items-center gap-2 text-sm font-semibold text-sky-900">
+            <RefreshCw className="size-4" />
+            {m.finder.newerTitle}
+          </p>
+          <p className="mt-1 text-sm text-sky-900/80">
+            {m.finder.newerBody(formatDay(newer.revision_date, clinic.country), new URL(newer.url).hostname.replace(/^www\./, ""))}
+          </p>
+          {canEdit ? (
+            <NewerVersionActions id={doc.id} url={newer.url} product={doc.product_name ?? ""} locale={locale} />
+          ) : null}
+        </div>
+      ) : null}
+      {status === "current" && !newer && doc.revision_checked_at ? (
+        <p className="mt-4 text-xs text-slate-500">{m.finder.lastChecked(formatDay(doc.revision_checked_at, clinic.country))}</p>
+      ) : null}
+
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <SourcePreview url={sourceUrl} mime={doc.source_mime} name={doc.source_name} t={t} />

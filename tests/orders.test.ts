@@ -145,3 +145,10 @@ test("readiness: every hazardous chemical bought needs its SDS", () => {
   assert.match(c.detail, /No SDS on file yet for Etch-Rite\./);
   assert.match(c.detail, /1 ordered product has its SDS awaiting your review/);
 });
+
+test("trademark signs never split a word (found live by the SDS finder evaluation)", () => {
+  assert.ok(sameProduct("Virkon S", "Virkon™ S"));
+  assert.ok(sameProduct("Clorox Healthcare Bleach Germicidal Wipes", "Clorox Healthcare™ Bleach Germicidal Wipes"));
+  assert.ok(sameProduct("Cidex OPA", "CIDEX ® OPA Solution"));
+  assert.ok(sameProduct("Opalescence℠ Boost", "Opalescence Boost"));
+});

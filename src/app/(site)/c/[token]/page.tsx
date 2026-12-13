@@ -12,6 +12,7 @@ import { POISON_LINES, POISON_SHORT_NAME, poisonRegion, type PoisonRegion } from
 import { productsForArea, validArea } from "@/features/sds/rooms";
 import { regionName } from "@/features/clinics/constants";
 import { PublicLibrary } from "@/features/team-access/components/public-library";
+import { StaffOffline } from "@/features/team-access/components/staff-offline";
 import { pickStaffLanguage, STAFF_TEXT } from "@/features/team-access/staff-text";
 import { getPublicSafetyLibrary } from "@/features/team-access/queries";
 import { messagesFor } from "@/lib/i18n/messages";
@@ -45,6 +46,9 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/c/[
     title: PAGE_TITLE[lang],
     robots: { index: false, follow: false },
     referrer: "no-referrer",
+    // Staff can add the page to their home screen; it then opens even without internet.
+    manifest: /^[A-Za-z0-9_-]{16,128}$/.test(token) ? `/c/${token}/app.webmanifest` : undefined,
+    appleWebApp: { capable: true, title: "SDS", statusBarStyle: "default" },
   };
 }
 
@@ -143,6 +147,7 @@ async function Library({
         </div>
         <h1 className="mt-1 text-2xl font-semibold text-slate-900">{library.clinic.name}</h1>
         <p className="text-[15px] text-slate-600">{t.heading}</p>
+        <StaffOffline ready={t.offlineReady} banner={t.offlineBanner} locale={lang === "es" ? "es-US" : country === "CA" ? `${lang}-CA` : "en-US"} />
         {areas.length > 0 && (
           <nav aria-label={t.rooms} className="mt-3 flex flex-wrap gap-1.5">
             <Link

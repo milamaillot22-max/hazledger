@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { AlertCircle, CheckCircle2, CircleDashed, MinusCircle, Siren } from "lucide-react";
+import { AlertCircle, CheckCircle2, CircleDashed, MinusCircle, Share2, Siren } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { routes } from "@/config/site";
@@ -39,6 +39,7 @@ export default async function ReadinessPage() {
         <div className="flex flex-wrap items-center gap-2 print:hidden">
           <Suspense fallback={null}>
             <InspectionDayButton />
+            <ShareButton />
           </Suspense>
           <PrintButton track={false} label={t.readiness.print} />
         </div>
@@ -58,6 +59,19 @@ async function Intro() {
     <p className="mt-1 max-w-2xl text-[15px] text-slate-600">
       {j.kind === "whmis" ? m.introCa(t.provinces[j.province] ?? j.province) : m.introUs} {m.introEnd}
     </p>
+  );
+}
+
+/** Owners and admins send a read-only copy of this check to an inspector, insurer or head office. */
+async function ShareButton() {
+  const [{ clinic }, { t }] = await Promise.all([requirePlan(), getMessages()]);
+  if (clinic.role !== "owner" && clinic.role !== "admin") return null;
+  return (
+    <Button asChild variant="outline">
+      <Link href={routes.shareFile}>
+        <Share2 /> {t.share.button}
+      </Link>
+    </Button>
   );
 }
 
