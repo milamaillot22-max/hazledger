@@ -161,7 +161,7 @@ function renderBlock(block: Block, i: number) {
                 <tr key={`${r}-${row.join("|")}`} className="border-t border-slate-100">
                   {row.map((cell, c) => (
                     <td key={c} className={c === 0 ? "px-4 py-3 align-top font-medium text-slate-900" : "px-4 py-3 align-top text-slate-600"}>
-                      {cell}
+                      <Inline text={cell} />
                     </td>
                   ))}
                 </tr>

@@ -301,13 +301,13 @@ const ARTICLES: Post[] = [
   {
     slug: "high-level-disinfection-log-sheet",
     seoTitle: "High-Level Disinfection Log Sheet: Free Printable PDF",
-    metaDescription: "Free printable high-level disinfection log sheet (PDF) for glutaraldehyde and OPA: what to record each cycle, MEC test strips, reuse life and the SDS.",
+    metaDescription: "Free printable disinfection log sheet (PDF) for glutaraldehyde and OPA soaks: MEC test strip result, temperature, soak time, reuse life. One row per cycle.",
     title: "High-level disinfection log sheet: free template and what to record",
     description:
       "A printable high-level disinfection (HLD) log for glutaraldehyde and OPA soaks: the fields to record on every cycle, how often to test the solution, and the safety data your staff need nearby.",
     category: "Templates",
     publishedAt: "2026-11-28",
-    updatedAt: "2026-12-02",
+    updatedAt: "2026-12-13",
     specialties: ["medical", "veterinary", "dental"],
     related: ["osha-hazard-communication-guide-healthcare", "formaldehyde-formalin-clinics-osha", "secondary-container-labeling-clinics"],
     readingMinutes: 6,
@@ -431,7 +431,7 @@ const ARTICLES: Post[] = [
       { type: "h2", text: "Don't forget the hazard communication side" },
       {
         type: "p",
-        text: "High-level disinfectants are hazardous chemicals under OSHA's Hazard Communication Standard (29 CFR 1910.1200); our [complete HazCom guide for healthcare practices](/resources/blog/osha-hazard-communication-guide-healthcare) covers the full set of requirements. Each product on your log needs a current Safety Data Sheet that staff can reach in the work area on every shift, and staff must be trained on its hazards. Glutaraldehyde is a respiratory and skin sensitizer: OSHA has no PEL for it, but NIOSH recommends a 0.2 ppm limit and ACGIH a 0.05 ppm ceiling. OSHA's guidance points to closed containers, good room ventilation or local exhaust, nitrile or butyl gloves, splash goggles, and an eyewash station where the solution is handled.",
+        text: "High-level disinfectants are hazardous chemicals under OSHA's Hazard Communication Standard (29 CFR 1910.1200); our [complete HazCom guide for healthcare practices](/resources/blog/osha-hazard-communication-guide-healthcare) covers the full set of requirements. Each product on your log needs a current Safety Data Sheet that staff can reach in the work area on every shift, and staff must be trained on its hazards. Glutaraldehyde is a respiratory and skin sensitizer: OSHA has no PEL for it, but NIOSH recommends a 0.2 ppm limit and ACGIH a 0.05 ppm ceiling. OSHA's guidance points to closed containers, good room ventilation or local exhaust, nitrile or butyl gloves, splash goggles, and an eyewash station where the solution is handled. The soaking tray itself is a workplace container and needs a label; see [secondary container labeling](/resources/blog/secondary-container-labeling-clinics).",
       },
       {
         type: "callout",
