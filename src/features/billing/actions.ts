@@ -7,7 +7,7 @@ import { z } from "zod";
 import { currencyForCountry } from "@/config/pricing";
 import { routes } from "@/config/site";
 import { TRIAL_DAYS, trialEligible } from "@/features/billing/entitlement";
-import { coverWithGroup, ensurePrice, findOwnedGroup, getBillingState, saveCustomer } from "@/features/billing/server";
+import { coverWithGroup, ensurePortalConfiguration, ensurePrice, findOwnedGroup, getBillingState, saveCustomer } from "@/features/billing/server";
 import { listMyClinics, requireClinic } from "@/lib/auth/dal";
 import { getUiLocale } from "@/lib/i18n/locale";
 import { getServerEnv } from "@/lib/env";
@@ -153,8 +153,14 @@ export async function openBillingPortal() {
   const customerId = state.row?.stripe_customer_id;
   if (!customerId) fail("no_customer");
 
+  // Plan switching between the three plans; fall back to the account's default portal if this fails.
+  const configuration = await ensurePortalConfiguration(stripe, currencyForCountry(clinic.country)).catch((e) => {
+    console.error("[billing] portal configuration failed", e instanceof Error ? e.message : e);
+    return undefined;
+  });
   const portal = await stripe.billingPortal.sessions.create({
     customer: customerId,
+    ...(configuration ? { configuration } : {}),
     locale: (await getUiLocale()) === "fr" ? "fr-CA" : "auto",
     return_url: `${await origin()}${routes.billing}`,
   });
