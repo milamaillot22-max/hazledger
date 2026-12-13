@@ -2,7 +2,7 @@ import "server-only";
 
 import type Stripe from "stripe";
 
-import { GROUP_LOCATIONS, getPlan, priceFor, type Currency, type PlanKey } from "@/config/pricing";
+import { GROUP_LOCATIONS, getPlan, PLANS, priceFor, type Currency, type PlanKey } from "@/config/pricing";
 import {
   asPlan,
   lookupKeyFor,
@@ -92,6 +92,47 @@ export async function ensurePrice(stripe: Stripe, plan: PlanKey, cycle: BillingC
     metadata: { plan_id: plan, billing: cycle, currency },
   });
   return price.id;
+}
+
+/** Bump when the plans or prices change, so a new portal configuration is created. */
+const PORTAL_VERSION = "three-plans-v1";
+
+/**
+ * Customer-portal configuration that lets a customer switch between the three
+ * plans (monthly or annual) in their own currency. Created once per currency
+ * and Stripe account, then reused (found by metadata). Prorated changes.
+ */
+export async function ensurePortalConfiguration(stripe: Stripe, currency: Currency): Promise<string> {
+  const key = `${PORTAL_VERSION}-${currency}`;
+  const configs = await stripe.billingPortal.configurations.list({ active: true, limit: 100 });
+  const existing = configs.data.find((c) => c.metadata?.hazledger === key);
+  if (existing) return existing.id;
+
+  const products: { product: string; prices: string[] }[] = [];
+  for (const plan of PLANS) {
+    const prices = [await ensurePrice(stripe, plan.id, "monthly", currency), await ensurePrice(stripe, plan.id, "annual", currency)];
+    const price = await stripe.prices.retrieve(prices[0]);
+    const product = typeof price.product === "string" ? price.product : price.product.id;
+    products.push({ product, prices });
+  }
+
+  const config = await stripe.billingPortal.configurations.create({
+    name: `HazLedger plans (${currency})`,
+    metadata: { hazledger: key },
+    features: {
+      customer_update: { enabled: true, allowed_updates: ["address", "name", "email", "tax_id"] },
+      invoice_history: { enabled: true },
+      payment_method_update: { enabled: true },
+      subscription_cancel: { enabled: true, mode: "at_period_end" },
+      subscription_update: {
+        enabled: true,
+        default_allowed_updates: ["price"],
+        proration_behavior: "create_prorations",
+        products,
+      },
+    },
+  });
+  return config.id;
 }
 
 function planFromPrice(price: Stripe.Price | null | undefined): { plan: PlanId | null; cycle: BillingCycle | null } {
