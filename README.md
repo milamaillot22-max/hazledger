@@ -96,8 +96,19 @@ Set `ANTHROPIC_API_KEY` in `.env.local` (and in your host) to enable it.
   revision date, `sds_documents.newer_version` is set: banner on the SDS page ("Scan the new version" /
   "Keep this version") and a notice in the library. Nothing is replaced automatically.
 - Tested in `tests/sds-finder.test.ts` (address and URL rules, reply parsing). The live check on real
-  products is `.github/workflows/sds-finder-eval.yml` (needs the `ANTHROPIC_API_KEY` secret).
+  products is `.github/workflows/ai-features-eval.yml` (needs the `ANTHROPIC_API_KEY` secret).
 - Migration: `20261213120000_sds_finder_revisions.sql`.
+
+## Shelf scan
+
+`/dashboard/sds/shelf`: up to 4 photos of a cabinet, shelf or cart. `src/features/shelf/extract.ts` asks
+Claude (vision, structured output) for every container: the name only if readable (never guessed from
+shape or color), chemical or not, and whether it is a filled container with no label. `match.ts`
+compares each product with the library (same conservative matching as supply orders) and returns what
+to do: no SDS (find it or scan it), unlabeled container (print a label, 1910.1200(f)(6)), name not
+readable, SDS in review, SDS on file. The photos are uploaded to `sds-files/<clinic>/shelf/` and deleted
+right after the check; nothing is added to the library without the manager. Tested in `tests/shelf.test.ts`;
+live check with a generated photo in `.github/workflows/ai-features-eval.yml`.
 
 ## Team QR access
 

@@ -1,0 +1,55 @@
+name: AI features evaluation
+
+# Runs the production AI features on real or generated inputs: the SDS finder
+# (web search for 7 clinic products, download, scan, same product?) and the
+# shelf scan (generated photo: names read, nothing invented, unlabeled bottle
+# flagged). Without the ANTHROPIC_API_KEY secret each step reports that there
+# is nothing to evaluate.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "src/features/sds/finder/**"
+      - "src/features/shelf/**"
+      - "src/features/assistant/**"
+      - "scripts/sds-finder-eval/**"
+      - "scripts/shelf-eval/**"
+      - "scripts/assistant-eval/**"
+      - ".github/workflows/ai-features-eval.yml"
+
+jobs:
+  finder:
+    name: SDS finder finds the right SDS
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: node --no-warnings --import ./scripts/sds-eval/hooks.mjs scripts/sds-finder-eval/run.ts
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sds-finder-report
+          path: sds-finder-report.md
+          if-no-files-found: ignore
+
+  shelf:
+    name: Shelf scan reads labels without inventing
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: node --no-warnings --import ./scripts/sds-eval/hooks.mjs scripts/shelf-eval/run.ts
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

@@ -15,6 +15,7 @@ export const routes = {
   sdsLabels: "/dashboard/sds/labels",
   sdsArchive: "/dashboard/sds/archive",
   sdsRooms: "/dashboard/sds/rooms",
+  sdsShelf: "/dashboard/sds/shelf",
   training: "/dashboard/training",
   trainingModules: "/dashboard/training/modules",
   trainingWhmis: "/dashboard/training/whmis",

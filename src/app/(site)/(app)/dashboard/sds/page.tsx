@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Archive, CheckCircle2, ChevronRight, ClipboardList, FileSearch, FileText, ScanLine, Search, Tags, MapPinned, RefreshCw, X } from "lucide-react";
+import { Archive, Camera, CheckCircle2, ChevronRight, ClipboardList, FileSearch, FileText, ScanLine, Search, Tags, MapPinned, RefreshCw, X } from "lucide-react";
 
 import { GhsDiamond } from "@/components/marketing/ghs-pictogram";
 import { Button } from "@/components/ui/button";
@@ -69,6 +69,12 @@ async function Library({ searchParams }: { searchParams: PageProps<"/dashboard/s
           <p className="mt-1 text-[15px] text-slate-600">{t.intro}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <Button asChild size="xl" variant="outline" className={OUTLINE}>
+            <Link href={routes.sdsShelf}>
+              <Camera data-icon="inline-start" />
+              {m.shelf.libraryButton}
+            </Link>
+          </Button>
           <Button asChild size="xl" variant="outline" className={OUTLINE}>
             <Link href={routes.sdsRooms}>
               <MapPinned data-icon="inline-start" />
