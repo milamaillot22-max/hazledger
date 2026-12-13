@@ -279,7 +279,7 @@ Off until these are set in Vercel: `SMTP_USER`, `SMTP_PASSWORD` (an Infomaniak m
 
 Every Claude call stores its tokens and estimated cost in `ai_usage`
 (`src/lib/ai-usage.ts`, prices in `src/lib/ai-cost.ts`). The hourly cron
-`/api/cron/ai-budget` emails `ERROR_ALERT_TO` when this month's estimated spend
+`/api/cron/owner-alerts` emails `ERROR_ALERT_TO` when this month's estimated spend
 reaches 50 %, 80 % and 100 % of `AI_MONTHLY_BUDGET_USD` (default 50), and when
 one day uses a quarter of the budget (a job stuck retrying, or abuse). When the
 Anthropic account is out of credits, every AI feature says "temporarily
@@ -287,6 +287,12 @@ unavailable" and the same address gets an email at once (`src/lib/ai-alert.ts`).
 These are estimates: turn on auto-reload in the Anthropic Console so the AI
 never stops. The scanner and AI feature evaluations call Claude for real, so
 they run on demand only (Actions tab).
+
+The same hourly job emails the owner about each new trial and paying customer
+(the first paying one with a reminder to turn on auto-reload) and, once a day
+after 12:00 UTC, a report of sign-ups, customers and AI spend
+(`src/lib/owner-alerts.ts`, `owner_activity()`). AI usage rows carry the clinic
+they were made for, so spend can be read per clinic.
 
 ## Shared compliance file
 

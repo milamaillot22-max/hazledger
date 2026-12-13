@@ -5,6 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { itemRows, orderFields } from "@/features/orders/build";
 import { extractOrder, type OrderSource } from "@/features/orders/extract";
 import { ScannerError } from "@/features/sds/extract";
+import { withAiClinic } from "@/lib/ai-clinic";
 import type { Database, Json } from "@/lib/supabase/database.types";
 
 type Db = SupabaseClient<Database>;
@@ -40,7 +41,7 @@ export async function readOrder(
   const lang = country === "CA" ? (language ?? (clinic?.state === "QC" ? "fr" : "en")) : "en";
   const T = TEXT[lang];
   try {
-    const { extraction, model } = await extractOrder(source, { country, language: lang });
+    const { extraction, model } = await withAiClinic(order.clinic_id, () => extractOrder(source, { country, language: lang }));
     const rows = itemRows(extraction);
     if (!extraction.is_order_document || rows.length === 0) {
       throw new ScannerError(

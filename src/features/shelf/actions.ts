@@ -7,6 +7,7 @@ import { getBillingState } from "@/features/billing/server";
 import type { LibraryDoc } from "@/features/orders/match";
 import { ScannerError } from "@/features/sds/extract";
 import { ACCEPTED_MIME_TYPES, MAX_UPLOAD_BYTES } from "@/features/sds/schema";
+import { withAiClinic } from "@/lib/ai-clinic";
 import { requireClinic } from "@/lib/auth/dal";
 import { getMessages } from "@/lib/i18n/locale";
 import { createClient } from "@/lib/supabase/server";
@@ -58,7 +59,7 @@ export async function analyzeShelf(input: z.input<typeof inputSchema>): Promise<
     );
     const country = clinic.country === "CA" ? "CA" : "US";
     const [{ extraction }, library] = await Promise.all([
-      extractShelf(photos, country),
+      withAiClinic(clinic.id, () => extractShelf(photos, country)),
       supabase.from("sds_documents").select("id, product_name, status, archived_at").eq("clinic_id", clinic.id).neq("status", "failed").limit(5000),
     ]);
     if (library.error) throw new Error(library.error.message);

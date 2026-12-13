@@ -1,6 +1,7 @@
 import "server-only";
 
 import { sameProduct } from "@/features/orders/match";
+import { withAiClinic } from "@/lib/ai-clinic";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Json } from "@/lib/supabase/database.types";
 
@@ -18,14 +19,16 @@ export async function checkRevision(sdsId: string): Promise<"newer" | "same" | "
   if (!admin) return "skipped";
   const { data: doc } = await admin
     .from("sds_documents")
-    .select("id, product_name, manufacturer, revision_date, status, archived_at, clinics ( country )")
+    .select("id, clinic_id, product_name, manufacturer, revision_date, status, archived_at, clinics ( country )")
     .eq("id", sdsId)
     .maybeSingle();
   if (!doc || doc.status !== "current" || doc.archived_at || !doc.product_name || !doc.revision_date) return "skipped";
 
   const country = doc.clinics?.country === "CA" ? "CA" : "US";
   try {
-    const found = await findSdsOnline({ product: doc.product_name, manufacturer: doc.manufacturer, country, language: "en" });
+    const found = await withAiClinic(doc.clinic_id, () =>
+      findSdsOnline({ product: doc.product_name!, manufacturer: doc.manufacturer, country, language: "en" })
+    );
     const now = new Date().toISOString();
     const match = found.find((f) => f.product_name && sameProduct(doc.product_name!, f.product_name) && f.revision_date);
     const newer = match && isNewerRevision(doc.revision_date, match.revision_date) ? match : null;

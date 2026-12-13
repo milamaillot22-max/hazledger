@@ -20,6 +20,7 @@ import {
   signatureMatches,
   UI_TEXT,
 } from "@/features/training/module";
+import { withAiClinic } from "@/lib/ai-clinic";
 import { requireClinic } from "@/lib/auth/dal";
 import { getMessages } from "@/lib/i18n/locale";
 import { env } from "@/lib/env";
@@ -53,9 +54,10 @@ export async function generateTrainingModule(input: { sdsId: string }): Promise<
     return { ok: false, error: m.confirmSds };
   }
 
+  const productName = sds.product_name; // narrowed above; closures lose the narrowing
   try {
-    const { content, model } = await generateModuleContent({
-      product_name: sds.product_name,
+    const { content, model } = await withAiClinic(clinic.id, () => generateModuleContent({
+      product_name: productName,
       manufacturer: sds.manufacturer,
       signal_word: sds.signal_word,
       pictograms: sds.pictograms,
@@ -64,7 +66,7 @@ export async function generateTrainingModule(input: { sdsId: string }): Promise<
       sections: sds.sections,
       ingredients: sds.ingredients,
       recommended_use: sds.recommended_use,
-    }, jurisdictionOf(clinic.country, clinic.state));
+    }, jurisdictionOf(clinic.country, clinic.state)));
     const { data, error } = await supabase
       .from("training_modules")
       .upsert(
