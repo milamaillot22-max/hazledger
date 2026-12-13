@@ -366,6 +366,7 @@ export const en = {
     trainingLine: (upToDate: number, active: number) =>
       `${upToDate} of ${active} current employee${active === 1 ? "" : "s"} up to date with hazard communication training.`,
     noNames: "Names are kept private in this shared copy.",
+    unconfirmed: "Not yet confirmed by the clinic.",
     employee: "Employee",
     invalidTitle: "This link is no longer valid",
     invalid: "It has expired or was revoked. Ask the clinic for a new link.",

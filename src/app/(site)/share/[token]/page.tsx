@@ -6,9 +6,10 @@ import { AlertCircle, CheckCircle2, CircleDashed, FileText, Link2Off, ShieldChec
 
 import { LogoMark } from "@/components/brand/logo";
 import { siteConfig } from "@/config/site";
+import { DETAILS } from "@/features/readiness/details";
 import type { CheckStatus } from "@/features/readiness/evaluate";
 import { loadSharedFile } from "@/features/shares/queries";
-import { messagesFor } from "@/lib/i18n/messages";
+import { messagesFor, type Messages } from "@/lib/i18n/messages";
 
 export const metadata: Metadata = {
   title: "Compliance file",
@@ -41,6 +42,11 @@ const STATUS: Record<CheckStatus, { icon: typeof CheckCircle2; className: string
   unanswered: { icon: CircleDashed, className: "text-sky-600" },
   not_applicable: { icon: CircleDashed, className: "text-slate-400" },
 };
+
+/** Readiness details speak to the manager ("Answer this question…"); a visitor reads who still has to confirm it. */
+function visitorDetail(detail: string, t: Messages) {
+  return detail.replace(DETAILS.en.unanswered, t.share.unconfirmed).replace(DETAILS.fr.unanswered, t.share.unconfirmed);
+}
 
 async function SharedFile({ params }: { params: PageProps<"/share/[token]">["params"] }) {
   const [{ token }, h] = await Promise.all([params, headers()]);
@@ -100,7 +106,7 @@ async function SharedFile({ params }: { params: PageProps<"/share/[token]">["par
                     <h3 className="text-[15px] font-medium text-slate-900">{c.rule.title}</h3>
                     <span className={`text-xs font-semibold ${s.className}`}>{t.readiness.status[c.status]}</span>
                   </div>
-                  <p className="mt-0.5 text-sm text-slate-600">{c.detail}</p>
+                  <p className="mt-0.5 text-sm text-slate-600">{visitorDetail(c.detail, t)}</p>
                   <p className="mt-1 text-xs">
                     {c.rule.citations.map((ci, i) => (
                       <span key={ci.ref}>
