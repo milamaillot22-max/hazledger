@@ -1,5 +1,10 @@
 import {
   BadgeCheck,
+  BellRing,
+  Building2,
+  Camera,
+  Globe,
+  MessageCircleQuestion,
   ClipboardList,
   FileSearch,
   FileText,
@@ -35,6 +40,26 @@ const FEATURES: { icon: LucideIcon; title: string; body: string; soon?: boolean 
     body: "Turns any SDS or product label — photographed or PDF — into a searchable record with all 16 sections.",
   },
   {
+    icon: Globe,
+    title: "Find any SDS by name",
+    body: "Type a product name. HazLedger finds the manufacturer's official SDS, downloads it and scans it for your review. No more searching supplier sites.",
+  },
+  {
+    icon: BellRing,
+    title: "Supplier revision alerts",
+    body: "Every SDS is re-checked against the manufacturer every 90 days. When a newer revision exists, you get it in one click.",
+  },
+  {
+    icon: Camera,
+    title: "Shelf scan",
+    body: "Photograph a shelf or cabinet. HazLedger reads every product and shows which ones have no SDS on file yet.",
+  },
+  {
+    icon: MessageCircleQuestion,
+    title: "Ask HazLedger",
+    body: "“Can we mix these two?” “What gloves for this one?” Answers come only from your confirmed SDSs, with the section cited.",
+  },
+  {
     icon: BadgeCheck,
     title: "Human review, built in",
     body: "Nothing goes live until you confirm it. Invalid CAS numbers, old revisions and low-confidence fields are flagged.",
@@ -42,7 +67,7 @@ const FEATURES: { icon: LucideIcon; title: string; body: string; soon?: boolean 
   {
     icon: QrCode,
     title: "Team QR poster",
-    body: "One printed code gives every employee login-free access to your SDSs — and it updates itself.",
+    body: "One printed code gives every employee login-free access to your SDSs. It updates itself and still opens with no signal.",
   },
   {
     icon: Siren,
@@ -78,6 +103,11 @@ const FEATURES: { icon: LucideIcon; title: string; body: string; soon?: boolean 
     icon: HeartPulse,
     title: "Bloodborne pathogens (1910.1030)",
     body: "Exposure control plan, hepatitis B vaccination status, BBP training, the annual safer-device review and the sharps injury log, checked point by point.",
+  },
+  {
+    icon: Building2,
+    title: "Multi-location overview",
+    body: "Several practices? See every location's inspection check, missing SDSs and pending revisions on one screen.",
   },
 ];
 
