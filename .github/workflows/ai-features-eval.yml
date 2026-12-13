@@ -1,9 +1,10 @@
 name: AI features evaluation
 
 # Runs the production AI features on real or generated inputs: the SDS finder
-# (web search for 7 clinic products, download, scan, same product?) and the
+# (web search for 7 clinic products, download, scan, same product?), the
 # shelf scan (generated photo: names read, nothing invented, unlabeled bottle
-# flagged). Without the ANTHROPIC_API_KEY secret each step reports that there
+# flagged) and Ask HazLedger (cites the right SDSs, says when they are silent).
+# Without the ANTHROPIC_API_KEY secret each step reports that there
 # is nothing to evaluate.
 on:
   workflow_dispatch:
@@ -51,5 +52,20 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: node --no-warnings --import ./scripts/sds-eval/hooks.mjs scripts/shelf-eval/run.ts
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+
+  assistant:
+    name: Ask HazLedger answers only from the SDSs
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: node --no-warnings --import ./scripts/sds-eval/hooks.mjs scripts/assistant-eval/run.ts
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

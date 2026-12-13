@@ -110,6 +110,16 @@ readable, SDS in review, SDS on file. The photos are uploaded to `sds-files/<cli
 right after the check; nothing is added to the library without the manager. Tested in `tests/shelf.test.ts`;
 live check with a generated photo in `.github/workflows/ai-features-eval.yml`.
 
+## Ask HazLedger
+
+`/dashboard/ask` (every member): a question about the practice's products, answered by Claude from the
+clinic's **confirmed** SDSs only (`src/features/assistant`). The library is sent as numbered `<sds key="S1">`
+blocks (ids stay on the server, `<`/`>` stripped from document text) in a cached system block; the
+structured answer names the SDSs and sections it used, which become links. An answer that claims to
+come from the SDSs but cites none is downgraded to "Your SDSs don't say". Emergencies get Section 4
+steps and 911 / Poison Help first; no medical advice or dosing. Tested in `tests/assistant.test.ts`; live
+check on an invented library in `.github/workflows/ai-features-eval.yml`.
+
 ## Team QR access
 
 `/dashboard/team-access` shows the clinic's QR code and prints a US Letter poster

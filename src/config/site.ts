@@ -21,6 +21,7 @@ export const routes = {
   trainingWhmis: "/dashboard/training/whmis",
   hazcomProgram: "/dashboard/sds/program",
   readiness: "/dashboard/readiness",
+  ask: "/dashboard/ask",
   orders: "/dashboard/orders",
   bloodborne: "/dashboard/bloodborne",
   bloodbornePlan: "/dashboard/bloodborne/plan",

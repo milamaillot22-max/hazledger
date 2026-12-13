@@ -6,11 +6,12 @@ import { usePathname } from "next/navigation";
 import { routes } from "@/config/site";
 import { cn } from "@/lib/utils";
 
-type NavKey = "overview" | "sds" | "orders" | "training" | "bloodborne" | "readiness" | "teamQr" | "team" | "billing";
+type NavKey = "overview" | "sds" | "ask" | "orders" | "training" | "bloodborne" | "readiness" | "teamQr" | "team" | "billing";
 
 const ITEMS: { href: string; key: NavKey; exact: boolean; usOnly?: boolean }[] = [
   { href: routes.dashboard, key: "overview", exact: true },
   { href: routes.sdsLibrary, key: "sds", exact: false },
+  { href: routes.ask, key: "ask", exact: false },
   { href: routes.orders, key: "orders", exact: false },
   { href: routes.training, key: "training", exact: false },
   { href: routes.bloodborne, key: "bloodborne", exact: false, usOnly: true },
