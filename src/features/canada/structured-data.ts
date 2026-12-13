@@ -51,7 +51,6 @@ export function canadaStructuredData(locale: CanadaLocale, province?: WhmisProvi
     ];
   }
 
-  const plan = PLANS[0];
   return [
     {
       "@context": "https://schema.org",
@@ -65,13 +64,14 @@ export function canadaStructuredData(locale: CanadaLocale, province?: WhmisProvi
       inLanguage: ["en-CA", "fr-CA"],
       areaServed: { "@type": "Country", name: "Canada" },
       publisher: publisher(),
-      offers: {
+      offers: PLANS.map((plan) => ({
         "@type": "Offer",
+        name: plan.name,
         price: plan.monthlyCad,
         priceCurrency: "CAD",
         eligibleRegion: { "@type": "Country", name: "Canada" },
         url,
-      },
+      })),
     },
     {
       "@context": "https://schema.org",

@@ -7,10 +7,11 @@
  * the protection of personal information. Review by Québec counsel advised.
  */
 import type { LegalSection } from "@/components/marketing/legal-page";
-import { getPlan } from "@/config/pricing";
+import { PLANS } from "@/config/pricing";
+import { PLAN_LIMITS } from "@/features/billing/entitlement";
 import { siteConfig } from "@/config/site";
 
-const pro = getPlan("pro");
+const FR_NAMES = { essential: "Essentiel", pro: "Clinique", group: "Groupe" } as const;
 const email = siteConfig.contactEmail;
 const name = siteConfig.name;
 
@@ -64,10 +65,10 @@ export const TERMS_FR = {
       ],
     },
     {
-      title: "Forfait, facturation et renouvellement",
+      title: "Forfaits, facturation et renouvellement",
       body: [
         [
-          `Abonnement ${name} : pour un établissement situé au Canada, ${pro.monthlyCad} $ par mois ou ${amount(pro.monthlyCad * 10)} $ par année; ailleurs, ${pro.monthly} $ US par mois ou ${amount(pro.monthly * 10)} $ US par année. Le prix s'entend par établissement. Comprend un nombre illimité de FDS et de numérisations, selon une politique d'utilisation raisonnable visant les documents de votre propre établissement.`,
+          `Forfaits ${name} : ${PLANS.map((p) => `${FR_NAMES[p.id]}, pour un établissement situé au Canada ${p.monthlyCad} $ par mois ou ${amount(p.monthlyCad * 10)} $ par année, ailleurs ${p.monthly} $ US par mois ou ${amount(p.monthly * 10)} $ US par année, ${p.locations > 1 ? `pour un maximum de ${p.locations} établissements` : "par établissement"}`).join("; ")}. Le forfait Essentiel comprend jusqu'à ${PLAN_LIMITS.essential.maxSds} FDS et ${PLAN_LIMITS.essential.scansPerMonth} numérisations par mois. Les forfaits Clinique et Groupe comprennent un nombre illimité de FDS et de numérisations, selon une politique d'utilisation raisonnable visant les documents de vos propres établissements. Les fonctions de chaque forfait sont indiquées sur la page des tarifs. Vous pouvez changer de forfait en tout temps à partir de la section Facturation; Stripe calcule la différence au prorata.`,
         ],
         "Les prix sont exprimés en dollars canadiens pour un établissement situé au Canada et en dollars américains ailleurs. Ils excluent les taxes applicables, qui sont ajoutées à votre facture lorsque nous sommes tenus de les percevoir; toute autre taxe applicable à votre achat est à votre charge. L'abonnement est facturé d'avance et se renouvelle automatiquement à la fin de chaque période mensuelle ou annuelle, jusqu'à sa résiliation. Les paiements sont traités par Stripe; nous ne voyons ni ne conservons jamais le numéro complet de votre carte.",
         "Nous pouvons modifier nos prix moyennant un préavis d'au moins 30 jours transmis par courriel. Les nouveaux prix s'appliquent à compter de votre premier renouvellement suivant la fin du préavis. Si vous les refusez, vous pouvez résilier votre abonnement sans frais avant cette date.",

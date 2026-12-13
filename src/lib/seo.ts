@@ -120,7 +120,7 @@ function softwareApplication({ description, audience }: { description: string; a
         priceCurrency: CURRENCY,
         // The pricing page, not /signup: sign-up is noindex and blocked in robots.txt.
         url: absoluteUrl(routes.pricing),
-        description: `Everything included, per location per month. ${siteConfig.trialDays}-day free trial, cancel anytime.`,
+        description: `${p.tagline} ${p.locations > 1 ? `Up to ${p.locations} locations` : "Per location"}, per month. ${siteConfig.trialDays}-day free trial, cancel anytime.`,
       })),
     },
   };

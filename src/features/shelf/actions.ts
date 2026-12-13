@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 
-import { canAddSds } from "@/features/billing/entitlement";
+import { canAddSds, hasFeature } from "@/features/billing/entitlement";
 import { getBillingState } from "@/features/billing/server";
 import type { LibraryDoc } from "@/features/orders/match";
 import { ScannerError } from "@/features/sds/extract";
@@ -43,6 +43,7 @@ export async function analyzeShelf(input: z.input<typeof inputSchema>): Promise<
 
   // Same gate as a scan (plan live, monthly scans), without the library size cap: nothing is added here.
   const billing = await getBillingState(clinic.id);
+  if (!hasFeature(billing.entitlement, "shelfScan")) return { ok: false, error: t.upgrade.error(t.billing.planNames.pro) };
   const check = canAddSds(billing.entitlement, { sdsCount: 0, scansThisMonth: billing.usage.scansThisMonth }, t.entitlement);
   if (!check.allowed) return { ok: false, error: check.message };
 

@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { routes } from "@/config/site";
-import { canAddSds } from "@/features/billing/entitlement";
+import { canAddSds, hasFeature } from "@/features/billing/entitlement";
 import { getBillingState } from "@/features/billing/server";
 import { scanStoredFile } from "@/features/sds/scan";
 import { requireClinic } from "@/lib/auth/dal";
@@ -46,6 +46,7 @@ export async function searchSdsAction(_prev: FinderState, formData: FormData): P
   if (!parsed.success) return { status: "error", message: m.productRequired };
 
   const billing = await getBillingState(clinic.id);
+  if (!hasFeature(billing.entitlement, "sdsFinder")) return { status: "error", message: t.upgrade.error(t.billing.planNames.pro) };
   const check = canAddSds(billing.entitlement, billing.usage, t.entitlement);
   if (!check.allowed) return { status: "error", message: check.message };
 
@@ -79,6 +80,7 @@ export async function importFoundSdsAction(_prev: ImportState, formData: FormDat
   if (!parsed.success || !safeHttpsUrl(parsed.data.url)) return { status: "error", message: m.badLink };
 
   const billing = await getBillingState(clinic.id);
+  if (!hasFeature(billing.entitlement, "sdsFinder")) return { status: "error", message: t.upgrade.error(t.billing.planNames.pro) };
   const check = canAddSds(billing.entitlement, billing.usage, t.entitlement);
   if (!check.allowed) return { status: "error", message: check.message };
 

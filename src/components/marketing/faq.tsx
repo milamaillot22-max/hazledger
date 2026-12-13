@@ -46,7 +46,7 @@ const FAQ = [
   },
   {
     q: "How does the free trial work?",
-    a: `${siteConfig.trialDays} days with every feature, for up to ${TRIAL_MAX_SDS} SDSs. A card is required but you pay $0 today. If you don't cancel before the trial ends, your plan starts at $${plan.monthly} per location per month, or $${priceFor(plan, "annual").billedAmount.toLocaleString("en-US")} per year (save ${ANNUAL_DISCOUNT_PERCENT}%). Cancel anytime from Billing.`,
+    a: `${siteConfig.trialDays} days with every feature, for up to ${TRIAL_MAX_SDS} SDSs. A card is required but you pay $0 today. If you don't cancel before the trial ends, the plan you chose starts: Clinic, the plan most clinics pick, is $${plan.monthly} per location per month, or $${priceFor(plan, "annual").billedAmount.toLocaleString("en-US")} per year (save ${ANNUAL_DISCOUNT_PERCENT}%). Essential starts at $${getPlan("essential").monthly}. Cancel anytime from Billing.`,
   },
   {
     q: "Can we take our data with us if we leave?",

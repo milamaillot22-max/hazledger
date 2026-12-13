@@ -3,6 +3,8 @@ import { Suspense } from "react";
 
 import { AskBox } from "@/features/assistant/components/ask-box";
 import { requirePlan } from "@/features/billing/server";
+import { UpgradeNotice } from "@/features/billing/components/upgrade-notice";
+import { hasFeature } from "@/features/billing/entitlement";
 import { getMessages } from "@/lib/i18n/locale";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -28,6 +30,7 @@ export default async function AskPage() {
 }
 
 async function Box() {
-  const [, { locale }] = await Promise.all([requirePlan(), getMessages()]);
+  const [{ clinic, billing }, { locale, t }] = await Promise.all([requirePlan(), getMessages()]);
+  if (!hasFeature(billing.entitlement, "assistant")) return <UpgradeNotice feature="assistant" t={t} country={clinic.country} />;
   return <AskBox locale={locale} />;
 }

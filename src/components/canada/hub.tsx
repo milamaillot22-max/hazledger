@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, CheckCircle2, FileText, Languages, QrCode, ShieldCheck, Tag, GraduationCap, Receipt, ClipboardCheck } from "lucide-react";
 
 import { signupHref } from "@/components/canada/shell";
+import { PLANS } from "@/config/pricing";
 import { AhaDemo } from "@/components/marketing/aha-demo";
 import { ClinicGallery } from "@/components/marketing/clinic-gallery";
 import { ProductVideo } from "@/components/marketing/product-video";
@@ -170,23 +171,47 @@ export function CanadaHub({ locale }: { locale: CanadaLocale }) {
       ) : null}
 
       <section id="pricing" className="scroll-mt-20 border-t border-slate-200/70 bg-white py-20 sm:py-28">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 [&>*]:min-w-0">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <SectionHeading eyebrow={t.pricing.eyebrow} title={t.pricing.title} description={t.pricing.note} />
-          <div className="card-soft rounded-3xl p-8 sm:p-10">
-            <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <span className="text-5xl font-bold tracking-tight text-slate-950">{t.pricing.price}</span>
-              <span className="text-[15px] text-slate-500">{t.pricing.per}</span>
-            </p>
-            <p className="mt-3 text-[15px] font-medium text-emerald-700">{t.pricing.annual}</p>
-            <Link
-              href={signupHref(locale)}
-              className="btn-glow mt-8 inline-flex h-13 w-full items-center justify-center gap-2 rounded-md px-6 text-base font-semibold"
-            >
-              {t.pricing.cta}
-              <ArrowRight aria-hidden="true" className="size-4" />
-            </Link>
-            <p className="mt-4 text-center text-sm text-slate-500">{t.pricing.included}</p>
-          </div>
+          <ul className="mt-12 grid gap-5 lg:grid-cols-3 lg:items-stretch">
+            {PLANS.map((plan, i) => (
+              <li
+                key={plan.id}
+                className={
+                  plan.featured
+                    ? "flex flex-col rounded-3xl bg-white p-8 shadow-lg shadow-sky-900/10 ring-2 ring-sky-400"
+                    : "card-soft flex flex-col rounded-3xl p-8"
+                }
+              >
+                <p className="flex flex-wrap items-center gap-2 text-lg font-semibold text-slate-900">
+                  {t.pricing.plans[i]?.name}
+                  {plan.featured ? (
+                    <span className="rounded-full bg-primary px-2.5 py-0.5 text-[11px] font-semibold text-white">{t.pricing.popular}</span>
+                  ) : null}
+                </p>
+                <p className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <span className="text-5xl font-bold tracking-tight text-slate-950">
+                    {locale === "fr" ? `${plan.monthlyCad}\u00a0$` : `$${plan.monthlyCad}`}
+                  </span>
+                  <span className="text-[15px] text-slate-500">{plan.locations > 1 ? t.pricing.perGroup : t.pricing.per}</span>
+                </p>
+                <p className="mt-4 flex-1 text-[15px] leading-relaxed text-slate-600">{t.pricing.plans[i]?.blurb}</p>
+                <Link
+                  href={signupHref(locale)}
+                  className={
+                    plan.featured
+                      ? "btn-glow mt-8 inline-flex h-13 w-full items-center justify-center gap-2 rounded-md px-6 text-base font-semibold"
+                      : "mt-8 inline-flex h-13 w-full items-center justify-center gap-2 rounded-md bg-white px-6 text-base font-semibold text-slate-800 ring-1 ring-slate-300 hover:bg-slate-50"
+                  }
+                >
+                  {t.pricing.cta}
+                  <ArrowRight aria-hidden="true" className="size-4" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-6 text-center text-[15px] font-medium text-emerald-700">{t.pricing.annual}</p>
+          <p className="mt-2 text-center text-sm text-slate-500">{t.pricing.included}</p>
         </div>
       </section>
 

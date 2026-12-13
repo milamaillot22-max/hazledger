@@ -24,7 +24,7 @@ const emailSchema = z.object({
     .regex(/^[a-z0-9-]{1,48}$/)
     .optional()
     .catch(undefined),
-  plan: z.enum(["starter", "pro"]).optional().catch(undefined),
+  plan: z.enum(["starter", "essential", "pro", "group"]).optional().catch(undefined),
   billing: z.enum(["monthly", "annual"]).optional().catch(undefined),
   /** Interface language of the form; stored on new accounts. */
   lang: z.enum(["en", "fr"]).optional().catch(undefined),

@@ -6,7 +6,10 @@ import { ArrowLeft, ArrowRight, CheckCircle2, CircleAlert, Share2 } from "lucide
 import { Button } from "@/components/ui/button";
 import { routes } from "@/config/site";
 import { requirePlan } from "@/features/billing/server";
+import { UpgradeNotice } from "@/features/billing/components/upgrade-notice";
+import { hasFeature } from "@/features/billing/entitlement";
 import { requireUsClinic } from "@/lib/auth/dal";
+import { getMessages } from "@/lib/i18n/locale";
 import { nextActions } from "@/features/readiness/evaluate";
 import {
   documentStatus,
@@ -59,8 +62,15 @@ export default function InspectionDayPage() {
 }
 
 async function InspectionDay() {
-  const { clinic } = await requirePlan();
+  const [{ clinic, billing }, { t }] = await Promise.all([requirePlan(), getMessages()]);
   requireUsClinic(clinic);
+  if (!hasFeature(billing.entitlement, "inspectionDay")) {
+    return (
+      <div className="mt-6">
+        <UpgradeNotice feature="inspectionDay" t={t} country={clinic.country} />
+      </div>
+    );
+  }
   const r = await getReadiness(clinic.id);
   const todo = nextActions(r);
 

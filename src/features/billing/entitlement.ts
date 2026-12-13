@@ -10,7 +10,7 @@
 
 import { en, type Messages } from "../../lib/i18n/messages/en.ts";
 
-export type PlanId = "starter" | "pro";
+export type PlanId = "starter" | "essential" | "pro" | "group";
 export type BillingCycle = "monthly" | "annual";
 
 export const TRIAL_DAYS = 14;
@@ -22,11 +22,46 @@ const DAY_MS = 86_400_000;
 
 type Limits = { maxSds: number | null; scansPerMonth: number | null };
 
-/** Commercial limits per plan. `null` = unlimited (Pro is fair use). */
+/**
+ * Commercial limits per plan. `null` = unlimited (fair use).
+ * Essential caps protect the margin: AI costs about US$0.45 per SDS scan, so
+ * 20 scans a month is at most about US$9 on a US$79 plan.
+ */
 export const PLAN_LIMITS: Record<PlanId, Limits> = {
   starter: { maxSds: 150, scansPerMonth: 25 },
+  essential: { maxSds: 75, scansPerMonth: 20 },
   pro: { maxSds: null, scansPerMonth: null },
+  group: { maxSds: null, scansPerMonth: null },
 };
+
+/** Features held back from the cheaper plans. Everything not listed here is in every plan. */
+export type GatedFeature =
+  | "weeklyDigest"
+  | "inspectionDay"
+  | "sdsFinder"
+  | "revisionWatch"
+  | "shelfScan"
+  | "assistant"
+  | "locationsOverview"
+  | "complianceShare";
+
+const CLINIC_FEATURES: GatedFeature[] = ["weeklyDigest", "inspectionDay", "sdsFinder", "revisionWatch", "shelfScan", "assistant"];
+
+export const PLAN_FEATURES: Record<PlanId, readonly GatedFeature[]> = {
+  starter: [],
+  essential: [],
+  pro: CLINIC_FEATURES,
+  group: [...CLINIC_FEATURES, "locationsOverview", "complianceShare"],
+};
+
+/** The cheapest plan that includes a feature (for the upgrade prompt). */
+export const planFor = (feature: GatedFeature): "pro" | "group" => (PLAN_FEATURES.pro.includes(feature) ? "pro" : "group");
+
+/** True when the clinic's current plan (trial included) includes the feature. */
+export function hasFeature(e: Entitlement, feature: GatedFeature) {
+  if (e.kind !== "trialing" && e.kind !== "subscribed" && e.kind !== "past_due") return false;
+  return PLAN_FEATURES[e.plan].includes(feature);
+}
 /** AI scans are capped too during the trial so failed/retried scans can't run unbounded. */
 export const TRIAL_LIMITS: Limits = { maxSds: TRIAL_MAX_SDS, scansPerMonth: 30 };
 
@@ -39,6 +74,8 @@ export type BillingRow = {
   cancel_at_period_end: boolean;
   ended_at?: string | null;
   trial_used?: boolean;
+  /** Set on a location covered by another location's Group subscription. */
+  covered_by?: string | null;
 };
 
 export type Entitlement =
@@ -50,8 +87,8 @@ export type Entitlement =
 
 const GRACE = new Set(["past_due", "unpaid"]);
 
-function asPlan(v: string | null): PlanId | null {
-  return v === "starter" || v === "pro" ? v : null;
+export function asPlan(v: string | null | undefined): PlanId | null {
+  return v === "starter" || v === "essential" || v === "pro" || v === "group" ? v : null;
 }
 function asCycle(v: string | null): BillingCycle | null {
   return v === "monthly" || v === "annual" ? v : null;
@@ -119,7 +156,7 @@ export function canAddSds(
       message:
         e.kind === "trialing"
           ? m.sdsLimitTrial(maxSds)
-          : m.sdsLimitStarter(maxSds),
+          : m.sdsLimitPlan(maxSds),
     };
   }
   if (scansPerMonth !== null && usage.scansThisMonth >= scansPerMonth) {
@@ -129,13 +166,12 @@ export function canAddSds(
       message:
         e.kind === "trialing"
           ? m.scanLimitTrial(scansPerMonth)
-          : m.scanLimitStarter(scansPerMonth),
+          : m.scanLimitPlan(scansPerMonth),
     };
   }
   return { allowed: true };
 }
 
-/** Stripe price lookup keys (also used to create missing prices in a fresh/test account). */
-/** Stripe price lookup key. US-dollar keys keep their original form so existing prices stay valid. */
+/** Stripe price lookup key (also used to create missing prices in a fresh/test account). US-dollar keys keep their original form so existing prices stay valid. */
 export const lookupKeyFor = (plan: PlanId, cycle: BillingCycle, currency: "USD" | "CAD" = "USD") =>
   `hazledger_${plan}_${cycle}${currency === "CAD" ? "_cad" : ""}`;

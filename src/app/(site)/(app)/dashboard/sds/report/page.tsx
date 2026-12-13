@@ -45,7 +45,7 @@ async function Report() {
   const [{ clinic, billing }, { locale, t }] = await Promise.all([requirePlan(), getMessages()]);
   const m = t.report;
   const e = billing.entitlement;
-  const hasPro = (e.kind === "trialing" || e.kind === "subscribed" || e.kind === "past_due") && e.plan === "pro";
+  const hasPro = (e.kind === "trialing" || e.kind === "subscribed" || e.kind === "past_due") && e.plan !== "starter";
   if (!hasPro) {
     return (
       <div className="rounded-3xl border border-slate-200/80 bg-white p-8 shadow-sm sm:p-10">

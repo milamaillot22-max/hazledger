@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 
 import { LegalPage, type LegalSection } from "@/components/marketing/legal-page";
-import { getPlan } from "@/config/pricing";
+import { PLANS } from "@/config/pricing";
+import { PLAN_LIMITS } from "@/features/billing/entitlement";
 import { routes, siteConfig } from "@/config/site";
 import { CANADA_PAGES_LIVE } from "@/features/canada/seo";
 
@@ -11,7 +12,6 @@ export const metadata: Metadata = {
   alternates: { canonical: routes.terms, ...(CANADA_PAGES_LIVE ? { languages: { en: routes.terms, "fr-CA": routes.termsFr } } : {}) },
 };
 
-const pro = getPlan("pro");
 
 const operator = siteConfig.legalEntity
   ? `${siteConfig.legalEntity.name}, ${siteConfig.legalEntity.address}`
@@ -49,7 +49,7 @@ const SECTIONS: LegalSection[] = [
     title: "Plans, billing and renewal",
     body: [
       [
-        `HazLedger subscription: US$${pro.monthly} per location per month, or US$${(pro.monthly * 10).toLocaleString("en-US")} per year; for locations in Canada, CA$${pro.monthlyCad} per month, or CA$${(pro.monthlyCad * 10).toLocaleString("en-US")} per year. Includes unlimited SDSs and unlimited AI scans under a fair-use policy covering your location's own documents.`,
+        `HazLedger plans: ${PLANS.map((p) => `${p.name}, US$${p.monthly} per month or US$${(p.monthly * 10).toLocaleString("en-US")} per year (in Canada, CA$${p.monthlyCad} per month or CA$${(p.monthlyCad * 10).toLocaleString("en-US")} per year), ${p.locations > 1 ? `for up to ${p.locations} locations` : "per location"}`).join("; ")}. Essential includes up to ${PLAN_LIMITS.essential.maxSds} SDSs and ${PLAN_LIMITS.essential.scansPerMonth} AI scans per month. Clinic and Group include unlimited SDSs and unlimited AI scans under a fair-use policy covering your locations' own documents. The features of each plan are listed on the pricing page. You can change plans at any time from Billing; Stripe prorates the difference.`,
       ],
       "Prices are in US dollars, or in Canadian dollars for locations in Canada, and exclude applicable sales, use, GST/HST, QST, VAT or similar taxes, which are added to your invoice where we are required to collect them; you are responsible for any other taxes that apply to your purchase. Where you pay in a currency other than your own, your bank may apply its own exchange rate. Subscriptions are billed in advance and renew automatically at the end of each monthly or annual period until cancelled. Payments are processed by Stripe; we never see or store your full card number.",
       "We may change prices with at least 30 days' notice by email. Changes apply from your next renewal after the notice period. If you do not accept them, you may cancel without charge before that date.",
