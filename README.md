@@ -138,6 +138,12 @@ served only through `get_public_safety_library()`. Owners can regenerate the cod
 which disables old posters. Set `NEXT_PUBLIC_SITE_URL` to the production domain before
 printing; "Open the full SDS" links appear once `SUPABASE_SERVICE_ROLE_KEY` is set.
 
+**Offline.** `public/staff-sw.js` (scope `/c/`) keeps the last copy of the staff page on
+the phone: network first with a 6 s timeout, cached copy when there is no signal (a
+basement storeroom, a power cut). The page shows when that copy was saved. Each poster
+also gets a web manifest (`/c/<token>/app.webmanifest`) so staff can add it to their home
+screen. Only `/c/<token>` pages and `/_next/static/` assets are cached; nothing else.
+
 ## Growth surfaces
 
 - **Risk & ROI calculator** (`src/features/roi/calculator.ts`, tested): published OSHA
