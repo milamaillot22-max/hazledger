@@ -3,6 +3,7 @@ import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 
 import { noteAiError } from "@/lib/ai-alert";
+import { recordAiUsage } from "@/lib/ai-usage";
 import { getServerEnv } from "@/lib/env";
 
 import { parseFinderReply, type FoundSds } from "./parse";
@@ -95,6 +96,7 @@ export async function findSdsOnline(query: FinderQuery): Promise<FoundSds[]> {
         ],
         messages,
       });
+      await recordAiUsage("finder", response);
       opened.push(...openedUrls(response.content));
       if (response.stop_reason === "refusal") throw new FinderError("The finder declined this request.", "refused");
       text = response.content

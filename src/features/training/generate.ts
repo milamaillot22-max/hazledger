@@ -6,6 +6,7 @@ import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { ScannerError } from "@/features/sds/extract";
 import { trainingSource, type Jurisdiction } from "@/features/readiness/jurisdiction";
 import { ModuleContentSchema, ModuleContentSchemaCa, moduleProblems, type ModuleContent } from "@/features/training/module";
+import { recordAiUsage } from "@/lib/ai-usage";
 import { getServerEnv } from "@/lib/env";
 
 export const MODULE_MODEL = "claude-opus-5-5";
@@ -73,6 +74,7 @@ export async function generateModuleContent(sds: SdsForTraining, jurisdiction: J
     if (error instanceof Anthropic.APIError) throw new ScannerError(`The training writer is temporarily unavailable (${error.status ?? "network"}).`, "api_error");
     throw error;
   }
+  await recordAiUsage("training", response);
   if (response.stop_reason === "refusal") throw new ScannerError("The training writer declined this product.", "refused");
   if (!response.parsed_output) throw new ScannerError("The training could not be written. Please try again.", "incomplete");
 

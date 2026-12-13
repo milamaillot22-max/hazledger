@@ -5,6 +5,7 @@ import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 
 import { prepare, ScannerError } from "@/features/sds/extract";
 import type { AcceptedMimeType } from "@/features/sds/schema";
+import { recordAiUsage } from "@/lib/ai-usage";
 import { getServerEnv } from "@/lib/env";
 
 import { ShelfExtractionSchema, type ShelfExtraction } from "./schema";
@@ -63,6 +64,7 @@ export async function extractShelf(
     if (error instanceof Anthropic.APIError) throw new ScannerError(`The shelf scan is temporarily unavailable (${error.status ?? "network"}).`, "api_error");
     throw error;
   }
+  await recordAiUsage("shelf", response);
   if (response.stop_reason === "refusal") throw new ScannerError("The shelf scan declined these photos.", "refused");
   if (response.stop_reason === "max_tokens" || !response.parsed_output) {
     throw new ScannerError("Too many products to list at once. Use fewer photos.", "incomplete");

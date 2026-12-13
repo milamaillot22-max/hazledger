@@ -272,6 +272,60 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_budget_alerts: {
+        Row: {
+          key: string
+          sent_at: string
+        }
+        Insert: {
+          key: string
+          sent_at?: string
+        }
+        Update: {
+          key?: string
+          sent_at?: string
+        }
+        Relationships: []
+      }
+      ai_usage: {
+        Row: {
+          cache_read_tokens: number
+          cache_write_tokens: number
+          cost_usd: number
+          created_at: string
+          feature: string
+          id: number
+          input_tokens: number
+          model: string
+          output_tokens: number
+          web_searches: number
+        }
+        Insert: {
+          cache_read_tokens?: number
+          cache_write_tokens?: number
+          cost_usd?: number
+          created_at?: string
+          feature: string
+          id?: number
+          input_tokens?: number
+          model: string
+          output_tokens?: number
+          web_searches?: number
+        }
+        Update: {
+          cache_read_tokens?: number
+          cache_write_tokens?: number
+          cost_usd?: number
+          created_at?: string
+          feature?: string
+          id?: number
+          input_tokens?: number
+          model?: string
+          output_tokens?: number
+          web_searches?: number
+        }
+        Relationships: []
+      }
       clinic_billing: {
         Row: {
           billing_cycle: string | null
@@ -1161,6 +1215,10 @@ export type Database = {
       remove_clinic_member: {
         Args: { p_clinic_id: string; p_user_id: string }
         Returns: undefined
+      }
+      ai_spend_summary: {
+        Args: Record<PropertyKey, never>
+        Returns: { feature: string; month_usd: number; day_usd: number; calls_month: number }[]
       }
       open_compliance_share: {
         Args: { p_token: string; p_count?: boolean }

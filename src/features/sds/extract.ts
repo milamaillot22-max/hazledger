@@ -5,6 +5,7 @@ import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import sharp from "sharp";
 
 import { SdsExtractionSchema, type AcceptedMimeType, type SdsExtraction } from "@/features/sds/schema";
+import { recordAiUsage } from "@/lib/ai-usage";
 import { getServerEnv } from "@/lib/env";
 import { noteAiError } from "@/lib/ai-alert";
 
@@ -150,6 +151,7 @@ export async function extractSds(
     }
     throw error;
   }
+  await recordAiUsage("scanner", response);
 
   if (response.stop_reason === "refusal") {
     throw new ScannerError("The scanner declined to process this document.", "refused");

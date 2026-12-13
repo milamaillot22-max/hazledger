@@ -5,6 +5,7 @@ import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 
 import { EmergencyGuideSchema, EmergencyGuideSchemaCa, guideProblems, type EmergencyGuide } from "@/features/emergency/guide";
 import { ScannerError } from "@/features/sds/extract";
+import { recordAiUsage } from "@/lib/ai-usage";
 import { noteAiError } from "@/lib/ai-alert";
 import { getServerEnv } from "@/lib/env";
 
@@ -72,6 +73,7 @@ export async function generateEmergencyGuide(
     if (error instanceof Anthropic.APIError) throw new ScannerError(`The guide writer is unavailable (${error.status ?? "network"}).`, "api_error");
     throw error;
   }
+  await recordAiUsage("emergency", response);
   if (response.stop_reason === "refusal") throw new ScannerError("The guide writer declined this product.", "refused");
   if (!response.parsed_output) throw new ScannerError("The guide could not be written.", "incomplete");
 

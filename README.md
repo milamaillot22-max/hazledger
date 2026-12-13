@@ -275,6 +275,28 @@ Off until these are set in Vercel: `SMTP_USER`, `SMTP_PASSWORD` (an Infomaniak m
 `SUPABASE_SERVICE_ROLE_KEY`. Optional: `DIGEST_FROM` (defaults to "HazLedger <SMTP_USER>") and
 `DIGEST_SIGNING_SECRET` (defaults to a key derived from the service role key). Apply migration `20261209100000_readiness_and_digest.sql` first.
 
+## AI spend and alerts
+
+Every Claude call stores its tokens and estimated cost in `ai_usage`
+(`src/lib/ai-usage.ts`, prices in `src/lib/ai-cost.ts`). The hourly cron
+`/api/cron/ai-budget` emails `ERROR_ALERT_TO` when this month's estimated spend
+reaches 50 %, 80 % and 100 % of `AI_MONTHLY_BUDGET_USD` (default 50), and when
+one day uses a quarter of the budget (a job stuck retrying, or abuse). When the
+Anthropic account is out of credits, every AI feature says "temporarily
+unavailable" and the same address gets an email at once (`src/lib/ai-alert.ts`).
+These are estimates: turn on auto-reload in the Anthropic Console so the AI
+never stops. The scanner and AI feature evaluations call Claude for real, so
+they run on demand only (Actions tab).
+
+## Shared compliance file
+
+`/dashboard/readiness/share`: owners and admins create a read-only link
+(`/share/<token>`, 7, 14 or 30 days) for an inspector, an insurer or a head
+office. It shows the inspection check with citations, the SDS index with PDFs
+(5-minute signed links) and a training summary; staff names read "Employee N".
+Links can be revoked, count their views, and open only while the plan is live
+(`open_compliance_share()`, service role). Needs `SUPABASE_SERVICE_ROLE_KEY`.
+
 ## Billing (Stripe)
 
 - **Products** in the HazLedger Stripe account: `HazLedger Pro` (Starter archived), prices with

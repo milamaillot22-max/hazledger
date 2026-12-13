@@ -6,6 +6,7 @@ import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { OrderExtractionSchema, type OrderExtraction } from "@/features/orders/schema";
 import { prepare, ScannerError } from "@/features/sds/extract";
 import type { AcceptedMimeType } from "@/features/sds/schema";
+import { recordAiUsage } from "@/lib/ai-usage";
 import { getServerEnv } from "@/lib/env";
 import { noteAiError } from "@/lib/ai-alert";
 
@@ -83,6 +84,7 @@ export async function extractOrder(
     if (error instanceof Anthropic.APIError) throw new ScannerError(`The reader is temporarily unavailable (${error.status ?? "network"}).`, "api_error");
     throw error;
   }
+  await recordAiUsage("orders", response);
 
   if (response.stop_reason === "refusal") throw new ScannerError("The reader declined to process this document.", "refused");
   if (response.stop_reason === "max_tokens" || !response.parsed_output) {

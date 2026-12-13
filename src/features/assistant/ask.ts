@@ -3,6 +3,7 @@ import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 
+import { recordAiUsage } from "@/lib/ai-usage";
 import { getServerEnv } from "@/lib/env";
 
 import { AnswerSchema, type Answer } from "./context";
@@ -63,6 +64,7 @@ export async function askLibrary(question: string, library: string, country: "US
     if (error instanceof Anthropic.APIError) throw new AssistantError(`The assistant is temporarily unavailable (${error.status ?? "network"}).`, "api_error");
     throw error;
   }
+  await recordAiUsage("assistant", response);
   if (response.stop_reason === "refusal") throw new AssistantError("The assistant declined this question.", "refused");
   if (response.stop_reason === "max_tokens" || !response.parsed_output) throw new AssistantError("The answer was incomplete.", "incomplete");
   return response.parsed_output;
