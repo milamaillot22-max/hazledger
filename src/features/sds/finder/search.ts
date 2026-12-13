@@ -104,6 +104,7 @@ export async function findSdsOnline(query: FinderQuery): Promise<FoundSds[]> {
       messages.push({ role: "assistant", content: response.content });
     }
   } catch (error) {
+    if (error instanceof Anthropic.APIError) console.error("[finder] Anthropic API error", error.status, error.message);
     if (error instanceof FinderError) throw error;
     if (error instanceof Anthropic.AuthenticationError) throw new FinderError("The finder's API key was rejected.", "not_configured");
     if (error instanceof Anthropic.APIError) throw new FinderError(`The finder is temporarily unavailable (${error.status ?? "network"}).`, "api_error");

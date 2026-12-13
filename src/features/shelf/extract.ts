@@ -55,6 +55,7 @@ export async function extractShelf(
       messages: [{ role: "user", content: [...blocks, { type: "text", text: "List the product containers in the required format." }] }],
     });
   } catch (error) {
+    if (error instanceof Anthropic.APIError) console.error("[shelf] Anthropic API error", error.status, error.message);
     if (error instanceof Anthropic.AuthenticationError) throw new ScannerError("The shelf scan's API key was rejected.", "not_configured");
     if (error instanceof Anthropic.BadRequestError) throw new ScannerError("These photos couldn't be read. Try clearer photos.", "unreadable");
     if (error instanceof Anthropic.RateLimitError) throw new ScannerError("The shelf scan is busy. Please try again in a minute.", "api_error");

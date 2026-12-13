@@ -57,6 +57,7 @@ export async function askLibrary(question: string, library: string, country: "US
       messages: [{ role: "user", content: question }],
     });
   } catch (error) {
+    if (error instanceof Anthropic.APIError) console.error("[assistant] Anthropic API error", error.status, error.message);
     if (error instanceof Anthropic.AuthenticationError) throw new AssistantError("The assistant's API key was rejected.", "not_configured");
     if (error instanceof Anthropic.APIError) throw new AssistantError(`The assistant is temporarily unavailable (${error.status ?? "network"}).`, "api_error");
     throw error;
