@@ -2,8 +2,9 @@ import "server-only";
 
 import type Stripe from "stripe";
 
-import { getPlan, priceFor, type Currency } from "@/config/pricing";
+import { GROUP_LOCATIONS, getPlan, priceFor, type Currency, type PlanKey } from "@/config/pricing";
 import {
+  asPlan,
   lookupKeyFor,
   resolveEntitlement,
   type BillingCycle,
@@ -20,7 +21,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export type BillingState = {
   entitlement: Entitlement;
-  row: (BillingRow & { stripe_customer_id: string | null; stripe_subscription_id: string | null }) | null;
+  row: (BillingRow & { stripe_customer_id: string | null; stripe_subscription_id: string | null; covered_by: string | null }) | null;
   usage: { sdsCount: number; scansThisMonth: number };
 };
 
@@ -34,7 +35,7 @@ export async function getBillingState(clinicId: string): Promise<BillingState> {
   const [billing, total, month] = await Promise.all([
     supabase
       .from("clinic_billing")
-      .select("plan, billing_cycle, status, trial_ends_at, current_period_end, cancel_at_period_end, ended_at, trial_used, stripe_customer_id, stripe_subscription_id")
+      .select("plan, billing_cycle, status, trial_ends_at, current_period_end, cancel_at_period_end, ended_at, trial_used, stripe_customer_id, stripe_subscription_id, covered_by")
       .eq("clinic_id", clinicId)
       .maybeSingle(),
     supabase.from("sds_documents").select("id", { count: "exact", head: true }).eq("clinic_id", clinicId).neq("status", "failed"),
@@ -65,7 +66,7 @@ export async function requirePlan() {
 }
 
 /** Finds the active price for a plan by lookup key; creates it if this Stripe account has none (fresh/test accounts). */
-export async function ensurePrice(stripe: Stripe, plan: "pro", cycle: BillingCycle, currency: Currency = "USD"): Promise<string> {
+export async function ensurePrice(stripe: Stripe, plan: PlanKey, cycle: BillingCycle, currency: Currency = "USD"): Promise<string> {
   const lookupKey = lookupKeyFor(plan, cycle, currency);
   const existing = await stripe.prices.list({ lookup_keys: [lookupKey], active: true, limit: 1 });
   if (existing.data[0]) return existing.data[0].id;
@@ -75,7 +76,7 @@ export async function ensurePrice(stripe: Stripe, plan: "pro", cycle: BillingCyc
   const product =
     products.data.find((p) => p.metadata?.plan_id === plan) ??
     (await stripe.products.create({
-      name: `HazLedger ${config.name}`,
+      name: plan === "pro" ? "HazLedger Clinic" : `HazLedger ${config.name}`,
       description: config.tagline,
       tax_code: "txcd_10103001",
       metadata: { plan_id: plan },
@@ -97,7 +98,7 @@ function planFromPrice(price: Stripe.Price | null | undefined): { plan: PlanId |
   const plan = price?.metadata?.plan_id ?? price?.lookup_key?.split("_")[1] ?? null;
   const interval = price?.recurring?.interval;
   return {
-    plan: plan === "starter" || plan === "pro" ? plan : null,
+    plan: asPlan(plan),
     cycle: interval === "year" ? "annual" : interval === "month" ? "monthly" : null,
   };
 }
@@ -143,6 +144,80 @@ export async function syncSubscription(subscription: Stripe.Subscription, clinic
     { onConflict: "clinic_id" }
   );
   if (error) throw new Error(`Failed to save billing: ${error.message}`);
+  await syncCoveredLocations(resolvedClinicId, plan === "group" ? subscription : null, cycle);
+}
+
+/**
+ * Locations covered by a Group subscription mirror the paying location's status,
+ * so the entitlement and the SQL QR gate (private.clinic_qr_live) need no special case.
+ * When the subscription stops being Group, the covered locations end.
+ */
+async function syncCoveredLocations(payingClinicId: string, group: Stripe.Subscription | null, cycle: BillingCycle | null) {
+  const admin = createAdminClient();
+  if (!admin) return;
+  const item = group?.items.data[0];
+  const update = group
+    ? {
+        plan: "group",
+        billing_cycle: cycle,
+        status: group.status,
+        trial_ends_at: iso(group.trial_end),
+        current_period_end: iso(item?.current_period_end),
+        cancel_at_period_end: group.cancel_at_period_end || group.cancel_at != null,
+        ended_at: iso(group.ended_at),
+      }
+    : { status: "canceled", ended_at: new Date().toISOString(), cancel_at_period_end: false };
+  const { error } = await admin.from("clinic_billing").update(update).eq("covered_by", payingClinicId).neq("status", "canceled");
+  if (error) throw new Error(`Failed to update covered locations: ${error.message}`);
+}
+
+export type GroupSlot = { payingClinicId: string; payingClinicName: string; used: number; max: number };
+
+/**
+ * The live Group plan this user owns on another location, if any, with how many
+ * of its GROUP_LOCATIONS slots are used (the paying location counts as one).
+ */
+export async function findOwnedGroup(userId: string, clinicId: string): Promise<GroupSlot | null> {
+  const admin = createAdminClient();
+  if (!admin) return null;
+  const { data: owned } = await admin.from("clinic_members").select("clinic_id, clinics ( name )").eq("user_id", userId).eq("role", "owner");
+  const others = (owned ?? []).filter((o) => o.clinic_id !== clinicId);
+  if (others.length === 0) return null;
+  const { data: rows } = await admin
+    .from("clinic_billing")
+    .select("clinic_id, status")
+    .in("clinic_id", others.map((o) => o.clinic_id))
+    .eq("plan", "group")
+    .is("covered_by", null)
+    .in("status", ["trialing", "active", "past_due"]);
+  const paying = rows?.[0];
+  if (!paying) return null;
+  const { count } = await admin
+    .from("clinic_billing")
+    .select("clinic_id", { count: "exact", head: true })
+    .eq("covered_by", paying.clinic_id)
+    .neq("status", "canceled");
+  const name = others.find((o) => o.clinic_id === paying.clinic_id)?.clinics?.name ?? "";
+  return { payingClinicId: paying.clinic_id, payingClinicName: name, used: 1 + (count ?? 0), max: GROUP_LOCATIONS };
+}
+
+/** Puts a location under the owner's Group plan (service role). Returns false when the plan is full. */
+export async function coverWithGroup(clinicId: string, slot: GroupSlot) {
+  if (slot.used >= slot.max) return false;
+  const admin = createAdminClient();
+  if (!admin) throw new Error("SUPABASE_SERVICE_ROLE_KEY is required to cover a location.");
+  const { data: paying, error: readError } = await admin
+    .from("clinic_billing")
+    .select("billing_cycle, status, trial_ends_at, current_period_end, cancel_at_period_end")
+    .eq("clinic_id", slot.payingClinicId)
+    .single();
+  if (readError) throw new Error(`Failed to read the Group plan: ${readError.message}`);
+  const { error } = await admin.from("clinic_billing").upsert(
+    { clinic_id: clinicId, plan: "group", covered_by: slot.payingClinicId, trial_used: true, ended_at: null, ...paying },
+    { onConflict: "clinic_id" }
+  );
+  if (error) throw new Error(`Failed to cover the location: ${error.message}`);
+  return true;
 }
 
 /** Stores the Stripe customer for a clinic before checkout, so webhooks can resolve it. */

@@ -6,6 +6,7 @@ import { withAiClinic } from "@/lib/ai-clinic";
 import { requireClinic } from "@/lib/auth/dal";
 import { getMessages } from "@/lib/i18n/locale";
 import { createClient } from "@/lib/supabase/server";
+import { hasFeature } from "@/features/billing/entitlement";
 import { getBillingState } from "@/features/billing/server";
 
 import { AssistantError, askLibrary } from "./ask";
@@ -29,6 +30,7 @@ export async function askAction(_prev: AskState, formData: FormData): Promise<As
 
   const billing = await getBillingState(clinic.id);
   if (billing.entitlement.kind === "none" || billing.entitlement.kind === "ended") return { status: "error", question: q.data, message: m.noPlan };
+  if (!hasFeature(billing.entitlement, "assistant")) return { status: "error", question: q.data, message: t.upgrade.error(t.billing.planNames.pro) };
 
   const supabase = await createClient();
   const { data, error } = await supabase

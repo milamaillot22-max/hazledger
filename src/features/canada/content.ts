@@ -128,12 +128,15 @@ export type CanadaText = {
   pricing: {
     eyebrow: string;
     title: string;
-    price: string;
     per: string;
+    perGroup: string;
     annual: string;
     note: string;
     cta: string;
     included: string;
+    popular: string;
+    /** In PLANS order (Essential, Clinic, Group); prices come from src/config/pricing.ts. */
+    plans: { name: string; blurb: string }[];
   };
   faq: { eyebrow: string; title: string; items: { q: string; a: string }[] };
   final: { title: string; body: string; cta: string };
@@ -295,9 +298,15 @@ export const CANADA_TEXT: Record<CanadaLocale, CanadaText> = {
     },
     pricing: {
       eyebrow: "Pricing",
-      title: "One plan, all features included",
-      price: "$199",
+      title: "Three plans, one for every clinic",
       per: "per location, per month",
+      perGroup: "per month, up to 3 locations",
+      popular: "Most popular",
+      plans: [
+        { name: "Essential", blurb: "Up to 75 SDSs and 20 AI scans a month: the SDS library, QR poster, labels, training log and inspection check." },
+        { name: "Clinic", blurb: "Unlimited SDSs, plus the Monday email, inspection day mode, SDS finder, revision alerts, shelf scan and Ask HazLedger." },
+        { name: "Group", blurb: "Everything in Clinic for up to 3 locations, every location on one screen, and expiring read-only links for inspectors and insurers." },
+      ],
       annual: "Two months free with annual billing.",
       note: "Billed in Canadian dollars, plus applicable taxes.",
       cta: "Start your free trial",
@@ -329,7 +338,7 @@ export const CANADA_TEXT: Record<CanadaLocale, CanadaText> = {
         },
         {
           q: "How does billing work in Canada?",
-          a: "The plan is $199 per location per month, or $1,990 per year, billed in Canadian dollars, plus applicable taxes. No currency conversion applies.",
+          a: "Three plans, billed in Canadian dollars, plus applicable taxes: Essential at $109, Clinic at $199 per location per month, and Group at $399 per month for up to 3 locations. Annual billing gives two months free (Clinic: $1,990 per year). No currency conversion applies.",
         },
       ],
     },
@@ -631,9 +640,15 @@ export const CANADA_TEXT: Record<CanadaLocale, CanadaText> = {
     },
     pricing: {
       eyebrow: "Tarification",
-      title: "Un forfait unique, toutes fonctionnalités incluses",
-      price: "199 $",
+      title: "Trois forfaits, un pour chaque clinique",
       per: "par établissement, par mois",
+      perGroup: "par mois, jusqu'à 3 établissements",
+      popular: "Le plus choisi",
+      plans: [
+        { name: "Essentiel", blurb: "Jusqu'à 75 FDS et 20 numérisations IA par mois : la bibliothèque de FDS, l'affiche QR, les étiquettes, le registre de formation et la vérification d'inspection." },
+        { name: "Clinique", blurb: "FDS illimitées, plus le courriel du lundi, le mode jour d'inspection, la recherche de FDS, les alertes de révision, le scan d'étagère et Demander à HazLedger." },
+        { name: "Groupe", blurb: "Tout le forfait Clinique pour un maximum de 3 établissements, tous sur un seul écran, et des liens en lecture seule qui expirent pour les inspecteurs et les assureurs." },
+      ],
       annual: "Deux mois offerts avec la facturation annuelle.",
       note: "Facturé en dollars canadiens, taxes en sus.",
       cta: "Démarrer l'essai gratuit",
@@ -665,7 +680,7 @@ export const CANADA_TEXT: Record<CanadaLocale, CanadaText> = {
         },
         {
           q: "Comment la facturation fonctionne-t-elle au Canada?",
-          a: "Le forfait est de 199 $ par établissement, par mois, ou de 1 990 $ par année, facturé en dollars canadiens, taxes en sus. Aucune conversion de devises ne s'applique.",
+          a: "Trois forfaits, facturés en dollars canadiens, taxes en sus : Essentiel à 109 $, Clinique à 199 $ par établissement, par mois, et Groupe à 399 $ par mois pour un maximum de 3 établissements. La facturation annuelle offre deux mois gratuits (Clinique : 1 990 $ par année). Aucune conversion de devises ne s'applique.",
         },
       ],
     },

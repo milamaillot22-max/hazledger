@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { ArrowLeft, Camera, FileText, Tag } from "lucide-react";
 
 import { routes } from "@/config/site";
-import { canAddSds } from "@/features/billing/entitlement";
+import { canAddSds, hasFeature } from "@/features/billing/entitlement";
 import { requirePlan } from "@/features/billing/server";
 import { SdsFinder } from "@/features/sds/components/sds-finder";
 import { SdsUploader } from "@/features/sds/components/sds-uploader";
@@ -89,7 +89,9 @@ async function UploaderGate({ searchParams }: { searchParams: PageProps<"/dashbo
   return (
     <div className="flex flex-col gap-6">
       <SdsUploader clinicId={clinic.id} locale={locale} />
-      <SdsFinder locale={locale} country={clinic.country} product={one(params.find)} manufacturer={one(params.maker)} />
+      {hasFeature(billing.entitlement, "sdsFinder") ? (
+        <SdsFinder locale={locale} country={clinic.country} product={one(params.find)} manufacturer={one(params.maker)} />
+      ) : null}
     </div>
   );
 }

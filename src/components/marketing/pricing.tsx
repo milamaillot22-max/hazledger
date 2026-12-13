@@ -4,14 +4,15 @@ import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight, Building2, Check, ShieldCheck } from "lucide-react";
 
-import { Magnetic } from "@/components/fx/magnetic";
 import { SpotlightCard } from "@/components/fx/spotlight-card";
 import { AnimatedNumber } from "@/components/marketing/animated-number";
 import { Eyebrow } from "@/components/marketing/section-heading";
 import { Button } from "@/components/ui/button";
 import {
   ANNUAL_DISCOUNT_PERCENT,
+  GROUP_LOCATIONS,
   PLANS,
+  previousPlan,
   priceFor,
   type BillingCycle,
   type Plan,
@@ -40,22 +41,22 @@ export function Pricing({
         <div className="mx-auto max-w-2xl text-center">
           <Eyebrow>Pricing</Eyebrow>
           <Heading id="pricing-title" className="mt-4 font-heading text-3xl leading-tight font-semibold tracking-[-0.03em] text-slate-900 sm:text-5xl">
-            One plan. Everything included.
+            Three plans. Most clinics pick Clinic.
           </Heading>
           <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg">
-            Per location. No setup fees, no per-seat charges, no long contracts.
+            No setup fees, no per-seat charges, no long contracts. Change plans at any time.
           </p>
         </div>
 
         <BillingToggle cycle={cycle} onChange={setCycle} />
 
-        <div className="mx-auto mt-12 max-w-4xl">
+        <div className="mx-auto mt-12 grid max-w-6xl gap-6 lg:grid-cols-3 lg:items-stretch">
           {PLANS.map((plan) => (
             <PlanCard key={plan.id} plan={plan} cycle={cycle} />
           ))}
         </div>
 
-        <div className="mx-auto mt-6 flex max-w-4xl flex-col items-center justify-between gap-4 px-2 py-2 sm:flex-row">
+        <div className="mx-auto mt-6 flex max-w-6xl flex-col items-center justify-between gap-4 px-2 py-2 sm:flex-row">
           <p className="flex items-center gap-2 text-sm text-slate-600">
             <ShieldCheck className="size-4 shrink-0 text-success" />
             {siteConfig.trialDays}-day free trial for up to {TRIAL_MAX_SDS} SDSs · Card required, $0 today · Cancel anytime
@@ -65,7 +66,7 @@ export function Pricing({
             className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
           >
             <Building2 className="size-4" />
-            Multiple locations or a DSO? Talk to us
+            More than {GROUP_LOCATIONS} locations or a DSO? Talk to us
           </a>
         </div>
         {showDetailsLink ? (
@@ -122,75 +123,78 @@ function PlanCard({ plan, cycle }: { plan: Plan; cycle: BillingCycle }) {
   const annual = priceFor(plan, "annual");
   const href = `${routes.signup}?plan=${plan.id}&billing=${cycle}`;
   const featured = plan.featured;
+  const before = previousPlan(plan);
+  const per = plan.locations > 1 ? `up to ${plan.locations} locations` : "per location";
 
-  const card = (
-    <SpotlightCard
-      glow="emerald"
-      className="grid h-full gap-8 rounded-3xl bg-white p-7 ring-1 ring-slate-200/70 sm:p-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-12"
-    >
-      <div className="flex flex-col">
-        <div className="flex flex-wrap items-center gap-2">
-          <p className="text-xl font-semibold text-slate-900">{plan.name}</p>
-          <span className="inline-flex shrink-0 items-center rounded-full bg-success-soft px-2.5 py-1 text-[11px] font-semibold text-emerald-800">
-            Everything included
+  const body = (
+    <>
+      <div className="flex flex-wrap items-center gap-2">
+        <p className="text-xl font-semibold text-slate-900">{plan.name}</p>
+        {featured ? (
+          <span className="inline-flex shrink-0 items-center rounded-full bg-primary px-2.5 py-1 text-[11px] font-semibold text-white">
+            Most popular
           </span>
-        </div>
-        <p className="mt-2 text-sm leading-relaxed text-slate-600">{plan.tagline}</p>
+        ) : null}
+      </div>
+      <p className="mt-2 min-h-[3.75rem] text-sm leading-relaxed text-slate-600">{plan.tagline}</p>
 
-        <div className="mt-7 flex items-baseline gap-1.5">
-          <span className="font-heading text-5xl font-semibold tracking-tight text-slate-900 tabular">
-            <AnimatedNumber value={price.perMonth} format={usd} duration={350} />
-          </span>
-          <span className="text-base font-medium text-slate-700">/ month</span>
-          <span className="text-sm text-slate-500">per location</span>
-        </div>
-        <p className="mt-2 min-h-5 text-[13px] text-slate-500">
-          {cycle === "annual" ? (
-            <>
-              Billed {usd(price.billedAmount)} yearly ·{" "}
-              <span className="font-semibold text-emerald-700">save {usd(price.savings)}</span> vs. {usd(plan.monthly)}/month
-            </>
-          ) : (
-            <>
-              or {usd(annual.perMonth)}/month billed annually ({usd(annual.billedAmount)}/year) ·{" "}
-              <span className="font-semibold text-emerald-700">{ANNUAL_DISCOUNT_PERCENT}% off</span>
-            </>
-          )}
-        </p>
+      <div className="mt-6 flex flex-wrap items-baseline gap-x-1.5">
+        <span className="font-heading text-5xl font-semibold tracking-tight text-slate-900 tabular">
+          <AnimatedNumber value={price.perMonth} format={usd} duration={350} />
+        </span>
+        <span className="text-base font-medium text-slate-700">/ month</span>
+        <span className="text-sm text-slate-500">{per}</span>
+      </div>
+      <p className="mt-2 min-h-10 text-[13px] text-slate-500">
+        {cycle === "annual" ? (
+          <>
+            Billed {usd(price.billedAmount)} yearly ·{" "}
+            <span className="font-semibold text-emerald-700">save {usd(price.savings)}</span>
+          </>
+        ) : (
+          <>
+            or {usd(annual.perMonth)}/month billed annually ·{" "}
+            <span className="font-semibold text-emerald-700">{ANNUAL_DISCOUNT_PERCENT}% off</span>
+          </>
+        )}
+      </p>
 
-        <Magnetic className="mt-7 w-full">
-          <Button asChild size="xl" className="w-full">
-            <Link href={href}>
-              Start your {siteConfig.trialDays}-day free trial
-              <ArrowRight data-icon="inline-end" />
-            </Link>
-          </Button>
-        </Magnetic>
-        <p className="mt-2.5 text-center text-xs text-slate-500">$0 today · Charged only if you keep it after {siteConfig.trialDays} days</p>
+      <div className="mt-6 w-full">
+        <Button asChild size="xl" variant={featured ? "default" : "outline"} className="w-full">
+          <Link href={href}>
+            Start your {siteConfig.trialDays}-day free trial
+            <ArrowRight data-icon="inline-end" />
+          </Link>
+        </Button>
       </div>
 
-      <div className="border-t border-slate-100 pt-7 md:border-t-0 md:border-l md:pt-0 md:pl-10">
-        <ul className="flex flex-wrap gap-1.5" aria-label={`${plan.name} limits`}>
-          {plan.limits.map((l) => (
-            <li key={l} className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
-              {l}
-            </li>
-          ))}
-        </ul>
-        <ul className="mt-6 space-y-3">
-          {plan.features.map((f) => (
-            <li key={f.label} className="flex items-start gap-2.5 text-sm text-slate-700">
-              <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full bg-success-soft text-success">
-                <Check className="size-3" strokeWidth={3} />
-              </span>
-              <span className="font-medium text-slate-800">{f.label}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </SpotlightCard>
+      <ul className="mt-7 flex flex-wrap gap-1.5" aria-label={`${plan.name} limits`}>
+        {plan.limits.map((l) => (
+          <li key={l} className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
+            {l}
+          </li>
+        ))}
+      </ul>
+      {before ? <p className="mt-6 text-sm font-semibold text-slate-900">Everything in {before.name}, plus:</p> : null}
+      <ul className={cn("space-y-3", before ? "mt-3" : "mt-6")}>
+        {plan.features.map((f) => (
+          <li key={f.label} className="flex items-start gap-2.5 text-sm text-slate-700">
+            <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full bg-success-soft text-success">
+              <Check className="size-3" strokeWidth={3} />
+            </span>
+            <span className="font-medium text-slate-800">{f.label}</span>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 
-  void featured;
-  return card;
+  if (featured) {
+    return (
+      <SpotlightCard glow="emerald" className="flex h-full flex-col rounded-3xl bg-white p-7 shadow-xl shadow-sky-900/10 ring-2 ring-sky-400 sm:p-8 lg:-my-3 lg:py-10">
+        {body}
+      </SpotlightCard>
+    );
+  }
+  return <div className="flex h-full flex-col rounded-3xl bg-white/80 p-7 ring-1 ring-slate-200/70 sm:p-8">{body}</div>;
 }

@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 import { z } from "zod";
 
+import { hasFeature } from "@/features/billing/entitlement";
 import { requirePlan } from "@/features/billing/server";
 import { getMessages } from "@/lib/i18n/locale";
 import { hasAdminClient } from "@/lib/supabase/admin";
@@ -19,8 +20,9 @@ const formSchema = z.object({
 
 /** Creates a read-only link to the active clinic's compliance file. */
 export async function createShare(_prev: ShareFormState, formData: FormData): Promise<ShareFormState> {
-  const [{ user, clinic }, { t }] = await Promise.all([requirePlan(), getMessages()]);
+  const [{ user, clinic, billing }, { t }] = await Promise.all([requirePlan(), getMessages()]);
   const m = t.share;
+  if (!hasFeature(billing.entitlement, "complianceShare")) return { status: "error", message: t.upgrade.error(t.billing.planNames.group) };
   if (clinic.role !== "owner" && clinic.role !== "admin") return { status: "error", message: m.editorsOnly };
   // The shared page reads with the service role; without it the link could not open.
   if (!hasAdminClient()) return { status: "error", message: m.notConfigured };

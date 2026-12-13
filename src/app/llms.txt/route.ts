@@ -1,4 +1,4 @@
-import { getPlan, priceFor } from "@/config/pricing";
+import { PLANS, priceFor } from "@/config/pricing";
 import { routes, siteConfig } from "@/config/site";
 import { POSTS } from "@/features/blog/posts";
 import { SOLUTIONS } from "@/features/solutions/data";
@@ -10,7 +10,6 @@ import { absoluteUrl } from "@/lib/seo";
  * Facts only: anything stated here must also be true on the site.
  */
 export function GET() {
-  const pro = getPlan();
   const link = (title: string, path: string, note?: string) => `- [${title}](${absoluteUrl(path)})${note ? `: ${note}` : ""}`;
 
   const body = `# ${siteConfig.name}
@@ -22,8 +21,8 @@ Key facts:
 - Who it is for: practice managers, office managers and safety officers in US medical, veterinary and dental practices (single locations and small groups).
 - Specialties served: ${SOLUTIONS.map((s) => `${s.name}: ${s.specialties.map((sp) => sp.name).join(", ")}`).join("; ")}.
 - What it does: AI extraction of SDSs from label photos and PDFs; finding a product's official SDS online by name and re-checking every SDS against the manufacturer every 90 days for newer revisions; shelf photos that show which products have no SDS on file; answers to staff questions drawn only from the clinic's confirmed SDSs, with the section cited; one-screen overview of every location; human review with CAS-number validation; login-free staff access by team QR poster, readable offline; emergency-first staff view (first aid, spills, PPE); written hazard communication program drafted from the SDS library; printable secondary-container labels; HazCom staff training log (1910.1200(h)); 30-year archive of retired SDSs (1910.1020); printable inspection-ready SDS report; inspection check citing each paragraph, including State Plan rules (Cal/OSHA 8 CCR 5194, Minnesota yearly training) and the emergency eyewash that corrosive products call for (1910.151(c)); one-click export of every record and original SDS file.
-- Price: one plan, $${pro.monthly} per month per location, or $${priceFor(pro, "annual").billedAmount.toLocaleString("en-US")} per year billed annually. Unlimited SDSs. ${siteConfig.trialDays}-day free trial.
-- Price in Canada: CA$${pro.monthlyCad} per month per location, or CA$${priceFor(pro, "annual", "CAD").billedAmount.toLocaleString("en-US")} per year, billed in Canadian dollars.
+- Price: three plans. ${PLANS.map((p) => `${p.name} $${p.monthly}/month ${p.locations > 1 ? `for up to ${p.locations} locations` : "per location"} ($${priceFor(p, "annual").billedAmount.toLocaleString("en-US")}/year)`).join("; ")}. Essential: up to 75 SDSs and 20 AI scans a month. Clinic (most chosen) and Group: unlimited SDSs. ${siteConfig.trialDays}-day free trial.
+- Price in Canada: ${PLANS.map((p) => `${p.name} CA$${p.monthlyCad}/month`).join(", ")}, billed in Canadian dollars.
 - Data: hosted in the US, encrypted in transit and at rest, isolated per clinic.
 - Not: an enterprise EHS suite, a public SDS database, or a replacement for the employer's own training and legal obligations.
 - Contact: ${siteConfig.contactEmail}

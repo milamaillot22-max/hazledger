@@ -1,7 +1,7 @@
 import "server-only";
 
 import { routes } from "@/config/site";
-import { resolveEntitlement } from "@/features/billing/entitlement";
+import { hasFeature, resolveEntitlement } from "@/features/billing/entitlement";
 import { evaluateReadiness, nextActions } from "@/features/readiness/evaluate";
 import { loadReadinessInput } from "@/features/readiness/queries";
 import { RULES_REVIEWED_ON } from "@/features/readiness/rules";
@@ -56,8 +56,8 @@ export async function runWeeklyDigest(now: Date = new Date()): Promise<DigestRun
   if (error) throw new Error(`Failed to load clinics: ${error.message}`);
 
   for (const row of billing ?? []) {
-    const kind = resolveEntitlement(row, now).kind;
-    if (kind !== "trialing" && kind !== "subscribed" && kind !== "past_due") {
+    // Live plan that includes the Monday email (Clinic and Group).
+    if (!hasFeature(resolveEntitlement(row, now), "weeklyDigest")) {
       result.skipped++;
       continue;
     }

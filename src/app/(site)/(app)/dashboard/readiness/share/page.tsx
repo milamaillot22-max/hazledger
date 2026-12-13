@@ -6,6 +6,8 @@ import { ArrowLeft, ExternalLink, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { routes } from "@/config/site";
 import { requirePlan } from "@/features/billing/server";
+import { UpgradeNotice } from "@/features/billing/components/upgrade-notice";
+import { hasFeature } from "@/features/billing/entitlement";
 import { revokeShare } from "@/features/shares/actions";
 import { CopyShareLink, ShareForm } from "@/features/shares/components/share-form";
 import { listShares } from "@/features/shares/queries";
@@ -41,7 +43,14 @@ const STATE_STYLE = {
 } as const;
 
 async function Shares() {
-  const [{ clinic }, { locale, t }] = await Promise.all([requirePlan(), getMessages()]);
+  const [{ clinic, billing }, { locale, t }] = await Promise.all([requirePlan(), getMessages()]);
+  if (!hasFeature(billing.entitlement, "complianceShare")) {
+    return (
+      <div className="mt-8">
+        <UpgradeNotice feature="complianceShare" t={t} country={clinic.country} />
+      </div>
+    );
+  }
   const m = t.share;
   const editor = clinic.role === "owner" || clinic.role === "admin";
   if (!editor) return <p className="mt-8 rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-600">{m.editorsOnly}</p>;

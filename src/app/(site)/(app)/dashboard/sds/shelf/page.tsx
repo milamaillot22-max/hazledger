@@ -5,6 +5,8 @@ import { ArrowLeft } from "lucide-react";
 
 import { routes } from "@/config/site";
 import { requirePlan } from "@/features/billing/server";
+import { UpgradeNotice } from "@/features/billing/components/upgrade-notice";
+import { hasFeature } from "@/features/billing/entitlement";
 import { ShelfScanner } from "@/features/shelf/components/shelf-scanner";
 import { getMessages } from "@/lib/i18n/locale";
 
@@ -37,7 +39,8 @@ export default async function ShelfPage() {
 }
 
 async function Gate() {
-  const [{ clinic }, { locale, t }] = await Promise.all([requirePlan(), getMessages()]);
+  const [{ clinic, billing }, { locale, t }] = await Promise.all([requirePlan(), getMessages()]);
+  if (!hasFeature(billing.entitlement, "shelfScan")) return <UpgradeNotice feature="shelfScan" t={t} country={clinic.country} />;
   if (clinic.role !== "owner" && clinic.role !== "admin") {
     return <div className="rounded-2xl border border-slate-200/80 bg-white p-8 text-sm text-slate-600">{t.shelf.editorsOnly}</div>;
   }

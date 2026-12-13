@@ -7,7 +7,7 @@ import { z } from "zod";
 import { currencyForCountry } from "@/config/pricing";
 import { routes } from "@/config/site";
 import { TRIAL_DAYS, trialEligible } from "@/features/billing/entitlement";
-import { ensurePrice, getBillingState, saveCustomer } from "@/features/billing/server";
+import { coverWithGroup, ensurePrice, findOwnedGroup, getBillingState, saveCustomer } from "@/features/billing/server";
 import { listMyClinics, requireClinic } from "@/lib/auth/dal";
 import { getUiLocale } from "@/lib/i18n/locale";
 import { getServerEnv } from "@/lib/env";
@@ -36,7 +36,7 @@ async function requireBillingAdmin() {
 }
 
 const checkoutSchema = z.object({
-  plan: z.enum(["pro"]),
+  plan: z.enum(["essential", "pro", "group"]),
   billing: z.enum(["monthly", "annual"]),
 });
 
@@ -127,6 +127,20 @@ export async function startCheckout(formData: FormData) {
   });
   if (!session.url) fail("checkout_failed");
   redirect(session.url);
+}
+
+/** Puts the active location under the owner's Group plan, when it has a free slot. */
+export async function joinGroupPlan() {
+  const { user, clinic } = await requireClinic();
+  if (clinic.role !== "owner") fail("forbidden");
+  if (!hasAdminClient()) fail("not_configured");
+  const state = await getBillingState(clinic.id);
+  const k = state.entitlement.kind;
+  if (k === "trialing" || k === "subscribed" || k === "past_due") fail("already_paying");
+  const slot = await findOwnedGroup(user.id, clinic.id);
+  if (!slot) fail("no_group");
+  if (!(await coverWithGroup(clinic.id, slot))) fail("group_full");
+  redirect(`${routes.billing}?group=added`);
 }
 
 /** Stripe customer portal: change plan, update card, invoices, cancel. */

@@ -3,13 +3,14 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AlertTriangle, Check, CheckCircle2, CreditCard, Download, ShieldCheck } from "lucide-react";
 
-import { ANNUAL_DISCOUNT_PERCENT, currencyForCountry, getPlan, monthlyPrice, PLANS, priceFor } from "@/config/pricing";
+import { ANNUAL_DISCOUNT_PERCENT, currencyForCountry, monthlyPrice, PLANS, previousPlan, priceFor, type Currency, type Plan } from "@/config/pricing";
 import { routes } from "@/config/site";
-import { openBillingPortal, startCheckout } from "@/features/billing/actions";
+import { joinGroupPlan, openBillingPortal, startCheckout } from "@/features/billing/actions";
 import { limitsFor, QR_GRACE_DAYS, TRIAL_DAYS, TRIAL_MAX_SDS, type Entitlement } from "@/features/billing/entitlement";
-import { confirmCheckoutSession, getBillingState } from "@/features/billing/server";
+import { confirmCheckoutSession, findOwnedGroup, getBillingState } from "@/features/billing/server";
 import { requireClinic } from "@/lib/auth/dal";
 import { getStripe, isStripeConfigured } from "@/lib/stripe";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { getMessages } from "@/lib/i18n/locale";
 import type { Messages } from "@/lib/i18n/messages";
 import { cn } from "@/lib/utils";
@@ -41,13 +42,13 @@ export default async function BillingPage({ searchParams }: PageProps<"/dashboar
 }
 
 async function BillingContent({ searchParams }: { searchParams: PageProps<"/dashboard/billing">["searchParams"] }) {
-  const [{ clinic }, params, { locale, t }] = await Promise.all([requireClinic(), searchParams, getMessages()]);
+  const [{ user, clinic }, params, { locale, t }] = await Promise.all([requireClinic(), searchParams, getMessages()]);
   const m = t.billing;
   const ca = clinic.country === "CA";
   const date = (d: Date) => longDate(d, clinic.country, locale === "fr");
   const money = (n: number) => (ca ? m.moneyCa(n) : m.money(n));
   const currency = currencyForCountry(clinic.country);
-  let { entitlement, usage } = await getBillingState(clinic.id);
+  let { entitlement, usage, row } = await getBillingState(clinic.id);
   const canManage = clinic.role === "owner" || clinic.role === "admin";
   const error = typeof params.error === "string" ? m.errors[params.error] : undefined;
   const success = params.checkout === "success";
@@ -57,7 +58,7 @@ async function BillingContent({ searchParams }: { searchParams: PageProps<"/dash
   if (success && sessionId && entitlement.kind === "none") {
     const stripe = getStripe();
     const confirmed = stripe ? await confirmCheckoutSession(stripe, clinic.id, sessionId).catch(() => false) : false;
-    if (confirmed) ({ entitlement, usage } = await getBillingState(clinic.id));
+    if (confirmed) ({ entitlement, usage, row } = await getBillingState(clinic.id));
   }
   if (success && entitlement.kind !== "none") redirect(`${routes.teamAccess}?welcome=1`);
 
@@ -65,13 +66,16 @@ async function BillingContent({ searchParams }: { searchParams: PageProps<"/dash
   const firstTime = entitlement.kind === "none";
   const limits = limitsFor(entitlement);
   const firstChargeOn = trialEndFromNow();
-  const plan = getPlan();
+  const covered = paying && row?.covered_by ? (await listCoveringName(row.covered_by)) : null;
+  // An owner with a Group plan on another location can add this one at no cost.
+  const group = !paying && clinic.role === "owner" ? await findOwnedGroup(user.id, clinic.id).catch(() => null) : null;
 
   return (
     <div className="mt-8 space-y-6">
       {success ? (
         <Notice tone="success">{m.thanks}</Notice>
       ) : null}
+      {params.group === "added" ? <Notice tone="success">{m.groupAdded}</Notice> : null}
       {error ? <Notice tone="warning">{error}</Notice> : null}
       {!isStripeConfigured() && canManage ? (
         <Notice tone="warning">{m.notConfigured}</Notice>
@@ -81,6 +85,7 @@ async function BillingContent({ searchParams }: { searchParams: PageProps<"/dash
         <div>
           <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase">{m.currentPlan}</p>
           <StatusLine entitlement={entitlement} t={t} date={date} />
+          {covered !== null ? <p className="mt-2 text-sm text-slate-600">{m.coveredBy(covered)}</p> : null}
         </div>
         {paying ? (
           <dl className="grid grid-cols-2 gap-3">
@@ -88,7 +93,7 @@ async function BillingContent({ searchParams }: { searchParams: PageProps<"/dash
             <Usage label={m.scansThisMonth} value={usage.scansThisMonth} max={limits.scansPerMonth} unlimited={m.unlimited} />
           </dl>
         ) : null}
-        {paying && canManage ? (
+        {paying && canManage && covered === null ? (
           <form action={openBillingPortal} className="sm:col-span-2">
             <button className="inline-flex h-11 items-center gap-2 rounded-xl bg-white px-5 text-sm font-semibold text-slate-800 ring-1 ring-slate-200 hover:bg-slate-50">
               <CreditCard className="size-4" />
@@ -98,6 +103,20 @@ async function BillingContent({ searchParams }: { searchParams: PageProps<"/dash
         ) : null}
       </section>
 
+      {group ? (
+        <section className="rounded-3xl border border-sky-200 bg-brand-soft/40 p-6 sm:p-8">
+          <h2 className="font-heading text-lg font-semibold text-slate-900">{m.groupTitle}</h2>
+          <p className="mt-1 text-sm text-slate-600">
+            {group.used < group.max ? m.groupBody(group.payingClinicName, group.used, group.max) : m.groupFull(group.max)}
+          </p>
+          {group.used < group.max ? (
+            <form action={joinGroupPlan} className="mt-4">
+              <button className="h-11 rounded-md btn-glow bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover">{m.groupCta}</button>
+            </form>
+          ) : null}
+        </section>
+      ) : null}
+
       {!paying ? (
         <section>
           <h2 className="font-heading text-lg font-semibold text-slate-900">
@@ -106,49 +125,10 @@ async function BillingContent({ searchParams }: { searchParams: PageProps<"/dash
           <p className="mt-1 text-sm text-slate-600">
             {firstTime ? m.trialBody(date(firstChargeOn), TRIAL_MAX_SDS) : m.restartBody}
           </p>
-          <div className="mt-5 grid gap-6 rounded-3xl bg-white p-6 shadow-lg shadow-sky-900/5 ring-2 ring-sky-300 sm:p-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-            <div className="flex flex-col">
-              <div className="flex flex-wrap items-center gap-2">
-                <h3 className="text-lg font-semibold text-slate-900">{plan.name}</h3>
-                <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-[11px] font-semibold text-sky-700 ring-1 ring-sky-100">
-                  {m.everything}
-                </span>
-              </div>
-              <p className="mt-1 text-sm text-slate-600">{ca ? m.planCa.tagline : plan.tagline}</p>
-              <p className="mt-4">
-                <span className="font-heading text-4xl font-semibold text-slate-900 tabular">{money(monthlyPrice(plan, currency))}</span>
-                <span className="text-sm text-slate-500">{m.perMonth}</span>
-              </p>
-              {ca ? <p className="mt-1 text-xs text-slate-500">{m.currencyNoteCa}</p> : null}
-              {canManage ? (
-                <div className="mt-auto grid gap-2 pt-6">
-                  <form action={startCheckout}>
-                    <input type="hidden" name="plan" value={plan.id} />
-                    <input type="hidden" name="billing" value="monthly" />
-                    <button className="h-11 w-full rounded-md btn-glow bg-primary text-sm font-semibold text-white hover:bg-primary-hover">
-                      {firstTime ? m.startCta(money(monthlyPrice(plan, currency))) : m.restartCta(money(monthlyPrice(plan, currency)))}
-                    </button>
-                  </form>
-                  <form action={startCheckout}>
-                    <input type="hidden" name="plan" value={plan.id} />
-                    <input type="hidden" name="billing" value="annual" />
-                    <button className="h-11 w-full rounded-xl bg-white text-sm font-semibold text-slate-800 ring-1 ring-slate-200 hover:bg-slate-50">
-                      {(firstTime ? m.yearlyAfterTrial : m.yearly)(money(priceFor(plan, "annual", currency).billedAmount), ANNUAL_DISCOUNT_PERCENT)}
-                    </button>
-                  </form>
-                </div>
-              ) : (
-                <p className="mt-auto pt-6 text-sm text-slate-500">{m.askOwner}</p>
-              )}
-            </div>
-            <ul className="space-y-2 border-t border-slate-100 pt-6 md:border-t-0 md:border-l md:pt-0 md:pl-8">
-              {(ca ? [...m.planCa.limits, ...m.planCa.features] : [...plan.limits, ...plan.features.map((f) => f.label)]).map((f) => (
-                <li key={f} className="flex items-start gap-2 text-sm text-slate-700">
-                  <Check className="mt-0.5 size-4 shrink-0 text-success" />
-                  {f}
-                </li>
-              ))}
-            </ul>
+          <div className="mt-5 grid gap-5 lg:grid-cols-3 lg:items-start">
+            {PLANS.map((plan) => (
+              <PlanChoice key={plan.id} plan={plan} t={t} ca={ca} currency={currency} money={money} firstTime={firstTime} canManage={canManage} />
+            ))}
           </div>
         </section>
       ) : null}
@@ -180,7 +160,7 @@ async function BillingContent({ searchParams }: { searchParams: PageProps<"/dash
 
 function StatusLine({ entitlement: e, t, date }: { entitlement: Entitlement; t: Messages; date: (d: Date) => string }) {
   const m = t.billing;
-  const planName = (id: string) => PLANS.find((p) => p.id === id)?.name ?? id;
+  const planName = (id: string) => m.planNames[id] ?? id;
   if (e.kind === "trialing" || e.kind === "subscribed") {
     return (
       <>
@@ -263,6 +243,97 @@ function Notice({ tone, children }: { tone: "success" | "warning"; children: Rea
     >
       {tone === "success" ? <CheckCircle2 className="mt-0.5 size-4 shrink-0" /> : <AlertTriangle className="mt-0.5 size-4 shrink-0" />}
       {children}
+    </div>
+  );
+}
+
+/** Name of the location whose Group plan covers this one (service role: the member may not belong to it). */
+async function listCoveringName(clinicId: string) {
+  const admin = createAdminClient();
+  if (!admin) return "";
+  const { data } = await admin.from("clinics").select("name").eq("id", clinicId).maybeSingle();
+  return data?.name ?? "";
+}
+
+function PlanChoice({
+  plan,
+  t,
+  ca,
+  currency,
+  money,
+  firstTime,
+  canManage,
+}: {
+  plan: Plan;
+  t: Messages;
+  ca: boolean;
+  currency: Currency;
+  money: (n: number) => string;
+  firstTime: boolean;
+  canManage: boolean;
+}) {
+  const m = t.billing;
+  const copy = ca ? m.plansCa[plan.id] : { tagline: plan.tagline, limits: plan.limits, features: plan.features.map((f) => f.label) };
+  const before = previousPlan(plan);
+  const price = money(monthlyPrice(plan, currency));
+  return (
+    <div
+      className={cn(
+        "flex h-full flex-col rounded-3xl bg-white p-6",
+        plan.featured ? "shadow-lg shadow-sky-900/10 ring-2 ring-sky-400 lg:-my-2 lg:py-8" : "ring-1 ring-slate-200"
+      )}
+    >
+      <div className="flex flex-wrap items-center gap-2">
+        <h3 className="text-lg font-semibold text-slate-900">{m.planNames[plan.id]}</h3>
+        {plan.featured ? (
+          <span className="rounded-full bg-primary px-2.5 py-0.5 text-[11px] font-semibold text-white">{m.mostPopular}</span>
+        ) : null}
+      </div>
+      <p className="mt-1 text-sm text-slate-600">{copy.tagline}</p>
+      <p className="mt-4">
+        <span className="font-heading text-4xl font-semibold text-slate-900 tabular">{price}</span>
+        <span className="text-sm text-slate-500">{plan.locations > 1 ? m.perMonthGroup(plan.locations) : m.perMonth}</span>
+      </p>
+      {ca ? <p className="mt-1 text-xs text-slate-500">{m.currencyNoteCa}</p> : null}
+      {canManage ? (
+        <div className="grid gap-2 pt-5">
+          <form action={startCheckout}>
+            <input type="hidden" name="plan" value={plan.id} />
+            <input type="hidden" name="billing" value="monthly" />
+            <button
+              className={cn(
+                "h-11 w-full rounded-md text-sm font-semibold",
+                plan.featured ? "btn-glow bg-primary text-white hover:bg-primary-hover" : "bg-white text-slate-800 ring-1 ring-slate-300 hover:bg-slate-50"
+              )}
+            >
+              {firstTime ? m.startCta(price) : m.restartCta(price)}
+            </button>
+          </form>
+          <form action={startCheckout}>
+            <input type="hidden" name="plan" value={plan.id} />
+            <input type="hidden" name="billing" value="annual" />
+            <button className="min-h-11 w-full rounded-xl px-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+              {(firstTime ? m.yearlyAfterTrial : m.yearly)(money(priceFor(plan, "annual", currency).billedAmount), ANNUAL_DISCOUNT_PERCENT)}
+            </button>
+          </form>
+        </div>
+      ) : (
+        <p className="pt-5 text-sm text-slate-500">{m.askOwner}</p>
+      )}
+      <ul className="mt-5 flex flex-wrap gap-1.5">
+        {copy.limits.map((l) => (
+          <li key={l} className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">{l}</li>
+        ))}
+      </ul>
+      {before ? <p className="mt-5 text-sm font-semibold text-slate-800">{m.everythingIn(m.planNames[before.id])}</p> : null}
+      <ul className={cn("space-y-2", before ? "mt-2" : "mt-5")}>
+        {copy.features.map((f) => (
+          <li key={f} className="flex items-start gap-2 text-sm text-slate-700">
+            <Check className="mt-0.5 size-4 shrink-0 text-success" />
+            {f}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

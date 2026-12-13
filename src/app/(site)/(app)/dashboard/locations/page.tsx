@@ -5,11 +5,13 @@ import { ArrowRight, Building2, CheckCircle2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { routes } from "@/config/site";
+import { UpgradeNotice } from "@/features/billing/components/upgrade-notice";
+import { hasFeature } from "@/features/billing/entitlement";
 import { regionName } from "@/features/clinics/constants";
 import { getLocationsOverview } from "@/features/locations/queries";
 import { totals } from "@/features/locations/overview";
 import { switchClinic } from "@/features/team/actions";
-import { requireClinic } from "@/lib/auth/dal";
+import { requirePlan } from "@/features/billing/server";
 import { getMessages } from "@/lib/i18n/locale";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -35,7 +37,14 @@ function bar(percent: number) {
 }
 
 async function Overview() {
-  const [{ clinic }, { locale, t }] = await Promise.all([requireClinic(), getMessages()]);
+  const [{ clinic, billing }, { locale, t }] = await Promise.all([requirePlan(), getMessages()]);
+  if (!hasFeature(billing.entitlement, "locationsOverview")) {
+    return (
+      <div className="mt-8">
+        <UpgradeNotice feature="locationsOverview" t={t} country={clinic.country} />
+      </div>
+    );
+  }
   const m = t.locations;
   const { lines, more } = await getLocationsOverview(locale);
   const sum = totals(lines);

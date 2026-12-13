@@ -334,6 +334,7 @@ export type Database = {
           billing_cycle: string | null
           cancel_at_period_end: boolean
           clinic_id: string
+          covered_by: string | null
           created_at: string
           current_period_end: string | null
           ended_at: string | null
@@ -349,6 +350,7 @@ export type Database = {
           billing_cycle?: string | null
           cancel_at_period_end?: boolean
           clinic_id: string
+          covered_by?: string | null
           created_at?: string
           current_period_end?: string | null
           ended_at?: string | null
@@ -364,6 +366,7 @@ export type Database = {
           billing_cycle?: string | null
           cancel_at_period_end?: boolean
           clinic_id?: string
+          covered_by?: string | null
           created_at?: string
           current_period_end?: string | null
           ended_at?: string | null
