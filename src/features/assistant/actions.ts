@@ -2,6 +2,7 @@
 
 import { z } from "zod";
 
+import { withAiClinic } from "@/lib/ai-clinic";
 import { requireClinic } from "@/lib/auth/dal";
 import { getMessages } from "@/lib/i18n/locale";
 import { createClient } from "@/lib/supabase/server";
@@ -47,7 +48,7 @@ export async function askAction(_prev: AskState, formData: FormData): Promise<As
   const { text, keys } = libraryContext(docs);
   const country = clinic.country === "CA" ? "CA" : "US";
   try {
-    const answer = await askLibrary(q.data, text, country, country === "CA" && locale === "fr" ? "fr" : "en");
+    const answer = await withAiClinic(clinic.id, () => askLibrary(q.data, text, country, country === "CA" && locale === "fr" ? "fr" : "en"));
     const sources = resolveSources(answer, keys);
     return { status: "answer", question: q.data, answer: checkedAnswer(answer, sources), sources };
   } catch (e) {

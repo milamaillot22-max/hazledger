@@ -272,7 +272,7 @@ export type Database = {
         }
         Relationships: []
       }
-      ai_budget_alerts: {
+      admin_alerts: {
         Row: {
           key: string
           sent_at: string
@@ -290,6 +290,7 @@ export type Database = {
       ai_usage: {
         Row: {
           cache_read_tokens: number
+          clinic_id: string | null
           cache_write_tokens: number
           cost_usd: number
           created_at: string
@@ -302,6 +303,7 @@ export type Database = {
         }
         Insert: {
           cache_read_tokens?: number
+          clinic_id?: string | null
           cache_write_tokens?: number
           cost_usd?: number
           created_at?: string
@@ -314,6 +316,7 @@ export type Database = {
         }
         Update: {
           cache_read_tokens?: number
+          clinic_id?: string | null
           cache_write_tokens?: number
           cost_usd?: number
           created_at?: string
@@ -1222,6 +1225,10 @@ export type Database = {
       ai_spend_summary: {
         Args: Record<PropertyKey, never>
         Returns: { feature: string; month_usd: number; day_usd: number; calls_month: number }[]
+      }
+      owner_activity: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
       }
       open_compliance_share: {
         Args: { p_token: string; p_count?: boolean }

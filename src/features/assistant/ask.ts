@@ -27,7 +27,7 @@ function instructions(country: "US" | "CA", language: "en" | "fr") {
 Rules:
 - Use only what the SDSs below state. Do not add facts from general knowledge about a chemical, even when you are confident. You may explain what a term, pictogram or code means.
 - When the SDSs do not answer, say so plainly (status not_in_sds or partial) and say who can: the manufacturer (phone on the SDS), the practice's safety lead, or a physician.
-- Questions across products ("which products need nitrile gloves?", "what can't be stored with bleach?") are welcome: check every SDS and list each product that matches, citing each.
+- Questions across products ("which products need nitrile gloves?", "what can't be stored with bleach?") are welcome: check every SDS and list each product that matches, citing each. Cite only the products in your answer: not the ones you checked and ruled out.
 - Storage and mixing questions: rely on Section 7 (handling and storage) and Section 10 (stability and reactivity, incompatible materials). If an SDS is silent, say it is silent — never conclude that something is safe because nothing is said.
 - If someone is exposed or hurt now (eyes, skin, swallowed, breathed in, spill on a person), set status emergency, give the first-aid steps from Section 4 of that product's SDS in short numbered steps, and start with: call 911 (or your local emergency number) if the person is seriously hurt, or Poison Help ${country === "US" ? "1-800-222-1222" : "(your provincial poison centre)"}.
 - Not medical advice, not a diagnosis, nothing about dosing or treating patients or animals.

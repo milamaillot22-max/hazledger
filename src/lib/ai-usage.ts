@@ -5,6 +5,7 @@ import { getDigestConfig } from "@/features/digest/mailer";
 import { getServerEnv } from "@/lib/env";
 import { createAdminClient } from "@/lib/supabase/admin";
 
+import { currentAiClinic } from "./ai-clinic";
 import { budgetAlerts, costOf, keysToMark } from "./ai-cost";
 
 type ResponseLike = {
@@ -34,6 +35,7 @@ export async function recordAiUsage(feature: string, response: ResponseLike | nu
       web_search_requests: u.server_tool_use?.web_search_requests ?? 0,
     };
     const { error } = await admin.from("ai_usage").insert({
+      clinic_id: currentAiClinic(),
       feature,
       model: usage.model,
       input_tokens: usage.input_tokens,
@@ -66,7 +68,7 @@ export async function runAiBudgetCheck(now = new Date()) {
   const month = now.toISOString().slice(0, 7);
   const day = now.toISOString().slice(0, 10);
 
-  const { data: sentRows, error: sentError } = await admin.from("ai_budget_alerts").select("key").or(`key.like.${month}:*,key.like.${day}:*`);
+  const { data: sentRows, error: sentError } = await admin.from("admin_alerts").select("key").or(`key.like."${month}:*",key.like."${day}:*"`);
   if (sentError) return { status: "error" as const, error: sentError.message };
   const alerts = budgetAlerts({ monthSpent, daySpent, budget, month, day, sent: new Set((sentRows ?? []).map((r) => r.key)) });
   const mail = getDigestConfig();
@@ -89,7 +91,7 @@ export async function runAiBudgetCheck(now = new Date()) {
           "turn on auto-reload there so the AI features never stop. Change the budget with AI_MONTHLY_BUDGET_USD.",
         ].join("\n"),
       });
-      await admin.from("ai_budget_alerts").upsert(keysToMark(alert).map((key) => ({ key })), { onConflict: "key" });
+      await admin.from("admin_alerts").upsert(keysToMark(alert).map((key) => ({ key })), { onConflict: "key" });
       sent++;
     } catch (e) {
       console.error("[ai-budget] alert email failed", e instanceof Error ? e.message : e);

@@ -4,6 +4,7 @@ import { extractSds, ScannerError, SDS_EXTRACTION_MODEL } from "@/features/sds/e
 import { normalizeExtraction } from "@/features/sds/normalize";
 import type { AcceptedMimeType } from "@/features/sds/schema";
 import { sameProduct } from "@/features/orders/match";
+import { withAiClinic } from "@/lib/ai-clinic";
 import type { ActiveClinic } from "@/lib/auth/dal";
 import type { Messages, UiLocale } from "@/lib/i18n/messages";
 import type { Json } from "@/lib/supabase/database.types";
@@ -60,7 +61,7 @@ export async function scanStoredFile(
     // Canadian clinics: WHMIS context; summaries and review notes in the reviewer's language.
     const country = clinic.country === "CA" ? "CA" : "US";
     const language = country === "CA" && locale === "fr" ? "fr" : "en";
-    const { extraction, model } = await extractSds(bytes, mime, { country, language });
+    const { extraction, model } = await withAiClinic(clinic.id, () => extractSds(bytes, mime, { country, language }));
     const n = normalizeExtraction(extraction, new Date(), language);
 
     const flags = [...n.review_flags];

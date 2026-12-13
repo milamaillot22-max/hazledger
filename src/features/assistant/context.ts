@@ -68,7 +68,7 @@ export const AnswerSchema = z.object({
         sections: z.array(z.number().int()).describe("Section numbers used from that SDS (empty if only the header fields were used)."),
       })
     )
-    .describe("Every SDS the answer relies on."),
+    .describe("Every SDS the answer relies on. For a list across products, only the products listed in the answer."),
   gaps: z.string().nullable().describe("What the SDSs do not cover, and who can answer (manufacturer, supervisor). Null if nothing is missing."),
 });
 export type Answer = z.infer<typeof AnswerSchema>;

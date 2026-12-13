@@ -367,6 +367,7 @@ export const fr: Messages = {
     trainingLine: (upToDate: number, active: number) =>
       `${upToDate} employé${upToDate > 1 ? "s" : ""} sur ${active} à jour de la formation sur les produits dangereux.`,
     noNames: "Les noms restent privés dans cette copie partagée.",
+    unconfirmed: "Pas encore confirmé par la clinique.",
     employee: "Employé",
     invalidTitle: "Ce lien n'est plus valable",
     invalid: "Il a expiré ou a été révoqué. Demandez un nouveau lien à la clinique.",

@@ -9,6 +9,7 @@ import { routes } from "@/config/site";
 import { canAddSds, hasFeature } from "@/features/billing/entitlement";
 import { getBillingState } from "@/features/billing/server";
 import { scanStoredFile } from "@/features/sds/scan";
+import { withAiClinic } from "@/lib/ai-clinic";
 import { requireClinic } from "@/lib/auth/dal";
 import { getMessages } from "@/lib/i18n/locale";
 import { createClient } from "@/lib/supabase/server";
@@ -53,7 +54,9 @@ export async function searchSdsAction(_prev: FinderState, formData: FormData): P
   const { product, manufacturer } = parsed.data;
   const country = clinic.country === "CA" ? "CA" : "US";
   try {
-    const candidates = await findSdsOnline({ product, manufacturer: manufacturer || null, country, language: country === "CA" && locale === "fr" ? "fr" : "en" });
+    const candidates = await withAiClinic(clinic.id, () =>
+      findSdsOnline({ product, manufacturer: manufacturer || null, country, language: country === "CA" && locale === "fr" ? "fr" : "en" })
+    );
     return candidates.length > 0 ? { status: "results", product, manufacturer, candidates } : { status: "none", product, manufacturer };
   } catch (error) {
     if (!(error instanceof FinderError) || error.code !== "refused") {
