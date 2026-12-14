@@ -49,9 +49,11 @@ export async function runWeeklyDigest(now: Date = new Date()): Promise<DigestRun
   const since = new Date(now.getTime() - 7 * DAY_MS).toISOString();
   const result: DigestRunResult = { status: "done", smtp: "ok", weekOf, sent: 0, skipped: 0, failed: [] };
 
+  // Two links lead from clinic_billing to clinics (clinic_id and covered_by), so the
+  // embed names the clinic_id one; without it the database refuses the query as ambiguous.
   const { data: billing, error } = await admin
     .from("clinic_billing")
-    .select("clinic_id, plan, billing_cycle, status, trial_ends_at, current_period_end, cancel_at_period_end, ended_at, trial_used, clinics ( name, country, state )")
+    .select("clinic_id, plan, billing_cycle, status, trial_ends_at, current_period_end, cancel_at_period_end, ended_at, trial_used, clinics!clinic_billing_clinic_id_fkey ( name, country, state )")
     .limit(10000);
   if (error) throw new Error(`Failed to load clinics: ${error.message}`);
 
