@@ -17,6 +17,7 @@ import { absoluteUrl } from "@/lib/seo";
 const PAGES_UPDATED = "2026-12-02";
 const LEGAL_UPDATED = "2026-12-09";
 const CANADA_UPDATED = "2026-12-09";
+const TOOLS_UPDATED = "2026-12-16";
 
 const latestPost = POSTS.map((p) => p.updatedAt ?? p.publishedAt).sort().at(-1) ?? PAGES_UPDATED;
 
@@ -40,6 +41,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly" as const,
       priority: 0.7,
     })),
+    { url: absoluteUrl(routes.labelMaker), lastModified: TOOLS_UPDATED, changeFrequency: "monthly", priority: 0.8 },
     { url: absoluteUrl(routes.about), lastModified: PAGES_UPDATED, changeFrequency: "yearly", priority: 0.4 },
     { url: absoluteUrl(routes.terms), lastModified: LEGAL_UPDATED, changeFrequency: "yearly", priority: 0.2 },
     { url: absoluteUrl(routes.privacy), lastModified: LEGAL_UPDATED, changeFrequency: "yearly", priority: 0.2 },

@@ -40,6 +40,7 @@ export const routes = {
   blog: "/resources/blog",
   blogPost: (slug: string) => `/resources/blog/${slug}`,
   about: "/about",
+  labelMaker: "/tools/secondary-container-label-generator",
   terms: "/legal/terms",
   privacy: "/legal/privacy",
   termsFr: "/fr/conditions-utilisation",

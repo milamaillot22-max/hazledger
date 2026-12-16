@@ -341,6 +341,10 @@ export const GUIDES: Post[] = [
           ["Optional but useful", "Date mixed and initials, so the next person knows how old the dilution is"],
         ],
       },
+      {
+        type: "p",
+        text: "To print labels like this one, use our [free secondary container label generator](/tools/secondary-container-label-generator): pick the pictograms, paste the hazard statements and print 4, 6 or 10 labels on a Letter sheet, without an account.",
+      },
       { type: "h2", text: "The narrow exemption" },
       {
         type: "p",

@@ -446,6 +446,131 @@ const ARTICLES: Post[] = [
       { label: "OSHA — 29 CFR 1910.1200 Hazard Communication", url: "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.1200" },
     ],
   },
+  {
+    slug: "sds-management-software-clinics-buyers-guide",
+    seoTitle: "SDS Management Software for Clinics: Buyer's Guide",
+    metaDescription: "How to choose SDS management software for a medical, dental or veterinary clinic: the 9 features OSHA inspectors care about, pricing models and red flags.",
+    title: "How to choose SDS management software for a clinic: a 2026 buyer's guide",
+    description:
+      "What SDS software has to do for a small medical, dental or veterinary practice, the features that matter in an OSHA inspection, how vendors price, and the questions to ask before you sign.",
+    category: "Guide",
+    publishedAt: "2026-12-16",
+    readingMinutes: 8,
+    cover: supplyRoomPhoto,
+    coverAlt: "Organized clinic supply room with labeled chemical storage",
+    keywords: [
+      "SDS management software",
+      "SDS software for clinics",
+      "SDS software for veterinary clinics",
+      "dental office SDS software",
+      "electronic SDS binder",
+      "best SDS management software small business",
+      "HazCom compliance software",
+    ],
+    specialties: ["dental", "veterinary", "medical"],
+    related: ["osha-hazard-communication-guide-healthcare", "digital-sds-binder-osha-electronic-access", "osha-hazcom-inspection-checklist"],
+    summary:
+      "Good SDS management software for a clinic does more than store PDFs. It gives every employee access to the right Safety Data Sheet on every shift without a login, keeps a backup when the internet is down, flags outdated revisions, and produces what an OSHA inspector asks for next: the written program, the chemical list, workplace labels and training records. Price it per location, not per sheet, and make sure you can export everything.",
+    faq: [
+      {
+        q: "Does OSHA allow a digital SDS binder instead of paper?",
+        a: "Yes. OSHA accepts electronic access as long as employees can reach every SDS in their work area on every shift without barriers, and there is a backup in case of a power or network outage (29 CFR 1910.1200(g)(8) and OSHA's interpretation letters).",
+      },
+      {
+        q: "Do small clinics need SDS software at all?",
+        a: "No law requires software. A well-kept paper binder is compliant. Software is worth it when the binder keeps falling out of date, when you have several rooms or locations, or when you also need the written program, labels and training records in one place.",
+      },
+      {
+        q: "How much does SDS management software cost?",
+        a: "Prices range from free lookup sites to enterprise contracts. For a small practice, expect a monthly fee per location, sometimes capped by the number of SDSs. Compare what is included: revision alerts, label printing, training records and offline access are often reserved for higher tiers.",
+      },
+      {
+        q: "Does SDS software need to be HIPAA compliant?",
+        a: "Not for the SDS library itself: Safety Data Sheets and chemical lists contain no patient information. HIPAA matters only if the tool also stores patient data, which an SDS tool should not need.",
+      },
+    ],
+    blocks: [
+      {
+        type: "p",
+        text: "Hazard Communication is one of OSHA's most frequently cited standards year after year, and in a clinic the citation usually comes down to paperwork: a missing or outdated Safety Data Sheet, no written program, an unlabeled spray bottle. SDS software promises to fix that. Here is how to tell a tool that will actually hold up in an inspection from a PDF folder with a login.",
+      },
+      { type: "h2", text: "What the software has to cover" },
+      {
+        type: "p",
+        text: "OSHA's Hazard Communication Standard (29 CFR 1910.1200) asks every employer with hazardous chemicals for five things. A tool that only handles the first one leaves you doing the other four by hand.",
+      },
+      {
+        type: "table",
+        head: ["Requirement", "Where in 1910.1200", "What the software should do"],
+        rows: [
+          ["A Safety Data Sheet for each hazardous chemical, readily accessible on every shift", "(g)(1), (g)(8)", "Keep one current SDS per product, reachable from any work area without a login"],
+          ["A list of hazardous chemicals", "(e)(1)(i)", "Produce the list from the library, so it always matches"],
+          ["A written hazard communication program", "(e)(1)", "Draft it from your products, locations and people"],
+          ["Labels on workplace containers", "(f)(6)", "Print secondary container labels from the SDS data"],
+          ["Training on the hazards in the work area", "(h)", "Record who was trained, on what, and when"],
+        ],
+      },
+      { type: "h2", text: "The 9 features that matter in a clinic" },
+      {
+        type: "ul",
+        items: [
+          "Access without a login: In an exposure, nobody remembers a password. A QR code on the wall that opens the right SDS on any phone is the test that matters.",
+          "First aid first: The staff view should lead with first-aid measures, spill response and PPE (sections 4, 6 and 8), not the cover page.",
+          "An offline backup: OSHA expects a backup when electronic access fails. Look for a printable binder or a view that keeps working without a network.",
+          "Adding a product in minutes: Photographing a label or dropping in the manufacturer's PDF beats typing 16 sections. Check that a person confirms what was extracted before it goes live.",
+          "Finding the SDS by product name: You should not have to hunt for each PDF on supplier websites.",
+          "Revision alerts: Manufacturers reissue SDSs, especially during the HazCom 2024 transition. The software should flag newer versions.",
+          "Labels, written program and training records: These are the next three things an inspector asks for. If the tool cannot produce them, you still need the binder.",
+          "One library per location: Each site stocks different products. Groups need to see every location from one account.",
+          "Export and archive: You own your records. Check that you can export everything, and that retired SDSs are archived rather than deleted, since an SDS can serve as an exposure record under 29 CFR 1910.1020.",
+        ],
+      },
+      { type: "h2", text: "How vendors price" },
+      {
+        type: "p",
+        text: "Pricing usually follows one of three models. Per location, a flat monthly fee for each clinic, is the easiest to budget for a small practice. Per SDS or per tier, where the price climbs with the number of sheets, can look cheap at first and grow as you add products. Per seat or by quote, with annual contracts, is common in enterprise EHS suites built for factories and campuses.",
+      },
+      {
+        type: "callout",
+        title: "Read the tier table carefully",
+        text: "Revision alerts, offline access, label printing and AI features are often reserved for the higher tiers. Compare the plan that includes what you actually need, not the entry price.",
+      },
+      { type: "h2", text: "Questions to ask before you sign" },
+      {
+        type: "ul",
+        items: [
+          "Can an employee open an SDS from a shared phone or tablet without an account?",
+          "What happens when the internet is down?",
+          "Who checks the data extracted from an SDS before it is shown to staff?",
+          "Will I be told when a manufacturer publishes a newer SDS?",
+          "Can it produce the written program, the chemical list and container labels?",
+          "Does it record training, in the languages my staff speak?",
+          "Is there a free trial on my own products, without a sales call?",
+          "Can I export all my SDSs and records if I leave?",
+        ],
+      },
+      { type: "h2", text: "Red flags" },
+      {
+        type: "ul",
+        items: [
+          "A public SDS database with no list of what your clinic actually stocks.",
+          "Staff access that requires every employee to have an account.",
+          "No way to see when each SDS was last checked.",
+          "Annual contracts with setup fees for a single small practice.",
+        ],
+      },
+      {
+        type: "p",
+        text: "HazLedger was built for exactly this checklist, for medical, dental and veterinary practices: a QR poster with no login, AI extraction confirmed by a person, search by product name, revision alerts, labels, the written program and training records, priced per location. You can [try it free for 14 days](/signup) on your own products. And if you are not ready for software, our [free secondary container label generator](/tools/secondary-container-label-generator) and the [complete HazCom guide](/resources/blog/osha-hazard-communication-guide-healthcare) are a good place to start.",
+      },
+    ],
+    sources: [
+      { label: "OSHA — 29 CFR 1910.1200 Hazard Communication", url: "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.1200" },
+      { label: "OSHA — Interpretation letter, Clarification of systems for electronic access to MSDSs (February 18, 1999)", url: "https://www.osha.gov/laws-regs/standardinterpretations/1999-02-18-0" },
+      { label: "OSHA — 29 CFR 1910.1020 Access to employee exposure and medical records", url: "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.1020" },
+      { label: "OSHA — Top 10 most frequently cited standards", url: "https://www.osha.gov/top10citedstandards" },
+    ],
+  },
 ];
 
 const [PILLAR, ...CLUSTER] = GUIDES;
