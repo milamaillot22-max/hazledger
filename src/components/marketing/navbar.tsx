@@ -34,7 +34,7 @@ function Dropdown({ label, href, children }: { label: string; href: string; chil
 export function Navbar() {
   const guides = POSTS.slice(0, 5);
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-200/70 bg-white/90 backdrop-blur-xl backdrop-saturate-150">
+    <header className="print:hidden sticky top-0 z-50 border-b border-slate-200/70 bg-white/90 backdrop-blur-xl backdrop-saturate-150">
       <div className="mx-auto flex h-[68px] max-w-6xl items-center justify-between gap-6 px-4 sm:px-6">
         <div className="flex items-center gap-6">
           <Logo />

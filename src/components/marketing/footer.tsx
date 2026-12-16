@@ -20,6 +20,7 @@ const COLUMNS = [
     title: "Resources",
     links: [
       { label: "All guides", href: routes.blog },
+      { label: "Free label generator", href: routes.labelMaker },
       ...POSTS.slice(0, 5).map((p) => ({ label: p.title.split(":")[0].split("?")[0], href: routes.blogPost(p.slug) })),
       { label: "About & editorial policy", href: routes.about },
       { label: "Terms of Service", href: routes.terms },
@@ -30,7 +31,7 @@ const COLUMNS = [
 
 export function Footer() {
   return (
-    <footer className="bg-deep text-white">
+    <footer className="bg-deep text-white print:hidden">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-[1.3fr_repeat(3,1fr)]">
         <div className="max-w-xs">
           <Logo badge tone="dark" />
