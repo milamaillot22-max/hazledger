@@ -57,8 +57,8 @@ export type Post = {
 const ARTICLES: Post[] = [
   {
     slug: "hazcom-2024-compliance-deadlines",
-    seoTitle: "HazCom 2024 Deadlines for Healthcare Practices",
-    metaDescription: "OSHA's updated HazCom standard is phasing in. The employer deadline for substances was Nov 20, 2026. The full timeline and a checklist for clinics.",
+    seoTitle: "HCS 2024 Compliance Dates: HazCom for Clinics",
+    metaDescription: "Every HCS 2024 compliance date after OSHA's extension: Nov 20, 2026 for employers (substances), May 19, 2028 (mixtures), with a HazCom checklist for clinics.",
     title: "HazCom 2024 deadlines: what dental, veterinary and medical practices must do — and when",
     description:
       "OSHA's updated Hazard Communication Standard is phasing in. The employer deadline for substances was November 20, 2026; for mixtures it is May 19, 2028. Here is the full timeline and a practical checklist.",

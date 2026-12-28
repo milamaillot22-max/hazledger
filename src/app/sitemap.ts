@@ -16,7 +16,7 @@ import { absoluteUrl } from "@/lib/seo";
  */
 const PAGES_UPDATED = "2026-12-02";
 const LEGAL_UPDATED = "2026-12-09";
-const CANADA_UPDATED = "2026-12-09";
+const CANADA_UPDATED = "2026-12-28";
 const TOOLS_UPDATED = "2026-12-16";
 
 const latestPost = POSTS.map((p) => p.updatedAt ?? p.publishedAt).sort().at(-1) ?? PAGES_UPDATED;

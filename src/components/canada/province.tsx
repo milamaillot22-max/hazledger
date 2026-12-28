@@ -2,8 +2,10 @@ import Link from "next/link";
 import { ArrowRight, BadgeCheck, ExternalLink, UserCheck } from "lucide-react";
 
 import { FinalBand } from "@/components/canada/hub";
+import { signupHref } from "@/components/canada/shell";
 import { SectionHeading } from "@/components/marketing/section-heading";
 import { CANADA_TEXT, PROVINCE_ORDER, canadaPath, type CanadaLocale } from "@/features/canada/content";
+import { trainingAnswers, trainingHeading } from "@/features/canada/training-answers";
 import type { RuleArea } from "@/features/readiness/rules";
 import { WHMIS_NOTES, WHMIS_RULES, WHMIS_REVIEWED_ON, WHMIS_SOURCES, type WhmisProvince } from "@/features/readiness/whmis-rules";
 import { WHMIS_NOTES_FR, WHMIS_SOURCES_FR, citationFr, rulesInFrench } from "@/features/readiness/whmis-rules-fr";
@@ -46,10 +48,41 @@ export function CanadaProvince({ locale, province }: { locale: CanadaLocale; pro
           <h1 className="mt-6 text-[2.4rem] leading-[1.06] font-bold tracking-[-0.025em] text-balance text-slate-950 sm:text-[3.2rem]">{p.h1}</h1>
           <p className="mt-6 text-lg leading-relaxed text-slate-600 sm:text-xl">{p.intro}</p>
           <p className="mt-4 text-lg leading-relaxed font-medium text-slate-900 sm:text-xl">{p.highlight}</p>
+          <Link
+            href={signupHref(locale)}
+            className="btn-glow mt-9 inline-flex h-14 items-center justify-center gap-3 rounded-md px-7 text-[17px] font-semibold"
+          >
+            {t.hub.ctaPrimary}
+            <ArrowRight aria-hidden="true" className="size-[18px]" />
+          </Link>
         </div>
       </section>
 
-      <section className="border-t border-slate-200/70 bg-white py-16 sm:py-24">
+      <section id="training" className="scroll-mt-20 border-t border-slate-200/70 bg-white pt-16 sm:pt-24">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6">
+          <SectionHeading eyebrow={t.province.areas.training} title={trainingHeading(locale, province)} />
+          <dl className="mt-10 grid gap-x-12 gap-y-10 sm:grid-cols-2">
+            {trainingAnswers(locale, province).map((item) => (
+              <div key={item.q}>
+                <dt className="text-[17px] font-semibold text-slate-950">{item.q}</dt>
+                <dd className="mt-2 text-[15px] leading-relaxed text-slate-600">
+                  {item.a}
+                  <span className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-sm">
+                    {item.citations.map((c) => (
+                      <a key={c.ref} href={c.url} rel="noopener" className="inline-flex items-center gap-1 font-medium text-primary hover:underline">
+                        {c.ref}
+                        <ExternalLink aria-hidden="true" className="size-3" />
+                      </a>
+                    ))}
+                  </span>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      <section className="bg-white py-16 sm:py-24">
         <div className="mx-auto max-w-4xl px-4 sm:px-6">
           <SectionHeading eyebrow={t.province.rulesEyebrow} title={t.province.rulesTitle} description={t.province.rulesDescription} />
           <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-600">
